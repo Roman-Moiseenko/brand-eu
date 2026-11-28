@@ -30,6 +30,7 @@ use App\Modules\Parser\Presentation\Console\Commands\ParserAllAvailabilityComman
 use App\Modules\Parser\Presentation\Console\Commands\ParserBrandCategoryCommand;
 use App\Modules\Parser\Presentation\Console\Commands\ParserBrandProductCommand;
 use App\Modules\Parser\Presentation\Console\Commands\ParserBrandScraperProductCommand;
+use App\Modules\Parser\Presentation\Console\Commands\ParserDeleteProductsWithoutPhotoCommand;
 use App\Modules\Parser\Presentation\Console\Commands\ClearProductSizeGridCommand;
 use App\Modules\Parser\Presentation\Console\Commands\DeleteUnpublishedProductsCommand;
 use App\Modules\Parser\Presentation\Console\Commands\ParserNBSeriesCommand;
@@ -184,6 +185,7 @@ class ParserServiceProvider extends ServiceProvider
             ParserBrandCategoryCommand::class,
             ParserBrandProductCommand::class,
             ParserBrandScraperProductCommand::class,
+            ParserDeleteProductsWithoutPhotoCommand::class,
             ClearProductSizeGridCommand::class,
             DeleteUnpublishedProductsCommand::class,
             ParserTestBrandCommand::class,
