@@ -18,7 +18,7 @@ interface ProductRepositoryInterface
      * @return ProductEntity|null
      */
     public function findByCode(string $code): ?ProductEntity;
-
+    
     /**
      * Найти товар по коду поиска (code_search)
      *

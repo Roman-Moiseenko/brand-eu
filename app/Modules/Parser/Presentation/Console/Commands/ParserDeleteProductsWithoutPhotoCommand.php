@@ -41,7 +41,7 @@ class ParserDeleteProductsWithoutPhotoCommand extends Command
         $this->info('Найдено товаров без фотографий: ' . count($productIds));
 
         $deletedParserProducts = ParserProduct::whereIn('product_id', $productIds)->delete();
-        $deletedProducts = Product::whereIn('id', $productIds)->delete();
+        $deletedProducts = Product::whereIn('id', $productIds)->forceDelete();
 
         $this->info(sprintf(
             'Готово. Удалено ParserProduct: %d, Product: %d.',
