@@ -29,6 +29,7 @@ use App\Modules\Parser\Presentation\Console\Commands\old\IkeaRenameCommand;
 use App\Modules\Parser\Presentation\Console\Commands\ParserAllAvailabilityCommand;
 use App\Modules\Parser\Presentation\Console\Commands\ParserBrandCategoryCommand;
 use App\Modules\Parser\Presentation\Console\Commands\ParserBrandProductCommand;
+use App\Modules\Parser\Presentation\Console\Commands\ParserBrandScraperProductCommand;
 use App\Modules\Parser\Presentation\Console\Commands\ClearProductSizeGridCommand;
 use App\Modules\Parser\Presentation\Console\Commands\DeleteUnpublishedProductsCommand;
 use App\Modules\Parser\Presentation\Console\Commands\ParserNBSeriesCommand;
@@ -182,6 +183,7 @@ class ParserServiceProvider extends ServiceProvider
             IkeaProductPhotoCommand::class,
             ParserBrandCategoryCommand::class,
             ParserBrandProductCommand::class,
+            ParserBrandScraperProductCommand::class,
             ClearProductSizeGridCommand::class,
             DeleteUnpublishedProductsCommand::class,
             ParserTestBrandCommand::class,

@@ -76,6 +76,14 @@ interface ProductRepositoryInterface
     public function findAllByBrandId(int $brandId, int $perPage = 15, int $page = 1): LengthAwarePaginator;
 
     /**
+     * Найти все товары бренда (без пагинации).
+     *
+     * @param int $brandId
+     * @return ProductEntity[]
+     */
+    public function getAllByBrandId(int $brandId): array;
+
+    /**
      * Найти товары по ID
      *
      * @param array $ids

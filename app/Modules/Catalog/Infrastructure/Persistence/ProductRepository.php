@@ -131,6 +131,15 @@ class ProductRepository implements ProductRepositoryInterface
             ->through(fn(Product $model) => $this->hydrate($model));
     }
 
+    public function getAllByBrandId(int $brandId): array
+    {
+        return Product::where('brand_id', $brandId)
+            ->orderBy('name')
+            ->get()
+            ->map(fn(Product $model) => $this->hydrate($model))
+            ->all();
+    }
+
     public function findByIds(array $ids, bool $withTrashed = false): array
     {
         if (empty($ids)) return [];
