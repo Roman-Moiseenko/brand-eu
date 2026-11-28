@@ -69,10 +69,14 @@ readonly class HandleScraperCategoryResultService
                 continue;
             }
 
+            //Если ссылка уже добавлена из другой категории
+            if ($this->scraperProductRepository->existsByUrl($url)) continue;
+
+
             // Если товар уже есть в parser_products (code = sku) — не добавляем в скрапер
-            if ($this->parserProductRepository->existsByCode($sku)) {
+            if ($this->parserProductRepository->existsByCode($sku))
                 continue;
-            }
+
 
             $this->scraperProductRepository->save(new ScraperProductEntity(
                 parserCategoryId: $current->parserCategoryId,

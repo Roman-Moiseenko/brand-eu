@@ -56,4 +56,9 @@ class ScraperProductRepository implements ScraperProductRepositoryInterface
 
         return $entity;
     }
+
+    public function existsByUrl(string $url): bool
+    {
+        return ScraperProduct::where('url', $url)->exists();
+    }
 }
