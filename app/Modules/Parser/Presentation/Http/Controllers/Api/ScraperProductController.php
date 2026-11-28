@@ -38,13 +38,13 @@ class ScraperProductController extends Controller
             return response()->json(['status' => 'done']);
         }
 
-        \Log::info('next', ['data' => $data]);
+    //    \Log::info('next', ['data' => $data]);
         return response()->json($data);
     }
 
     public function result(Request $request)
     {
-        \Log::info('result', $request->all());
+     //   \Log::info('result', $request->all());
 
         try {
             $dto = ScraperProductResultData::validateAndCreate($request->all());
