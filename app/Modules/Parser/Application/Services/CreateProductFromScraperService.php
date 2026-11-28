@@ -213,7 +213,7 @@ readonly class CreateProductFromScraperService
         }
 
         // Устанавливаем цену розницы и закупку
-        $this->calculate->execute((float) ($data['priceSell'] ?? 0), $product->id);
+        $this->calculate->execute((float) ($data['priceBase'] ?? 0), $product->id);
 
         // Загружаем фото для товара
         $images = array_values(array_filter(array_map(
