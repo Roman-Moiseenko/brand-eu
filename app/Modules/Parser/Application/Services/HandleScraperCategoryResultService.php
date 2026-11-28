@@ -64,19 +64,12 @@ readonly class HandleScraperCategoryResultService
         foreach ($dto->products as $product) {
             $sku = (string) ($product['sku'] ?? '');
             $url = (string) ($product['url'] ?? '');
-
-            if ($sku === '' || $url === '') {
-                continue;
-            }
+            if ($sku === '' || $url === '') continue;
 
             //Если ссылка уже добавлена из другой категории
             if ($this->scraperProductRepository->existsByUrl($url)) continue;
-
-
             // Если товар уже есть в parser_products (code = sku) — не добавляем в скрапер
-            if ($this->parserProductRepository->existsByCode($sku))
-                continue;
-
+            if ($this->parserProductRepository->existsByCode($sku)) continue;
 
             $this->scraperProductRepository->save(new ScraperProductEntity(
                 parserCategoryId: $current->parserCategoryId,
