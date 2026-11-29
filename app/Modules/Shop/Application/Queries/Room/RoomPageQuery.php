@@ -134,7 +134,10 @@ readonly class RoomPageQuery
         }
         $meta = $this->seoAdapter->getSeo('catalog.room', $mainInfo, $page);
         $meta->ogSiteName = $web->web_name;
-        $meta->canonical = route('shop.room.view', $slug);
+        $meta->canonical = route('shop.room.view', [
+            'slug' => $slug,
+            'page' => ((int) $page > 1) ? (int) $page : null,
+        ]);
         if (!is_null($mainInfo->image)) $meta->addImage(OgImage::fromData($mainInfo->image));
 
         $schema = $this->schemaBuilder->buildForProductIndex($productCards, $mainInfo->slug, 'room', $faq, $meta);

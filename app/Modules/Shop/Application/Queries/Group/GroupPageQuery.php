@@ -122,7 +122,10 @@ readonly class GroupPageQuery
 
         $meta = $this->seoAdapter->getSeo('catalog.group', $mainInfo, $page);
         $meta->ogSiteName = $web->web_name;
-        $meta->canonical = route('shop.group.view', $slug);
+        $meta->canonical = route('shop.group.view', [
+            'slug' => $slug,
+            'page' => ((int) $page > 1) ? (int) $page : null,
+        ]);
         if (!is_null($mainInfo->image)) $meta->addImage(OgImage::fromData($mainInfo->image));
 
 

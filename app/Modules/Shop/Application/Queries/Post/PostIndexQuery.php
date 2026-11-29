@@ -40,7 +40,10 @@ readonly class PostIndexQuery
 
         $meta = new SeoData($category->title, $category->description);
         if ($page > 1) $meta->title .= ' - Страница ' . $page;
-        $meta->canonical = route('shop.posts.view', $slug);
+        $meta->canonical = route('shop.posts.view', [
+            'slug' => $slug,
+            'page' => ((int) $page > 1) ? (int) $page : null,
+        ]);
         $meta->ogSiteName = $web->web_name;
 
         $schema = $this->schemaBuilder->buildForPosts(

@@ -81,7 +81,10 @@ readonly class PromotionPageQuery
 
         $meta = $this->seoAdapter->getSeo('discount.promotion', $mainInfo, $page);
         $meta->ogSiteName = $web->web_name;
-        $meta->canonical = route('shop.promotion.view', $slug);
+        $meta->canonical = route('shop.promotion.view', [
+            'slug' => $slug,
+            'page' => ((int) $page > 1) ? (int) $page : null,
+        ]);
         if (!is_null($mainInfo->image)) $meta->addImage(OgImage::fromData($mainInfo->image));
 
         $schema = $this->schemaBuilder->buildForProductIndex($listing['products'], $mainInfo->slug, 'promotion', $faq, $meta);

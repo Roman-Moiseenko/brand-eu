@@ -119,7 +119,10 @@ readonly class BrandPageQuery
 
         $meta = $this->seoAdapter->getSeo('catalog.brand', $mainInfo, $page);
         $meta->ogSiteName = $web->web_name;
-        $meta->canonical = route('shop.brand.view', $slug);
+        $meta->canonical = route('shop.brand.view', [
+            'slug' => $slug,
+            'page' => ((int) $page > 1) ? (int) $page : null,
+        ]);
         if (!is_null($mainInfo->image)) $meta->addImage(OgImage::fromData($mainInfo->image));
 
         $schema = $this->schemaBuilder->buildForProductIndex($listing['products'], $mainInfo->slug, 'brand', $faq, $meta);
