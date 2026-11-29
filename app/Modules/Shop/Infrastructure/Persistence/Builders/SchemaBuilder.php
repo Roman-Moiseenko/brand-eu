@@ -146,6 +146,10 @@ class SchemaBuilder
                     "priceCurrency" => "RUB",
                     "availability" => $product->only_on_order ? 'https://schema.org/PreOrder' : "https://schema.org/InStock"
                 ],
+                'brand' => [
+                    "@type" => "Brand",
+                    "name" => $product->brand,
+                ],
             ],
             $products
         );
