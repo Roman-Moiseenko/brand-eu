@@ -28,4 +28,11 @@ class ScraperAvailableResultData extends Data
     )
     {
     }
+
+    public static function rules(): array
+    {
+        return [
+            'sizes' => ['present', 'array'], // 'present' разрешает пустой массив
+        ];
+    }
 }
