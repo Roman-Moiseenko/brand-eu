@@ -4,6 +4,8 @@ namespace App\Modules\Shop\Application\DTOs\Entities;
 
 use App\Modules\Shop\Application\DTOs\Elements\DimensionsData;
 use App\Modules\Shop\Application\DTOs\Elements\ImageInfoData;
+use App\Modules\Shop\Application\DTOs\Elements\ProductSizeData;
+use App\Modules\Shop\Application\DTOs\Elements\ProductSizeWidthData;
 use App\Modules\Shop\Application\DTOs\Elements\PromotionProductData;
 
 class ProductData
@@ -41,7 +43,17 @@ class ProductData
         public string               $care, //Уход
         public bool                 $only_on_order,
         public int                  $quantity = 1,
-
+        /**
+         * Доступные размеры товара (products_sizes с is_active = true).
+         *
+         * Одна ось: массив ProductSizeData.
+         * Две оси: массив ProductSizeWidthData (сгруппировано по ширине).
+         *
+         * @var ProductSizeData[]|ProductSizeWidthData[]
+         */
+        public array                $sizes = [],
+        /** Признак двухосной размерной сетки (size + width). */
+        public bool                 $twoAxes = false,
         public ?string              $publishedAt = null,
         public ?string              $updatedAt = null,
 
