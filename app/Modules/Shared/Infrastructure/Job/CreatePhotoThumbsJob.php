@@ -37,7 +37,15 @@ class CreatePhotoThumbsJob implements ShouldQueue
             }
 
             foreach ($settings->getImage()->thumbs as $thumb) {
-                CreatePhotoThumbJob::dispatch($photo, $thumb['name'])->onQueue(QueueName::PHOTO);
+                $photoService->createThumbs(
+                    photoId: $photo->id,
+                    modelType: $photo->model_type,
+                    imageableId: (int)$photo->imageable_id,
+                    fileName: $photo->file,
+                    thumb: $thumb['name'],
+                );
+
+               // CreatePhotoThumbJob::dispatch($photo, $thumb['name'])->onQueue(QueueName::PHOTO);
             }
         } catch (\Throwable $e) {
             \Log::warning('CreatePhotoThumbsJob failed', [
