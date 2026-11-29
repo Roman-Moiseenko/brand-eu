@@ -21,6 +21,7 @@ class ScraperAvailableController extends Controller
 
     public function next(Request $request)
     {
+        \Log::info('next', $request->all());
         try {
             $dto = ScraperAvailableNextRequestData::validateAndCreate($request->all());
         } catch (ValidationException $e) {
@@ -38,6 +39,7 @@ class ScraperAvailableController extends Controller
 
     public function result(Request $request)
     {
+        \Log::info('result', $request->all());
         try {
             $dto = ScraperAvailableResultData::validateAndCreate($request->all());
         } catch (ValidationException $e) {
