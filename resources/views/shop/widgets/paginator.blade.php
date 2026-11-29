@@ -8,22 +8,23 @@
         <nav class="w-full sm:w-auto sm:mr-auto">
             <ul class="pagination">
                 @if ($paginator->onFirstPage)
-                    <li class="page-item disabled">
-                    <span class="page-link">
-                        <i class="fa-light fa-chevrons-left"></i>
-                    </span>
-                    </li>
+                    <!--li class="page-item disabled">
+                        <span class="page-link">
+                            <i class="fa-light fa-chevrons-left"></i>
+                        </span>
+                    </li-->
                     <li class="page-item disabled" aria-disabled="true">
                         <span class="page-link"><i class="fa-light fa-chevron-left"></i></span>
                     </li>
                 @else
-                    <li class="page-item">
+                    <!--li class="page-item">
                         <a class="page-link" href="{{ $paginator->url[1] }}" aria-label="На первую страницу">
                             <i class="fa-light fa-chevrons-left"></i>
                         </a>
-                    </li>
+                    </li-->
                     <li class="page-item">
-                        <a class="page-link" href="{{ $paginator->previousPageUrl }}" aria-label="На предыдущую страницу">
+                        <a class="page-link" href="{{ $paginator->previousPageUrl }}"
+                           aria-label="На предыдущую страницу">
                             <i class="fa-light fa-chevron-left"></i>
                         </a>
                     </li>
@@ -39,10 +40,13 @@
                     @if (is_array($element))
                         @foreach ($element as $page => $url)
                             @if ($page == $paginator->currentPage)
-                                <li class="page-item active" aria-current="page"><span
-                                        class="page-link">{{ $page }}</span></li>
+                                <li class="page-item active" aria-current="page">
+                                    <span class="page-link">{{ $page }}</span>
+                                </li>
                             @else
-                                <li class="page-item"><a class="page-link" href="{{ $url }}">{{ $page }}</a></li>
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ $url }}" aria-label="Перейти на страницу {{ $page }}">{{ $page }}</a>
+                                </li>
                             @endif
                         @endforeach
                     @endif
@@ -53,22 +57,23 @@
                             <i class="fa-light fa-chevron-right"></i>
                         </a>
                     </li>
-                    <li class="page-item">
-                        <a class="page-link" href="{{ $paginator->url[$paginator->lastPage] }}" aria-label="На последнюю страницу">
+                    <!--li class="page-item">
+                        <a class="page-link" href="{{ $paginator->url[$paginator->lastPage] }}"
+                           aria-label="На последнюю страницу">
                             <i class="fa-light fa-chevrons-right"></i>
                         </a>
-                    </li>
+                    </li-->
                 @else
                     <li class="page-item disabled" aria-disabled="true">
                         <span class="page-link" aria-hidden="true">
                             <i class="fa-light fa-chevron-right"></i>
                         </span>
                     </li>
-                    <li class="page-item disabled" aria-disabled="true">
+                    <!--li class="page-item disabled" aria-disabled="true">
                         <span class="page-link" aria-hidden="true">
                             <i class="fa-light fa-chevrons-right"></i>
                         </span>
-                    </li>
+                    </li-->
                 @endif
             </ul>
         </nav>
