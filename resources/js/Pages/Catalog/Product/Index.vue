@@ -24,7 +24,7 @@
                 </el-checkbox>
             </div>
             <TableFilter :filter="filter" class="ml-auto" :count="filters.count">
-                <el-input v-model="filter.name" placeholder="Товар"/>
+                <el-input v-model="filter.name" placeholder="Товар или бренд"/>
                 <el-select v-model="filter.room" placeholder="Выберите категорию" class="mt-1">
                     <el-option v-for="item in useCatalog.categories" :key="item.id" :value="item.id" :label="item.name"/>
                 </el-select>

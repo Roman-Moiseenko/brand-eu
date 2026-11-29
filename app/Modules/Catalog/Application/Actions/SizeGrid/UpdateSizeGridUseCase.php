@@ -10,8 +10,10 @@ use App\Modules\Catalog\Domain\Entities\SizeGridValueEntity;
 use App\Modules\Catalog\Domain\Interfaces\ProductSizeRepositoryInterface;
 use App\Modules\Catalog\Domain\Interfaces\SizeGridRepositoryInterface;
 use App\Modules\Catalog\Domain\ValueObjects\SizeGridDimension;
+use App\Modules\Catalog\Infrastructure\Job\JobRebuildProduct;
 use App\Modules\Shared\Domain\Entities\UserPermission;
 use App\Modules\Shared\Domain\Exceptions\AccessDeniedException;
+use App\Modules\Shared\Domain\ValueObjects\QueueName;
 
 readonly class UpdateSizeGridUseCase
 {
@@ -23,9 +25,7 @@ readonly class UpdateSizeGridUseCase
 
     public function execute(int $id, SizeGridUpdateData $dto, UserPermission $userPermission): SizeGridEntity
     {
-        if (!$userPermission->can('catalog.product.edit')) {
-            throw new AccessDeniedException();
-        }
+        if (!$userPermission->can('catalog.product.edit')) throw new AccessDeniedException();
 
         $grid = $this->sizeGridRepository->getById($id);
 
@@ -38,7 +38,8 @@ readonly class UpdateSizeGridUseCase
         // Перестраиваем размерный ряд всех товаров, у которых настроена эта сетка.
         // Удалённые варианты автоматически обнуляют связанные записи stock.
         foreach ($this->productSizeRepository->getProductIdsBySizeGridId($saved->id) as $productId) {
-            $this->productSizeRepository->rebuildForProduct($productId, $saved, []);
+            JobRebuildProduct::dispatch($productId, $saved)->onQueue(QueueName::ANALYTICS);
+            //$this->productSizeRepository->rebuildForProduct($productId, $saved, []);
         }
 
         return $saved;

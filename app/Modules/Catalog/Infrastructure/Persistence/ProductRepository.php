@@ -386,7 +386,10 @@ class ProductRepository implements ProductRepositoryInterface
             $query->where(function ($q) use ($name) {
                 $q->whereRaw("LOWER(name) LIKE LOWER(?)", ["%{$name}%"])
                     ->orWhere('code', 'like', "%{$name}%")
-                    ->orWhere('code_search', 'like', "%{$name}%");
+                    ->orWhere('code_search', 'like', "%{$name}%")
+                    ->orWhereHas('brand', function ($sub) use ($name) {
+                        $sub->whereRaw("LOWER(name) LIKE LOWER(?)", ["%{$name}%"]);
+                    });
             });
             $filter->count++;
         }
