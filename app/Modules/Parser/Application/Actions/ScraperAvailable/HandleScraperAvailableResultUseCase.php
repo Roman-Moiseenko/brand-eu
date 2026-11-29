@@ -103,6 +103,7 @@ readonly class HandleScraperAvailableResultUseCase
             $sizesForParser = [];
             $processedKeys = [];
 
+            \Log::info($product->code->getCode());
             foreach ($dto->sizes as $size) {
                 if (!is_array($size)) {
                     continue;
@@ -113,7 +114,9 @@ readonly class HandleScraperAvailableResultUseCase
                     continue;
                 }
 
+                \Log::info($brand->name);
                 $sizeProduct = $this->sizeMapper->map($sizeOriginal, $brand->name);
+                \Log::info('sizes', [$sizeOriginal, $sizeProduct]);
                 $available = (bool) ($size['available'] ?? true);
 
                 // Находим размер товара
