@@ -7,6 +7,7 @@ namespace App\Modules\Parser\Application\Actions\ScraperAvailable;
 use App\Modules\Catalog\Application\Actions\Product\EditPage\SetProductSizesUseCase;
 use App\Modules\Catalog\Application\DTOs\Product\EditPage\UpdateProductSizesData;
 use App\Modules\Catalog\Domain\Entities\ProductSizeEntity;
+use App\Modules\Catalog\Domain\Interfaces\BrandRepositoryInterface;
 use App\Modules\Catalog\Domain\Interfaces\ProductRepositoryInterface;
 use App\Modules\Catalog\Domain\Interfaces\ProductSizeRepositoryInterface;
 use App\Modules\Catalog\Domain\Interfaces\SizeGridRepositoryInterface;
@@ -33,6 +34,7 @@ readonly class HandleScraperAvailableResultUseCase
         private SetProductSizesUseCase              $setProductSizesUseCase,
         private SizeMapper                          $sizeMapper,
         private CalculateParserPriceService         $calculate,
+        private BrandRepositoryInterface            $brandRepository,
     )
     {
     }
@@ -50,6 +52,7 @@ readonly class HandleScraperAvailableResultUseCase
         }
 
         $product = $this->productRepository->getById($parserProduct->productId);
+        $brand = $this->brandRepository->getById($parserProduct->brandId);
 
         // Цены: применяем только если переданы оба значения и они отличаются
         $priceBaseChanged = false;
@@ -110,7 +113,7 @@ readonly class HandleScraperAvailableResultUseCase
                     continue;
                 }
 
-                $sizeProduct = $this->sizeMapper->map($sizeOriginal);
+                $sizeProduct = $this->sizeMapper->map($sizeOriginal, $brand->name);
                 $available = (bool) ($size['available'] ?? true);
 
                 // Находим размер товара
