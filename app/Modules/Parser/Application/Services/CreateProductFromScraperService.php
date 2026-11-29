@@ -13,6 +13,7 @@ use App\Modules\Catalog\Application\DTOs\Product\EditPage\UpdateProductSizesData
 use App\Modules\Catalog\Application\Services\AttachVariantAttributeService;
 use App\Modules\Catalog\Domain\Entities\ProductEntity;
 use App\Modules\Catalog\Domain\Entities\ProductSizeEntity;
+use App\Modules\Catalog\Domain\Interfaces\BrandRepositoryInterface;
 use App\Modules\Catalog\Domain\Interfaces\ProductRepositoryInterface;
 use App\Modules\Catalog\Domain\Interfaces\ProductSizeRepositoryInterface;
 use App\Modules\Catalog\Domain\Interfaces\SeriesRepositoryInterface;
@@ -55,6 +56,7 @@ readonly class CreateProductFromScraperService
         private PhotosProductService              $photosProductService,
         private FindOrCreateSeriesUseCase         $findOrCreateSeriesUseCase,
         private SeriesRepositoryInterface         $seriesRepository,
+        private BrandRepositoryInterface          $brandRepository,
     )
     {
     }
@@ -66,6 +68,7 @@ readonly class CreateProductFromScraperService
         $scraperProduct = $this->scraperProductRepository->getById($dto->id);
         $parserCategoryId = $scraperProduct->parserCategoryId;
         $brandId = $scraperProduct->brandId;
+        $brand = $this->brandRepository->getById($brandId);
 
         $data = $dto->product;
 
@@ -173,7 +176,7 @@ readonly class CreateProductFromScraperService
                     continue;
                 }
 
-                $sizeProduct = $this->sizeMapper->map($sizeOriginal);
+                $sizeProduct = $this->sizeMapper->map($sizeOriginal, $brand->name);
                 $available = (bool) ($size['available'] ?? true);
 
                 // Находим размер товара и включаем его

@@ -44,7 +44,7 @@ class ScraperProductController extends Controller
 
     public function result(Request $request)
     {
-     //   \Log::info('result', $request->all());
+        //\Log::info('result', $request->all());
 
         try {
             $dto = ScraperProductResultData::validateAndCreate($request->all());
