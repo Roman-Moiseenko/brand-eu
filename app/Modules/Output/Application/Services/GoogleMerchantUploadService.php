@@ -18,6 +18,7 @@ use Google\Shopping\Merchant\Products\V1\ProductAttributes;
 use Google\Shopping\Merchant\Products\V1\ProductInput;
 use Google\Shopping\Merchant\Products\V1\SizeSystem;
 use Google\Shopping\Type\Price as GooglePrice;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -138,6 +139,35 @@ readonly class GoogleMerchantUploadService
         }
 
         return $results;
+    }
+
+    /**
+     * Регистрирует GCP-проект сервисного аккаунта в Merchant Center.
+     *
+     * Одноразовый вызов developerRegistration:registerGcp. Должен выполняться
+     * от аккаунта с правами ADMIN в Merchant Center.
+     *
+     * @return array<string, mixed>
+     */
+    public function registerGcp(): array
+    {
+        $merchantId = (string) config('shop.google.merchant_id');
+        $developerEmail = (string) config('shop.google.developer_email');
+
+        $response = Http::withToken($this->authenticator->getAccessToken())
+            ->acceptJson()
+            ->asJson()
+            ->post(
+                'https://merchantapi.googleapis.com/accounts/v1/accounts/'
+                    . $merchantId . '/developerRegistration:registerGcp',
+                ['developerEmail' => $developerEmail],
+            );
+
+        return [
+            'ok' => $response->successful(),
+            'status' => $response->status(),
+            'body' => $response->json() ?? $response->body(),
+        ];
     }
 
     /**

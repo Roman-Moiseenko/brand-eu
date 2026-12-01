@@ -85,5 +85,6 @@ return [
         'auth_json' => env('GOOGLE_MERCHANT_SERVICE_ACCOUNT_JSON', ''),
         'merchant_id' => env('GOOGLE_MERCHANT_ACCOUNT_ID', ''),
         'data_sources_id' => env('MERCHANT_DATA_SOURCE_ID', ''),
+        'developer_email' => env('GOOGLE_MERCHANT_DEVELOPER_EMAIL', ''),
     ],
 ];

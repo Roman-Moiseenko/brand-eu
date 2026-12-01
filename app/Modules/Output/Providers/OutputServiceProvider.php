@@ -5,6 +5,7 @@ namespace App\Modules\Output\Providers;
 use App\Modules\Output\Database\Seeders\OutputRoleSeeder;
 use App\Modules\Output\Domain\Interfaces\FeedRepositoryInterface;
 use App\Modules\Output\Infrastructure\Persistence\FeedRepository;
+use App\Modules\Output\Presentation\Console\Commands\GoogleMerchantRegisterCommand;
 use App\Modules\Output\Presentation\Console\Commands\GoogleMerchantUploadCommand;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
@@ -106,6 +107,7 @@ class OutputServiceProvider extends ServiceProvider
     {
         $this->commands([
             GoogleMerchantUploadCommand::class,
+            GoogleMerchantRegisterCommand::class,
         ]);
     }
 

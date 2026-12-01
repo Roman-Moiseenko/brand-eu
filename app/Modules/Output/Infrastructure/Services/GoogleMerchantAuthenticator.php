@@ -34,6 +34,16 @@ class GoogleMerchantAuthenticator
         );
     }
 
+    /**
+     * OAuth access token сервисного аккаунта для прямых HTTP-вызовов Merchant API.
+     */
+    public function getAccessToken(): string
+    {
+        $token = $this->getCredentials()->fetchAuthToken();
+
+        return (string) ($token['access_token'] ?? '');
+    }
+
     private function keyFilePath(): string
     {
         return storage_path('app/google/' . config('shop.google.auth_json'));
