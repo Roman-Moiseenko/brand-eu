@@ -17,6 +17,7 @@ use Google\Shopping\Merchant\Products\V1\InsertProductInputRequest;
 use Google\Shopping\Merchant\Products\V1\ProductAttributes;
 use Google\Shopping\Merchant\Products\V1\ProductInput;
 use Google\Shopping\Merchant\Products\V1\SizeSystem;
+use Google\Shopping\Type\Destination\DestinationEnum;
 use Google\Shopping\Type\Price as GooglePrice;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -264,6 +265,7 @@ readonly class GoogleMerchantUploadService
         $attributes->setLink($link);
         $attributes->setAvailability($availability);
         $attributes->setCondition(Condition::PBNEW);
+        $attributes->setExcludedDestinations([DestinationEnum::SHOPPING_ADS]);
 
         $googlePrice = new GooglePrice();
         $googlePrice->setAmountMicros((int) round($price * 1_000_000));
