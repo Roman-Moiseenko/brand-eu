@@ -67,10 +67,7 @@ class GoogleMerchantUploadCommand extends Command
             $status = $result['ok'] ? 'OK' : 'ERROR';
 
             $this->line(sprintf('[%s] %s — %s', $status, $result['id'], $result['title']));
-            $this->line(json_encode(
-                $result['response'],
-                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT,
-            ));
+            $this->line((string) $result['response']);
         }
 
         $this->info(sprintf('Загружено записей: %d', count($results)));

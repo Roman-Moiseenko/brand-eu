@@ -10,13 +10,19 @@ use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Modules\Catalog\Infrastructure\Models\ProductSize;
 use App\Modules\Output\Infrastructure\Services\GoogleMerchantAuthenticator;
 use App\Modules\Shared\Application\Actions\GetGalleryThumbUseCase;
-use Google\Service\ShoppingContent;
-use Google\Service\ShoppingContent\Price as GooglePrice;
-use Google\Service\ShoppingContent\Product as GoogleProduct;
+use Google\Shopping\Merchant\Products\V1\Availability;
+use Google\Shopping\Merchant\Products\V1\Client\ProductInputsServiceClient;
+use Google\Shopping\Merchant\Products\V1\Condition;
+use Google\Shopping\Merchant\Products\V1\InsertProductInputRequest;
+use Google\Shopping\Merchant\Products\V1\ProductAttributes;
+use Google\Shopping\Merchant\Products\V1\ProductInput;
+use Google\Shopping\Merchant\Products\V1\SizeSystem;
+use Google\Shopping\Type\Price as GooglePrice;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Выгрузка товаров в Google Merchant через Content API.
+ * Выгрузка товаров в Google Merchant через новый Merchant API
+ * (ProductInputsServiceClient).
  *
  * Товары без размерной сетки отправляются одной записью. Товары с размерной
  * сеткой — по одной записи на каждый активный вариант размера, объединённые
@@ -26,17 +32,13 @@ readonly class GoogleMerchantUploadService
 {
     private const string MODEL_TYPE = 'catalog.product';
 
-    private const string TARGET_COUNTRY = 'RU';
-
     private const string CONTENT_LANGUAGE = 'ru';
 
-    private const string CHANNEL = 'online';
+    private const string FEED_LABEL = 'RU';
 
     private const string CURRENCY = 'RUB';
 
-    private const string CONDITION_NEW = 'new';
-
-    private const string SIZE_SYSTEM = 'EU';
+    private const string TRANSPORT = 'rest';
 
     public function __construct(
         private GoogleMerchantAuthenticator $authenticator,
@@ -74,7 +76,7 @@ readonly class GoogleMerchantUploadService
      * Загружает товары по ID в Google Merchant.
      *
      * @param int[] $productIds
-     * @return array<int, array{id: string, title: string, ok: bool, response: mixed}>
+     * @return array<int, array{id: string, title: string, ok: bool, response: string}>
      */
     public function uploadByIds(array $productIds): array
     {
@@ -82,10 +84,14 @@ readonly class GoogleMerchantUploadService
             return [];
         }
 
-        $service = new ShoppingContent($this->authenticator->getClient());
+        $client = new ProductInputsServiceClient([
+            'credentials' => $this->authenticator->getCredentials(),
+            'transport' => self::TRANSPORT,
+        ]);
 
         $merchantId = (string) config('shop.google.merchant_id');
-        $dataSourceId = (string) config('shop.google.data_sources_id');
+        $parent = 'accounts/' . $merchantId;
+        $dataSource = $parent . '/dataSources/' . config('shop.google.data_sources_id');
 
         $query = Product::query()
             ->with([
@@ -100,19 +106,20 @@ readonly class GoogleMerchantUploadService
 
         /** @var Product $product */
         foreach ($query->get() as $product) {
-            foreach ($this->buildOffers($product) as $offer) {
-                $offerId = (string) $offer->getId();
-
+            foreach ($this->buildProductInputs($product) as [$offerId, $title, $productInput]) {
                 try {
-                    $response = $service->products->insert($merchantId, $offer, [
-                        'dataSource' => $dataSourceId,
-                    ]);
+                    $request = new InsertProductInputRequest();
+                    $request->setParent($parent);
+                    $request->setDataSource($dataSource);
+                    $request->setProductInput($productInput);
+
+                    $response = $client->insertProductInput($request);
 
                     $results[] = [
                         'id' => $offerId,
-                        'title' => (string) $offer->getTitle(),
+                        'title' => $title,
                         'ok' => true,
-                        'response' => $response->toSimpleObject(),
+                        'response' => $response->serializeToJsonString(),
                     ];
                 } catch (\Throwable $e) {
                     Log::error('Google Merchant upload failed', [
@@ -122,7 +129,7 @@ readonly class GoogleMerchantUploadService
 
                     $results[] = [
                         'id' => $offerId,
-                        'title' => (string) $offer->getTitle(),
+                        'title' => $title,
                         'ok' => false,
                         'response' => $e->getMessage(),
                     ];
@@ -134,13 +141,13 @@ readonly class GoogleMerchantUploadService
     }
 
     /**
-     * @return GoogleProduct[]
+     * @return array<int, array{0: string, 1: string, 2: ProductInput}> offerId, title, ProductInput
      */
-    private function buildOffers(Product $product): array
+    private function buildProductInputs(Product $product): array
     {
         $availability = $product->published && !$product->not_sale
-            ? 'in stock'
-            : 'out of stock';
+            ? Availability::IN_STOCK
+            : Availability::OUT_OF_STOCK;
 
         $price = (float) ($this->latestPricesQuery->execute($product->id)[PriceType::RETAIL] ?? 0);
         $images = $this->galleryThumbUseCase->execute($product->id, self::MODEL_TYPE);
@@ -149,17 +156,21 @@ readonly class GoogleMerchantUploadService
         $sizes = $product->productSizes;
 
         if ($sizes->isEmpty()) {
-            return [
-                $this->makeProduct(
-                    product: $product,
-                    size: null,
-                    sizeLabel: null,
-                    link: $link,
-                    price: $price,
-                    images: $images,
-                    availability: $availability,
-                ),
-            ];
+            $attributes = $this->buildAttributes(
+                product: $product,
+                size: null,
+                sizeLabel: null,
+                link: $link,
+                price: $price,
+                images: $images,
+                availability: $availability,
+            );
+
+            return [[
+                $product->code,
+                $product->name,
+                $this->buildProductInput($product->code, $attributes),
+            ]];
         }
 
         $dimensions = $product->sizeGrid?->dimensions ?? [];
@@ -168,89 +179,93 @@ readonly class GoogleMerchantUploadService
             $dimensions,
         )));
 
-        $offers = [];
+        $result = [];
 
         /** @var ProductSize $size */
         foreach ($sizes as $size) {
             $values = is_array($size->values) ? $size->values : [];
+            $label = $this->buildSizeLabel($values, $codes);
 
-            $offers[] = $this->makeProduct(
+            $offerId = $product->code . '-' . $size->id;
+            $title = $product->name . '-' . $label;
+
+            $attributes = $this->buildAttributes(
                 product: $product,
                 size: $size,
-                sizeLabel: $this->buildSizeLabel($values, $codes),
-                link: $link,
+                sizeLabel: $label,
+                link: $link . '?size=' . $size->id,
                 price: $price,
                 images: $images,
                 availability: $availability,
             );
+
+            $result[] = [$offerId, $title, $this->buildProductInput($offerId, $attributes)];
         }
 
-        return $offers;
+        return $result;
+    }
+
+    private function buildProductInput(string $offerId, ProductAttributes $attributes): ProductInput
+    {
+        $productInput = new ProductInput();
+        $productInput->setOfferId($offerId);
+        $productInput->setContentLanguage(self::CONTENT_LANGUAGE);
+        $productInput->setFeedLabel(self::FEED_LABEL);
+        $productInput->setProductAttributes($attributes);
+
+        return $productInput;
     }
 
     /**
      * @param string[] $images
      */
-    private function makeProduct(
+    private function buildAttributes(
         Product $product,
         ?ProductSize $size,
         ?string $sizeLabel,
         string $link,
         float $price,
         array $images,
-        string $availability,
-    ): GoogleProduct {
-        $code = $product->code;
+        int $availability,
+    ): ProductAttributes {
+        $attributes = new ProductAttributes();
+        $attributes->setTitle($sizeLabel !== null ? $product->name . '-' . $sizeLabel : $product->name);
+        $attributes->setDescription($product->description ?: $product->name);
+        $attributes->setLink($link);
+        $attributes->setAvailability($availability);
+        $attributes->setCondition(Condition::PBNEW);
 
-        $googleProduct = new GoogleProduct();
-        $googleProduct->setTitle($sizeLabel !== null ? $product->name . '-' . $sizeLabel : $product->name);
-        $googleProduct->setDescription($product->description ?: $product->name);
-        $googleProduct->setContentLanguage(self::CONTENT_LANGUAGE);
-        $googleProduct->setTargetCountry(self::TARGET_COUNTRY);
-        $googleProduct->setChannel(self::CHANNEL);
-        $googleProduct->setAvailability($availability);
-        $googleProduct->setCondition(self::CONDITION_NEW);
-        $googleProduct->setPrice(new GooglePrice([
-            'value' => number_format($price, 2, '.', ''),
-            'currency' => self::CURRENCY,
-        ]));
+        $googlePrice = new GooglePrice();
+        $googlePrice->setAmountMicros((int) round($price * 1_000_000));
+        $googlePrice->setCurrencyCode(self::CURRENCY);
+        $attributes->setPrice($googlePrice);
 
         if ($images !== []) {
-            $googleProduct->setImageLink($images[0]);
+            $attributes->setImageLink($images[0]);
         }
 
         if (count($images) > 1) {
-            $googleProduct->setAdditionalImageLinks(array_slice($images, 1));
+            $attributes->setAdditionalImageLinks(array_slice($images, 1));
         }
 
         $brand = $product->brand?->name;
         if (!empty($brand)) {
-            $googleProduct->setBrand($brand);
+            $attributes->setBrand($brand);
         }
 
-        if ($size === null) {
-            $googleProduct->setId($code);
-            $googleProduct->setOfferId($code);
-            $googleProduct->setLink($link);
+        if ($size !== null) {
+            $values = is_array($size->values) ? $size->values : [];
 
-            return $googleProduct;
+            $attributes->setItemGroupId($product->code);
+            $attributes->setSizeSystem(SizeSystem::EU);
+
+            $sizeValue = $values['size'] ?? $sizeLabel;
+            if (!empty($sizeValue)) {
+                $attributes->setSize($sizeValue);
+            }
         }
 
-        $values = is_array($size->values) ? $size->values : [];
-        $variantId = $code . '-' . $size->id;
-
-        $googleProduct->setId($variantId);
-        $googleProduct->setOfferId($variantId);
-        $googleProduct->setLink($link . '?size=' . $size->id);
-        $googleProduct->setItemGroupId($code);
-        $googleProduct->setSizeSystem(self::SIZE_SYSTEM);
-
-        $sizeValue = $values['size'] ?? $sizeLabel;
-        if (!empty($sizeValue)) {
-            $googleProduct->setSizes([$sizeValue]);
-        }
-
-        return $googleProduct;
+        return $attributes;
     }
 
     /**
