@@ -1,10 +1,7 @@
 <?php
 
-//use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-/*Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');*/
-
-
-
+// Выгрузка всех товаров в Google Merchant — раз в месяц, 2-го числа в 04:00.
+Schedule::command('output:google-merchant')
+    ->monthlyOn(28, '04:00');
