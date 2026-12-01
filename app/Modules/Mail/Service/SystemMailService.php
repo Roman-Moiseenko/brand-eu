@@ -2,10 +2,12 @@
 
 namespace App\Modules\Mail\Service;
 
+use App\Modules\Mail\Job\JobSystemMail;
 use App\Modules\Mail\Mailable\AbstractMailable;
 use App\Modules\Mail\Entity\SystemMail;
 use App\Modules\Shared\Application\Interfaces\Mail\MailServiceInterface;
 use App\Modules\Shared\Domain\Entities\Mail\Recipient;
+use App\Modules\Shared\Domain\ValueObjects\QueueName;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
@@ -14,6 +16,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Bus\Queueable;
+
 class SystemMailService implements MailServiceInterface
 {
 
@@ -42,7 +45,11 @@ class SystemMailService implements MailServiceInterface
 
     public function send(MailTemplate $template, array $data, Recipient $recipient): void
     {
+        JobSystemMail::dispatch($template, $data, $recipient)->onQueue(QueueName::MAIL);
+    }
 
+    public function sendJob(MailTemplate $template, array $data, Recipient $recipient): void
+    {
         // Создаём стандартное Laravel-письмо «на лету», без отдельных классов
         $mail = new class($template, $data) extends Mailable
         {
@@ -84,23 +91,5 @@ class SystemMailService implements MailServiceInterface
         if (!is_null($recipient->clientId))
             SystemMail::register($mail, $recipient->clientId, [$recipient->email]);
     }
-
-
-
-
-  /*
-        $mail = null;
-        if ($templateName == 'auth.verify') $mail = new VerifyMail($data);
-
-
-        if (is_null($mail)) return;
-
-        $systemMail = SystemMail::register($mail, $recipient->userId, [$recipient->email]);
-
-        if (Mail::mailer('system')->to($recipient->email)->send($mail) == null) {
-            Log::error('Письмо не отправлено ' . $recipient->email);
-            $systemMail->notSent(); //Письмо не отправлено, внутрення ошибка
-        };
-*/
 
 }

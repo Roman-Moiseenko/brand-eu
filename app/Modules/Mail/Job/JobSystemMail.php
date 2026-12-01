@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Modules\Mail\Job;
+
+use App\Modules\Mail\Entity\MailTemplate;
+use App\Modules\Mail\Service\SystemMailService;
+use App\Modules\Shared\Domain\Entities\Mail\Recipient;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+
+class JobSystemMail implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+
+    public function __construct(
+        private readonly MailTemplate $template,
+        private readonly array $data, private readonly
+        Recipient $recipient,
+    ){}
+
+    public function handle(SystemMailService $mailService): void
+    {
+        $mailService->sendJob($this->template, $this->data, $this->recipient);
+    }
+}

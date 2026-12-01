@@ -15,12 +15,14 @@ final readonly class QueueName
 {
     public const string ANALYTICS = 'analytics';
     public const string DEFAULT = 'default';
+    public const string MAIL = 'default';
     public const string PHOTO = 'photo';
 
     /** @var list<string> */
     public const array ALL = [
         self::ANALYTICS,
         self::DEFAULT,
+        self::MAIL,
         self::PHOTO,
     ];
 }
