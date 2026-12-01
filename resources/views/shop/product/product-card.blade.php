@@ -10,10 +10,14 @@
                href="{{ route('shop.product.view', $product->slug) }}">
                 <img class="product-card-image-main"
                      src="{{ $product->image->src }}"
-                     alt="{{ $product->image->alt }}">
+                     alt="{{ $product->image->alt }}"
+                     {!! ($index < 12) ? 'fetchpriority="high"' : 'loading="lazy"' !!}
+                >
                 <img class="product-card-image-hover"
                      src="{{ $product->image_next->src }}"
-                     alt="{{ $product->image_next->alt }}">
+                     alt="{{ $product->image_next->alt }}"
+                     loading="lazy"
+                >
 
                 @if($product->only_on_order)
                     <div class="product-label on-order">

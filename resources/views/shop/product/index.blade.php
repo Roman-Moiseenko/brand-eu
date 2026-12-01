@@ -107,9 +107,9 @@ $total = $pageData->paginator->total;
 
                 <div class="products">
                     <div class="row">
-                        @foreach($pageData->products as $product)
+                        @foreach($pageData->products as $index => $product)
                             <div class="col-6 col-sm-4 col-lg-3 mb-5">
-                                @include('shop.product.product-card', ['product' => $product])
+                                @include('shop.product.product-card', ['product' => $product, 'index' => $index])
                             </div>
                         @endforeach
                     </div>
