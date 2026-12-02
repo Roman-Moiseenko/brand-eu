@@ -22,5 +22,7 @@ class FeedProductData extends Data
         public readonly bool $pickup,
         public readonly bool $delivery,
         public readonly string $code,
+        /** @var FeedProductParamData[] */
+        public readonly array $params,
     ) {}
 }
