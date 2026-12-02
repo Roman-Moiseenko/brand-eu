@@ -11,7 +11,7 @@
                 <img class="product-card-image-main"
                      src="{{ $product->image->src }}"
                      alt="{{ $product->image->alt }}"
-                     {!! ($index < 12) ? 'fetchpriority="high"' : 'loading="lazy"' !!}
+                     {!! (($index ?? 0) < 12) ? 'fetchpriority="high"' : 'loading="lazy"' !!}
                 >
                 <img class="product-card-image-hover"
                      src="{{ $product->image_next->src }}"
