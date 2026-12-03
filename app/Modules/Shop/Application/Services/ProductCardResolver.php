@@ -29,15 +29,9 @@ readonly class ProductCardResolver
      */
     public function resolveCards(array $productIds, ClientContext $clientContext): array
     {
-        if (empty($productIds)) {
-            return [];
-        }
+        if (empty($productIds)) return [];
 
-        $start = microtime(true);
         $raw = $this->productIndexQueryRepository->loadProductCards($productIds, $clientContext);
-        $durationMs = round((microtime(true) - $start) * 1000, 2);
-        Log::info("**** [ProductCardResolver] resolveCards: {$durationMs} ms");
-
         return array_map(
             fn(array $item) => $this->regionalPriceCalculator->productCardData(
                 ProductCardData::fromArray($item),
