@@ -91,19 +91,11 @@ class ProductIndexQueryRepository
     {
         if (empty($ids)) return [];
 
-        $orderedIds = implode(',', array_map('intval', $ids));
+        $ids = array_values(array_map('intval', $ids));
+
         $query = DB::table('products')
             ->whereIn('products.id', $ids)
-            ->orderByRaw("FIELD(products.id, $orderedIds)")
-            ->join('brands', 'products.brand_id', '=', 'brands.id')
-            ->leftJoin('product_prices', function ($join) use ($client) {
-                $join->on('products.id', '=', 'product_prices.product_id')
-                    ->where('product_prices.type', '=', $client->priceType)
-                    ->whereRaw('product_prices.id = (
-                        SELECT MAX(pp2.id) FROM product_prices pp2
-                        WHERE pp2.product_id = products.id AND pp2.type = \'' . $client->priceType . '\'
-                    )');
-            });
+            ->join('brands', 'products.brand_id', '=', 'brands.id');
 
         $isWishSelect = '0 as is_wish';
         $inCartSelect = '0 as in_cart';
@@ -142,22 +134,53 @@ class ProductIndexQueryRepository
                 'products.not_sale',
                 'products.short',
                 'brands.name as brand_name',
-                'product_prices.amount as price',
-                DB::raw("(SELECT id FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' AND type = 'gallery' AND sort = 0 LIMIT 1) as photo1_id"),
-                DB::raw("(SELECT file FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' AND type = 'gallery' AND sort = 0 LIMIT 1) as photo1_file"),
-                DB::raw("(SELECT model_type FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' LIMIT 1) as model_type"),
-                DB::raw("(SELECT alt FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' AND type = 'gallery' AND sort = 0 LIMIT 1) as photo1_alt"),
-                DB::raw("(SELECT title FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' AND type = 'gallery' AND sort = 0 LIMIT 1) as photo1_title"),
-                DB::raw("(SELECT description FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' AND type = 'gallery' AND sort = 0 LIMIT 1) as photo1_description"),
-                DB::raw("(SELECT id FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' AND type = 'gallery' AND sort = 1 LIMIT 1) as photo2_id"),
-                DB::raw("(SELECT file FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' AND type = 'gallery' AND sort = 1 LIMIT 1) as photo2_file"),
-                DB::raw("(SELECT alt FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' AND type = 'gallery' AND sort = 1 LIMIT 1) as photo2_alt"),
-                DB::raw("(SELECT title FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' AND type = 'gallery' AND sort = 1 LIMIT 1) as photo2_title"),
-                DB::raw("(SELECT description FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' AND type = 'gallery' AND sort = 1 LIMIT 1) as photo2_description"),
                 DB::raw($isWishSelect),
                 DB::raw($inCartSelect),
             )
             ->get();
+
+        // Фото товаров — одним запросом вместо 17 коррелированных подзапросов.
+        $photoRows = DB::table('photos')
+            ->whereIn('imageable_id', $ids)
+            ->where('model_type', self::PHOTO_MODEL_TYPE)
+            ->where('type', 'gallery')
+            ->whereIn('sort', [0, 1])
+            ->select('id', 'imageable_id', 'file', 'alt', 'title', 'description', 'sort')
+            ->orderBy('imageable_id')
+            ->orderBy('sort')
+            ->get();
+
+        $photosByProduct = [];
+        foreach ($photoRows as $photoRow) {
+            $photosByProduct[(int) $photoRow->imageable_id][] = $photoRow;
+        }
+
+        // Текущая и предыдущая цены — одним проходом через ROW_NUMBER().
+        $rankedPrices = DB::table('product_prices')
+            ->whereIn('product_id', $ids)
+            ->where('type', $client->priceType)
+            ->select(
+                'product_id',
+                'amount',
+                DB::raw('ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY id DESC) AS rn')
+            );
+
+        $priceRows = DB::query()
+            ->fromSub($rankedPrices, 'ranked_prices')
+            ->whereIn('rn', [1, 2])
+            ->select('product_id', 'amount', 'rn')
+            ->get();
+
+        $prices = [];
+        $previousPrices = [];
+        foreach ($priceRows as $priceRow) {
+            $productId = (int) $priceRow->product_id;
+            if ((int) $priceRow->rn === 1) {
+                $prices[$productId] = (float) $priceRow->amount;
+            } else {
+                $previousPrices[$productId] = (float) $priceRow->amount;
+            }
+        }
 
         $reviewsCount = DB::table('product_reviews')
             ->whereIn('product_reviews.product_id', $ids)
@@ -168,6 +191,7 @@ class ProductIndexQueryRepository
             ->keyBy('product_id');
 
         $now = now();
+        $newThreshold = $now->copy()->subMonths(2);
         $promotions = DB::table('promotions_products')
             ->join('promotions', 'promotions_products.promotion_id', '=', 'promotions.id')
             ->whereIn('promotions_products.product_id', $ids)
@@ -197,72 +221,68 @@ class ProductIndexQueryRepository
             ->get()
             ->keyBy('product_id');
 
-        $previousPrices = DB::table('product_prices')
-            ->whereIn('product_id', $ids)
-            ->where('type', $client->priceType)
-            ->whereRaw('product_prices.id IN (
-                SELECT MAX(pp2.id) FROM product_prices pp2
-                WHERE pp2.product_id = product_prices.product_id
-                  AND pp2.type = \'' . $client->priceType . '\'
-                  AND pp2.id < (
-                      SELECT MAX(pp3.id) FROM product_prices pp3
-                      WHERE pp3.product_id = product_prices.product_id
-                        AND pp3.type = \'' . $client->priceType . '\'
-                  )
-                GROUP BY pp2.product_id
-            )')
-            ->select('product_id', 'amount')
-            ->get()
-            ->keyBy('product_id');
-
         // Активные размеры товаров (ось 'size' размерной сетки).
         $sizesByProduct = $this->loadActiveSizes($ids);
 
-        $result = [];
+        $itemsById = [];
 
         foreach ($products as $item) {
-            $imageData = $this->buildImageDataFromRow($item, '1');
-            $imageNextData = !empty($item->photo2_file)
-                ? $this->buildImageDataFromRow($item, '2')
+            $productId = (int) $item->id;
+            $itemPhotos = collect($photosByProduct[$productId] ?? []);
+            $photo1 = $itemPhotos->firstWhere('sort', 0);
+            $photo2 = $itemPhotos->firstWhere('sort', 1);
+
+            $imageData = $this->buildImageDataFromPhoto($photo1, $productId);
+            $imageNextData = $photo2 !== null
+                ? $this->buildImageDataFromPhoto($photo2, $productId)
                 : $imageData;
 
             $reviewTotal = $reviewsCount->get($item->id)?->total ?? 0;
             $promo = $promotions->get($item->id);
             $qty = $quantities->get($item->id)?->total ?? 0;
-            $prevPrice = $previousPrices->get($item->id)?->amount ?? 0;
+            $prevPrice = $previousPrices[$productId] ?? 0.0;
 
-            $result[] = [
-                'id' => $item->id,
+            $itemsById[$productId] = [
+                'id' => $productId,
                 'name' => $item->name,
                 'slug' => $item->slug,
                 'code' => $item->code,
-                'price' => (float)($item->price ?? 0),
-                'price_previous' => (float)$prevPrice,
-                'quantity' => (float)$qty,
-                'rating' => (float)$item->current_rating,
+                'price' => $prices[$productId] ?? 0.0,
+                'price_previous' => (float) $prevPrice,
+                'quantity' => (float) $qty,
+                'rating' => (float) $item->current_rating,
                 'brand' => $item->brand_name,
-                'priority' => (bool)$item->priority,
-                'is_new' => $item->published_at && \Carbon\Carbon::parse($item->published_at)->gte(now()->subMonths(2)),
-                'reduced' => (bool)$item->price_reduced,
-                'only_on_order' => (bool)$item->only_on_order,
-                'is_sale' => !(bool)$item->not_sale,
+                'priority' => (bool) $item->priority,
+                'is_new' => $item->published_at && \Carbon\Carbon::parse($item->published_at)->gte($newThreshold),
+                'reduced' => (bool) $item->price_reduced,
+                'only_on_order' => (bool) $item->only_on_order,
+                'is_sale' => !(bool) $item->not_sale,
                 'count_reviews' => $this->formatReviewCount($reviewTotal),
                 'image' => $imageData,
                 'image_next' => $imageNextData,
                 'promotion' => $promo
                     ? [
-                        'has' => true, 'price' => (float)$promo->price, 'name' => $promo->name,
+                        'has' => true, 'price' => (float) $promo->price, 'name' => $promo->name,
                         'color' => $promo->color_class, 'position' => $promo->position_class, 'text' => $promo->text_tag,
                         'show_tag' => $promo->show_tag, 'show_discount' => $promo->show_discount]
                     : ['has' => false, 'price' => 0.0, 'name' => '',
                         'color' => '', 'position' => '', 'text' => '',
                         'show_tag' => '', 'show_discount' => ''],
-                'is_wish' => (bool)$item->is_wish,
-                'in_cart' => (bool)$item->in_cart,
+                'is_wish' => (bool) $item->is_wish,
+                'in_cart' => (bool) $item->in_cart,
                 'short' => $item->short,
-                'sizes' => array_values($sizesByProduct[$item->id] ?? []),
+                'sizes' => array_values($sizesByProduct[$productId] ?? []),
             ];
         }
+
+        // Восстанавливаем исходный порядок товаров в PHP (вместо FIELD() в SQL).
+        $result = [];
+        foreach ($ids as $id) {
+            if (isset($itemsById[$id])) {
+                $result[] = $itemsById[$id];
+            }
+        }
+
         return $result;
     }
 
@@ -390,27 +410,21 @@ class ProductIndexQueryRepository
         return $this->imageThumbUseCase->execute($photoRow, 'catalog');
     }
 
-    private function buildImageDataFromRow(\stdClass $row, string $suffix = '1'): array
+    private function buildImageDataFromPhoto(?object $photo, int $productId): array
     {
-        $id = $row->{"photo{$suffix}_id"} ?? null;
-        $file = $row->{"photo{$suffix}_file"} ?? '';
-        $alt = $row->{"photo{$suffix}_alt"} ?? '';
-        $title = $row->{"photo{$suffix}_title"} ?? '';
-        $description = $row->{"photo{$suffix}_description"} ?? '';
-
         $photoRow = new \stdClass();
-        $photoRow->photo_id = $id;
-        $photoRow->photo_file = $file;
-        $photoRow->model_type = $row->model_type;
-        $photoRow->id = (int)$row->id;
+        $photoRow->photo_id = $photo->id ?? null;
+        $photoRow->photo_file = $photo->file ?? '';
+        $photoRow->model_type = self::PHOTO_MODEL_TYPE;
+        $photoRow->id = $productId;
 
         $src = $this->imageThumbUseCase->execute($photoRow, 'catalog');
 
         return [
             'src' => $src,
-            'alt' => $alt,
-            'title' => $title,
-            'description' => $description,
+            'alt' => $photo->alt ?? '',
+            'title' => $photo->title ?? '',
+            'description' => $photo->description ?? '',
         ];
     }
 
@@ -428,7 +442,6 @@ class ProductIndexQueryRepository
         $rows = DB::table('products_sizes')
             ->whereIn('product_id', $ids)
             ->where('is_active', true)
-            ->orderBy('id')
             ->get(['product_id', 'values']);
 
         $sizesByProduct = [];
