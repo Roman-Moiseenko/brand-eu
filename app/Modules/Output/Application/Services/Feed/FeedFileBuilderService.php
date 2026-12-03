@@ -20,6 +20,8 @@ final class FeedFileBuilderService
 {
     private const int CHUNK_SIZE = 100;
 
+    private const int LOCK_TTL = 1800;
+
     public function __construct(
         private readonly FeedFileStorage $storage,
         private readonly FeedExportQueryRepository $exportRepository,
@@ -47,7 +49,7 @@ final class FeedFileBuilderService
         set_time_limit(0);
 
         $lockKey = 'feed-build:' . $format->value . ':' . ($feedId ?? 'all');
-        $lock = Cache::lock($lockKey, 600);
+        $lock = Cache::lock($lockKey, self::LOCK_TTL);
 
         if (!$lock->get()) {
             // Фид уже строится другим процессом — пропускаем.
