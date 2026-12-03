@@ -89,9 +89,8 @@ class ProductIndexQueryRepository
      */
     public function loadProductCards(array $ids, ClientContext $client): array
     {
-        if (empty($ids)) {
-            return [];
-        }
+        if (empty($ids)) return [];
+
         $orderedIds = implode(',', array_map('intval', $ids));
         $query = DB::table('products')
             ->whereIn('products.id', $ids)

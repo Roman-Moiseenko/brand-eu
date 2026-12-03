@@ -8,6 +8,7 @@ use App\Modules\Shop\Application\DTOs\ClientContext;
 use App\Modules\Shop\Application\DTOs\Entities\ProductCardData;
 use App\Modules\Shop\Application\DTOs\Entities\ProductModificationData;
 use App\Modules\Shop\Infrastructure\Persistence\Query\ProductIndexQueryRepository;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Загружает карточки товаров из сырых данных и применяет
@@ -32,7 +33,10 @@ readonly class ProductCardResolver
             return [];
         }
 
+        $start = microtime(true);
         $raw = $this->productIndexQueryRepository->loadProductCards($productIds, $clientContext);
+        $durationMs = round((microtime(true) - $start) * 1000, 2);
+        Log::info("**** [ProductCardResolver] resolveCards: {$durationMs} ms");
 
         return array_map(
             fn(array $item) => $this->regionalPriceCalculator->productCardData(
