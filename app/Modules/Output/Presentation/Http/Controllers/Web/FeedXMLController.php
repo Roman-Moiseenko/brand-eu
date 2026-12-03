@@ -52,7 +52,7 @@ class FeedXMLController extends Controller
             );
         }
 
-        BuildFeedFileJob::dispatch($feedId, $format)->onQueue(QueueName::DEFAULT);
+        BuildFeedFileJob::dispatch($feedId, $format)->onQueue(QueueName::FEED);
 
         return response('Фид формируется. Повторите запрос через несколько секунд.', 202)
             ->header('Content-Type', 'text/plain; charset=utf-8')

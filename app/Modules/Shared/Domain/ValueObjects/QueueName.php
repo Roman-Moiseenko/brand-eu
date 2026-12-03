@@ -17,7 +17,7 @@ final readonly class QueueName
     public const string DEFAULT = 'default';
     public const string MAIL = 'default';
     public const string PHOTO = 'photo';
-    public const string FEED = 'feed';
+    public const string FEED = 'default';
 
     /** @var list<string> */
     public const array ALL = [
