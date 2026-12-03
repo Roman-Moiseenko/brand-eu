@@ -20,5 +20,12 @@ interface FeedRepositoryInterface
 
     public function getById(int $id): FeedEntity;
 
+    /**
+     * id активных фидов.
+     *
+     * @return int[]
+     */
+    public function getActiveIds(): array;
+
     public function delete(int $id): void;
 }

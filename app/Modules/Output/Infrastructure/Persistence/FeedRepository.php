@@ -60,6 +60,19 @@ class FeedRepository implements FeedRepositoryInterface
         return $this->hydrate(Feed::findOrFail($id));
     }
 
+    /**
+     * @return int[]
+     */
+    public function getActiveIds(): array
+    {
+        return Feed::query()
+            ->where('active', true)
+            ->orderBy('id')
+            ->pluck('id')
+            ->map(static fn ($id) => (int) $id)
+            ->all();
+    }
+
     public function delete(int $id): void
     {
         Feed::findOrFail($id)->delete();

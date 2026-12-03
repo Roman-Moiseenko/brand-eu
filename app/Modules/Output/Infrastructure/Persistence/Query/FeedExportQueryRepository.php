@@ -23,10 +23,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Репозиторий чтения данных для выгрузки фида.
  *
- * Собирает товары из всех связанных с фидом сущностей (товары, теги,
- * категории, комнаты, группы, акции) с минимизацией N+1 и кеширует
- * результат на сутки. Карточки товаров, цены, акции и файлы галереи
- * загружаются одним SQL-запросом.
+ * Предоставляет данные по чанкам (по 100 товаров), информацию о фиде,
+ * категории и id товаров по связям фида (товары, теги, категории, комнаты,
+ * группы, акции) с минимизацией N+1. Кеширование не используется —
+ * фиды пишутся в файл.
  */
 class FeedExportQueryRepository
 {
@@ -38,55 +38,59 @@ class FeedExportQueryRepository
     ) {}
 
     /**
-     * @return array{info: array, products: FeedProductData[], categories: array}
+     * Итоговый список id товаров фида: in минус out.
+     *
+     * @return int[]
      */
-    public function compute(FeedEntity $feed): array
+    public function getProductIds(FeedEntity $feed): array
     {
-        $info = $this->getInfo($feed);
+        $ins = $this->getProductIdsByScope($feed, true);
+        $outs = $this->getProductIdsByScope($feed, false);
 
-        $ins = $this->getProductIds($feed, true);
-        $outs = $this->getProductIds($feed, false);
-        $ids = array_values(array_diff($ins, $outs));
-
-        $products = $this->productsToArray($ids, $feed->priceMin, $feed->priceMax);
-
-        $categoryIds = array_values(array_unique(array_filter(array_map(
-            static fn (FeedProductData $product) => $product->category,
-            $products,
-        ))));
-
-        return [
-            'info' => $info,
-            'products' => $products,
-            'categories' => $this->categoriesToArray($categoryIds),
-        ];
+        return array_values(array_diff($ins, $outs));
     }
 
     /**
-     * @return array{info: array, products: FeedProductData[], categories: array}
+     * Все опубликованные товары (для фида yandex-market).
+     *
+     * @return int[]
      */
-    public function computeAllPublished(): array
+    public function getAllPublishedProductIds(): array
     {
-        set_time_limit(0);
-        $info = $this->getInfo();
+        return DB::table('products')
+            ->whereNull('products.deleted_at')
+            ->where('products.published', true)
+            ->orderBy('products.id')
+            ->pluck('products.id')
+            ->map(static fn ($id) => (int) $id)
+            ->all();
+    }
 
-        $products = $this->productsToArray();
-        $categoryIds = array_values(array_unique(array_filter(array_map(
-            static fn (FeedProductData $product) => $product->category,
-            $products,
-        ))));
+    /**
+     * id главных категорий для списка товаров (без дублей).
+     *
+     * @param int[] $ids
+     * @return int[]
+     */
+    public function categoryIdsForProductIds(array $ids): array
+    {
+        if (empty($ids)) {
+            return [];
+        }
 
-        return [
-            'info' => $info,
-            'products' => $products,
-            'categories' => $this->categoriesToArray($categoryIds),
-        ];
+        return DB::table('products')
+            ->whereIn('products.id', $ids)
+            ->whereNotNull('products.main_category_id')
+            ->distinct()
+            ->pluck('products.main_category_id')
+            ->map(static fn ($id) => (int) $id)
+            ->all();
     }
 
     /**
      * @return int[]
      */
-    private function getProductIds(FeedEntity $feed, bool $in): array
+    private function getProductIdsByScope(FeedEntity $feed, bool $in): array
     {
         $products = $in ? $feed->productsIn : $feed->productsOut;
         $tags = $in ? $feed->tagsIn : $feed->tagsOut;
@@ -152,7 +156,7 @@ class FeedExportQueryRepository
      * @param int[]|null $ids Если null — берём все опубликованные товары.
      * @return FeedProductData[]
      */
-    private function productsToArray(?array $ids = null, ?int $priceMin = null, ?int $priceMax = null): array
+    public function productsToArray(?array $ids = null, ?int $priceMin = null, ?int $priceMax = null): array
     {
         if ($ids !== null && empty($ids)) {
             return [];
@@ -432,7 +436,7 @@ class FeedExportQueryRepository
      * @param int[] $ids
      * @return FeedCategoryData[]
      */
-    private function categoriesToArray(array $ids): array
+    public function categoriesToArray(array $ids): array
     {
         if (empty($ids)) {
             return [];
@@ -481,9 +485,9 @@ class FeedExportQueryRepository
     }
 
     /**
-     * @return array{name: string, company: string, description: string, url: string, preprice: bool}
+     * @return FeedInfoData
      */
-    private function getInfo(?FeedEntity $feed = null): FeedInfoData
+    public function getInfo(?FeedEntity $feed = null): FeedInfoData
     {
         $trader = $this->traderRepository->getDefault();
 
@@ -500,15 +504,5 @@ class FeedExportQueryRepository
             url: request()->host(),
             preprice: $feed?->setPreprice ?? false,
         );
-        /*  return [
-              'name' => $name,
-              'company' => $name,
-              'description' => $feed !== null && !empty($feed->setDescription)
-                  ? $feed->setDescription
-                  : ($trader->description ?? ''),
-              'url' => request()->host(),
-              'preprice' => $feed?->setPreprice ?? false,
-          ];
-          */
     }
 }
