@@ -32,8 +32,8 @@
 
 
         <x-widget.numeric name="price" min-value="{{ $filters->minPrice }}" max-value="{{ $filters->maxPrice }}"
-                          current-min="{{ isset($request['price']) ? $request['price'][0] : '' }}"
-                          current-max="{{ isset($request['price']) ? $request['price'][1] : '' }}"
+                          current-min="{{ $request['price'][0] ?? '' }}"
+                          current-max="{{ $request['price'][1] ?? '' }}"
                           class="mt-3">
             Цена
         </x-widget.numeric>
@@ -75,8 +75,8 @@
                 @if($attribute->isNumeric)
                     <x-widget.numeric name="a_{{ $attribute->id }}" min-value="{{ $attribute->min }}"
                                       max-value="{{ $attribute->max }}"
-                                      current-min="{{ isset($request['a_' . $attribute->id]) ? $request['a_' . $attribute->id][0] : '' }}"
-                                      current-max="{{ isset($request['a_' . $attribute->id]) ? $request['a_' . $attribute->id][1] : '' }}"
+                                      current-min="{{ $request['a_' . $attribute->id][0] ?? '' }}"
+                                      current-max="{{ $request['a_' . $attribute->id][1] ?? '' }}"
                                       class="mt-3">
                         {{ $attribute->name }}
                     </x-widget.numeric>

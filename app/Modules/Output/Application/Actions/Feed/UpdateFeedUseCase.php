@@ -7,8 +7,10 @@ namespace App\Modules\Output\Application\Actions\Feed;
 use App\Modules\Output\Application\DTOs\Feed\FeedUpdateData;
 use App\Modules\Output\Domain\Entities\FeedEntity;
 use App\Modules\Output\Domain\Interfaces\FeedRepositoryInterface;
+use App\Modules\Output\Infrastructure\Jobs\BuildFeedFileJob;
 use App\Modules\Shared\Domain\Entities\UserPermission;
 use App\Modules\Shared\Domain\Exceptions\AccessDeniedException;
+use App\Modules\Shared\Domain\ValueObjects\QueueName;
 
 /**
  * Единый UseCase обновления фида.
@@ -39,7 +41,11 @@ readonly class UpdateFeedUseCase
             $this->applyList($feed, $dto);
         }
 
-        return $this->feedRepository->save($feed);
+        $feed = $this->feedRepository->save($feed);
+
+        BuildFeedFileJob::dispatch($feed->id)->onQueue(QueueName::FEED);
+
+        return $feed;
     }
 
     private function applyScalar(FeedEntity $feed, FeedUpdateData $dto): void

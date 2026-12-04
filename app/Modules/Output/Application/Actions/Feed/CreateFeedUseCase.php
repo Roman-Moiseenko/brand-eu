@@ -7,8 +7,10 @@ namespace App\Modules\Output\Application\Actions\Feed;
 use App\Modules\Output\Application\DTOs\Feed\FeedCreateData;
 use App\Modules\Output\Domain\Entities\FeedEntity;
 use App\Modules\Output\Domain\Interfaces\FeedRepositoryInterface;
+use App\Modules\Output\Infrastructure\Jobs\BuildFeedFileJob;
 use App\Modules\Shared\Domain\Entities\UserPermission;
 use App\Modules\Shared\Domain\Exceptions\AccessDeniedException;
+use App\Modules\Shared\Domain\ValueObjects\QueueName;
 
 readonly class CreateFeedUseCase
 {
@@ -24,6 +26,10 @@ readonly class CreateFeedUseCase
 
         $feed = new FeedEntity(name: $dto->name);
 
-        return $this->feedRepository->save($feed);
+        $feed = $this->feedRepository->save($feed);
+
+        BuildFeedFileJob::dispatch($feed->id)->onQueue(QueueName::FEED);
+
+        return $feed;
     }
 }

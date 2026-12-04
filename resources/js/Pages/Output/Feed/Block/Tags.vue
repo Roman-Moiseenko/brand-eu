@@ -12,7 +12,7 @@
                     </el-button>
                 </div>
                 <el-tag
-                    v-for="tag in feed.tagsIn"
+                    v-for="tag in draft.tagsIn"
                     :key="tag.id"
                     type="success"
                     effect="plain"
@@ -31,7 +31,7 @@
                     </el-button>
                 </div>
                 <el-tag
-                    v-for="tag in feed.tagsOut"
+                    v-for="tag in draft.tagsOut"
                     :key="tag.id"
                     type="danger"
                     effect="plain"
@@ -44,14 +44,13 @@
 </template>
 
 <script setup lang="ts">
-import {defineProps, ref} from "vue";
+import {ref} from "vue";
 import Card from "./Card.vue";
 import {useCatalogStore} from "@Res/catalogStore";
 
 const useCatalog = useCatalogStore()
 const props = defineProps({
-    feed: {type: Object, required: true},
-    save: {type: Function, required: true},
+    draft: {type: Object, required: true},
 })
 
 const tagInId = ref(null)
@@ -60,12 +59,23 @@ const tagOutId = ref(null)
 function add(_in: boolean) {
     const id = _in ? tagInId.value : tagOutId.value
     if (!id) return
-    props.save('tags', 'add', _in, [id])
+
+    const key = _in ? 'tagsIn' : 'tagsOut'
+    const list = props.draft[key] as any[]
+
+    if (!list.some((t: any) => t.id === id)) {
+        const tag = useCatalog.tags.find((t: any) => t.id === id)
+        list.push({id, name: tag?.name ?? ''})
+    }
+
     if (_in) tagInId.value = null
     else tagOutId.value = null
 }
 
 function remove(id: number, _in: boolean) {
-    props.save('tags', 'remove', _in, [id])
+    const key = _in ? 'tagsIn' : 'tagsOut'
+    const list = props.draft[key] as any[]
+    const index = list.findIndex((t: any) => t.id === id)
+    if (index !== -1) list.splice(index, 1)
 }
 </script>
