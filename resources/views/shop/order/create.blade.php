@@ -34,7 +34,7 @@
             <div class="sticky-block">
                 <div>
                     <button id="button-to-order" class="btn btn-dark w-100 py-3"
-                            onclick="document.getElementById('form-order-create').submit();">Оформить
+                            onclick="ym(113852586,'reachGoal','new_order'); document.getElementById('form-order-create').submit();">Оформить
                     </button>
                     <div class="d-flex justify-content-between mt-3">
                         <div class="fs-5">Ваш заказ</div>
