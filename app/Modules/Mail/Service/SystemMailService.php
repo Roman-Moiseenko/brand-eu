@@ -21,11 +21,11 @@ use Illuminate\Bus\Queueable;
 class SystemMailService implements MailServiceInterface
 {
 
-    public function create(AbstractMailable $mailable, int $user_id, array $emails): SystemMail
+    public function create(AbstractMailable $mailable, int $client_id, array $emails): SystemMail
     {
 
 
-        return SystemMail::register($mailable, $user_id, $emails);
+        return SystemMail::register($mailable, $client_id, $emails);
     }
 
     public function repeat(SystemMail $mail): void
