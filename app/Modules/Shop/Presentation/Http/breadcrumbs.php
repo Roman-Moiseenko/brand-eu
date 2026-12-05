@@ -114,43 +114,10 @@ Breadcrumbs::for('shop.brand.view', function (BreadcrumbTrail $trail, $slug) {
     $trail->push($brand->name, route('shop.brand.view', $slug));
 });
 
-Breadcrumbs::for('shop.parser.view', function (BreadcrumbTrail $trail) {
-    $trail->parent('shop.home');
-    $trail->push('Заказ товаров с каталога IKEA.PL', route('shop.parser.view'));
-});
 
-Breadcrumbs::for('shop.parser.catalog', function (BreadcrumbTrail $trail, $slug) use ($settings) { //Без указания главной - home
 
-    $category = (new SlugRepository())->CategoryParserBySlug($slug);
-    if (is_null($category)) {
-        if ($settings->web->is_category) $trail->parent('shop.parser.view');
-        $trail->push('Категория не найдена');
-    } else {
-        if ($category->parent) {
-            $trail->parent('shop.parser.catalog', $category->parent_id);
-        } else {
-            if ($settings->web->is_category) {
-                $trail->parent('shop.parser.view');
-            } else {
-                $trail->parent('shop.home');
-            }
-        }
-        $trail->push($category->name, route('shop.parser.catalog', $category->slug));
-    }
-});
-//Для товара собираем из предыдущих
-Breadcrumbs::for('shop.parser.product', function (BreadcrumbTrail $trail, $slug) {
-    $product = (new SlugRepository())->getProductParserByCode($slug);
-    //$trail->parent('shop', $product->shop); //Крошка - Home > Магазин xxx >
-    if (is_null($product)) {
-        $trail->parent('shop.parser.view');
-        $trail->push('Товар не найден'); // Крошка - Товар
 
-    } else {
-        $trail->parent('shop.parser.catalog', $product->category()->id); //Крошка - Категория > Подкатегория >
-        $trail->push($product->product->name, route('shop.parser.product', $product->slug)); // Крошка - Товар
-    }
-});
+
 
 Breadcrumbs::for('shop.promotion.view', function (BreadcrumbTrail $trail, $slug) {
 
@@ -175,11 +142,5 @@ Breadcrumbs::for('shop.cart.view', function (BreadcrumbTrail $trail) {
     $trail->parent('shop.home');
     $trail->push('Корзина', route('shop.cart.view'));
 });
-Breadcrumbs::for('shop.order.create', function (BreadcrumbTrail $trail) {
-    $trail->parent('shop.cart.view');
-    $trail->push('Оформить заказ', route('shop.order.create'));
-});
-Breadcrumbs::for('shop.order.create-parser', function (BreadcrumbTrail $trail) {
-    $trail->parent('shop.parser.view');
-    $trail->push('Оформить заказ', route('shop.order.create-parser'));
-});
+
+

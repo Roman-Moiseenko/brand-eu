@@ -31,19 +31,6 @@ class CheckoutController extends ShopAbstractController
     {
     }
 
-/*
-    public function create(Request $request): View
-    {
-        $client = $this->getClient($request);
-        //$cartInfo = $this->getCartUseCase->execute($client);
-
-        $this->recordAnalyticsAction(ActionType::CHECKOUT_START, EntityType::ORDER);
-
-        $data = $this->pageCreateQuery->execute($client);
-
-        return view('shop.order.create', ['pageData' => $data]);
-    }
-*/
     public function create_click(Request $request)
     {
         $dto = OneClickOrderData::validateAndCreate($request->all());

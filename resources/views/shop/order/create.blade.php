@@ -64,7 +64,7 @@
                 </div>
                 <div class="mt-3">
                     <div class="fs-5"></div>
-                    <form id="form-order-create" method="POST" action="{{ route('shop.order.create') }}">
+                    <form id="form-order-create" method="POST" action="{{ route('cabinet.order.create') }}">
                         @method('PUT')
                         @csrf
                         <textarea class="form-control p-2" name="commentClient"
