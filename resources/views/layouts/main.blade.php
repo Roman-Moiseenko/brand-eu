@@ -31,10 +31,10 @@
 
     <script>
         window.dataLayer = window.dataLayer || [];
-        var fired = false;
-        window.addEventListener('scroll', () => {
-            if (fired === false) {
-                fired = true;
+  //      var fired = false;
+     //   window.addEventListener('scroll', () => {
+       //     if (fired === false) {
+             //   fired = true;
                 setTimeout(() => {
                     //Если метрика задана, запускаем
                     @if(!empty($web->metrika))
@@ -53,8 +53,7 @@
                         accurateTrackBounce: true,
                         ecommerce: "dataLayer"
                     });
-
-                    console.log('ym');
+                    console.log('ym')
                     @endif
                     @if(!empty($web->google))
                         function gtag() {
@@ -65,9 +64,9 @@
                     console.log('google', '{{ $web->google }}')
                     @endif
                     //document.head.appendChild("//code.jivosite.com/widget/IWidqpXM0K");
-                }, 4000)
-            }
-        });
+                }, 3000)
+         //   }
+      //  });
     </script>
     <!--script>
         (function(){(function c(d,w,m,i) {

@@ -10,6 +10,7 @@ use App\Modules\Shared\Domain\Entities\Mail\Recipient;
 use App\Modules\Shared\Domain\ValueObjects\QueueName;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use App\Modules\Mail\Entity\MailTemplate;
 use Illuminate\Mail\Mailables\Content;
@@ -87,9 +88,18 @@ class SystemMailService implements MailServiceInterface
 
         Mail::mailer('system')->to($recipient->email)->send($mail);
 
-        // Логирование в SystemMail для статистики (если нужно)
-        if (!is_null($recipient->clientId))
-            SystemMail::register($mail, $recipient->clientId, [$recipient->email]);
+        // Логирование в SystemMail для статистики. Не должно ронять задачу
+        // после успешной отправки письма, иначе очередь повторно отправит письмо.
+        try {
+            if (!is_null($recipient->clientId)) {
+                SystemMail::register($mail, $recipient->clientId, [$recipient->email]);
+            }
+        } catch (\Throwable $e) {
+            Log::error('Ошибка логирования письма в SystemMail: ' . $e->getMessage(), [
+                'template' => $template->code,
+                'email' => $recipient->email,
+            ]);
+        }
     }
 
 }

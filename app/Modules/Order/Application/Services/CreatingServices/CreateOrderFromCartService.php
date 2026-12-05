@@ -63,6 +63,7 @@ readonly class CreateOrderFromCartService
                 priceType: new PriceType($clientContext->priceType));
 
             $isParser = false;
+            $cartItemIds = [];
 
             $cartData = $this->cartUseCase->execute($clientContext);
 
@@ -82,8 +83,8 @@ readonly class CreateOrderFromCartService
                         productSizeId: $item->productSizeId,
                     );
                     $orderEntity->addItem($itemDto);
-                    //Удаляем товары из корзины
-                    $this->removeCartItemUseCase->execute($item->productId, $clientContext);
+                    //Запоминаем id позиции корзины, удалим после успешного сохранения заказа
+                    $cartItemIds[] = $item->id;
 
                 }
             }
@@ -116,6 +117,11 @@ readonly class CreateOrderFromCartService
 
             //Пересчет скидок
             $this->orderCalculateService->execute($orderEntity->id);
+
+            //Очищаем корзину только после успешного сохранения заказа
+            foreach ($cartItemIds as $cartItemId) {
+                $this->removeCartItemUseCase->execute($cartItemId, $clientContext);
+            }
 
             //FIXME Создание Lead тест
             $leadData = new LeadSourceData(

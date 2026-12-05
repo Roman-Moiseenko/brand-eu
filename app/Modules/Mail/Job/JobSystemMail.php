@@ -15,6 +15,13 @@ class JobSystemMail implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    /**
+     * Письма не должны отправляться повторно: при ошибке после успешной
+     * отправки (например, при логировании в SystemMail) очередь не должна
+     * ретраить задачу и дублировать письмо клиенту.
+     */
+    public int $tries = 1;
+
 
     public function __construct(
         private readonly MailTemplate $template,
