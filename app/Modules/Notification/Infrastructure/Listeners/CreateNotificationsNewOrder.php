@@ -6,6 +6,7 @@ use App\Modules\Mail\Entity\MailTemplateRegistry;
 use App\Modules\Notification\Application\Actions\Max\CreateMaxNotificationUseCase;
 use App\Modules\Notification\Application\Actions\Telegram\CreateTelegramNotificationUseCase;
 use App\Modules\Order\Application\Actions\ViewOrderUseCase;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceOrderData;
 use App\Modules\Shared\Application\Interfaces\Mail\MailServiceInterface;
 use App\Modules\Shared\Domain\Entities\Mail\Recipient;
 use App\Modules\Shared\Infrastructure\Events\LeadFormCollected;
@@ -33,6 +34,7 @@ readonly class CreateNotificationsNewOrder
     public function handle(LeadOrderCollected $form): void
     {
 
+        /** @var LeadSourceOrderData $leadData */
         $leadData = $form->leadData;
 
         $template = MailTemplateRegistry::get('lead.order');
@@ -47,12 +49,13 @@ readonly class CreateNotificationsNewOrder
             new Recipient(email: config('mail.notification.address'), clientId: null)
         );
 
-        return;
+        $strings[] = 'Новый заказ #' . (string)$leadData->orderId;
+        $url = route('admin.order.edit', $leadData->orderId);
 
         //Уведомления в рабочие чаты
         if (config('app.env') == 'production') {
-            $this->maxNotificationUseCase->execute($leadData);
-            $this->telegramNotificationUseCase->execute($leadData);
+            $this->maxNotificationUseCase->execute($strings, $url);
+            $this->telegramNotificationUseCase->execute($strings, $url);
         }
     }
 }
