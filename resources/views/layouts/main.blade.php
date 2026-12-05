@@ -54,6 +54,7 @@
                         ecommerce: "dataLayer"
                     });
 
+                    console.log('ym');
                     @endif
                     @if(!empty($web->google))
                         function gtag() {

@@ -31,7 +31,7 @@ class CheckoutController extends ShopAbstractController
     {
     }
 
-
+/*
     public function create(Request $request): View
     {
         $client = $this->getClient($request);
@@ -43,7 +43,7 @@ class CheckoutController extends ShopAbstractController
 
         return view('shop.order.create', ['pageData' => $data]);
     }
-
+*/
     public function create_click(Request $request)
     {
         $dto = OneClickOrderData::validateAndCreate($request->all());
@@ -57,15 +57,13 @@ class CheckoutController extends ShopAbstractController
             return redirect()->back()->with('error', "Ошибка создания заказа");
         }
     }
-
+/*
     public function create_copy(int $id)
     {
-        //TODO получаем id заказа, и создаем дубль, (доставка, адрес, клиент - все есть в заказе)
     }
 
     public function store(Request $request)
     {
-        //FIXME через DTO
         $client = $this->getClient($request);
         $order = $this->createOrderFromCartService->execute(
             $client,
@@ -84,4 +82,5 @@ class CheckoutController extends ShopAbstractController
       //  if ($request->has('code')) $result = $this->service->coupon($request->get('code'));
      //   return \response()->json($result);
     }
+    */
 }
