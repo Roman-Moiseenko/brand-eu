@@ -6,6 +6,7 @@ use App\Modules\Cabinet\Application\DTOs\Order\OrderClientData;
 use App\Modules\Cabinet\Application\DTOs\Order\OrderInfoAdditionData;
 use App\Modules\Cabinet\Application\DTOs\Order\OrderInfoData;
 use App\Modules\Cabinet\Application\DTOs\Order\OrderInfoItemData;
+use App\Modules\Catalog\Domain\Interfaces\ProductSizeRepositoryInterface;
 use App\Modules\Guide\Domain\ValueObjects\AdditionType;
 use App\Modules\Order\Application\Actions\GetAdditionDataUseCase;
 use App\Modules\Order\Application\Actions\GetProductItemDataUseCase;
@@ -18,10 +19,11 @@ use Illuminate\Support\Carbon;
 readonly class GetOrderClientQuery
 {
     public function __construct(
-        private OrderRepositoryInterface  $repository,
-        private GetProductItemDataUseCase $getProductItemDataUseCase,
-        private GetPhotoThumbUseCase      $getPhotoThumbUseCase,
-        private GetAdditionDataUseCase    $getAdditionDataUseCase,
+        private OrderRepositoryInterface      $repository,
+        private GetProductItemDataUseCase     $getProductItemDataUseCase,
+        private GetPhotoThumbUseCase          $getPhotoThumbUseCase,
+        private GetAdditionDataUseCase        $getAdditionDataUseCase,
+        private ProductSizeRepositoryInterface $productSizeRepository,
     )
     {
     }
@@ -47,6 +49,7 @@ readonly class GetOrderClientQuery
                 thumb: 'mini',
             );
 
+            $sizeInfo = $this->getSizeInfo($item->productId, $item->productSizeId);
 
             $items[] = new OrderInfoItemData(
                 productId: $item->productId,
@@ -62,7 +65,9 @@ readonly class GetOrderClientQuery
                 baseCost: $item->baseCost,
                 sellCost: $item->sellCost,
                 preorder: $item->preorder,
-                discountId: $item->discountId
+                discountId: $item->discountId,
+                size: $sizeInfo['size'],
+                width: $sizeInfo['width'],
 
             );
             $quantity += $item->quantity;
@@ -101,5 +106,30 @@ readonly class GetOrderClientQuery
             additions: $additions,
         );
 
+    }
+
+    /**
+     * Возвращает значения размерной сетки для позиции заказа.
+     *
+     * @return array{size: ?string, width: ?string}
+     */
+    private function getSizeInfo(int $productId, ?int $productSizeId): array
+    {
+        if ($productSizeId === null) {
+            return ['size' => null, 'width' => null];
+        }
+
+        foreach ($this->productSizeRepository->getByProductId($productId) as $sizeEntity) {
+            if ($sizeEntity->id === $productSizeId) {
+                $values = $sizeEntity->values;
+
+                return [
+                    'size' => $values['size'] ?? (count($values) > 0 ? (string) reset($values) : null),
+                    'width' => $values['width'] ?? null,
+                ];
+            }
+        }
+
+        return ['size' => null, 'width' => null];
     }
 }

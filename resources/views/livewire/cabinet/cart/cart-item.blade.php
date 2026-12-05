@@ -10,11 +10,6 @@
             <div>
                 <a href="{{ $item['url'] }}"><span>{{ $item['name'] }}</span></a>
             </div>
-            @if(!is_null($item['size']))
-                <div class="cart-item-size">
-                    Размер {{ $item['size'] }}@if(!is_null($item['width'])) ({{ $item['width'] }})@endif
-                </div>
-            @endif
             <div class="discount"
                  @if(is_null($item['discountPrice'])) style="display: none" @endif>
                 <span class="badge text-bg-danger">{{ $item['discountName'] }}</span>
@@ -34,7 +29,9 @@
                         class="current-cost">{{ price($item['cost']) }}</span>
                 </div>
             </div>
-            <div class="package">Размер: {{ '*' }}</div>
+            @if(!is_null($item['size']))
+                <div class="package">Размер: {{ $item['size'] }}@if(!is_null($item['width'])) ({{ $item['width'] }})@endif</div>
+            @endif
         </div>
         <div class="control">
             <div class="set-value">

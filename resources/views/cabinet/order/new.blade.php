@@ -71,6 +71,9 @@
                     <div class="info">
                         <div class="m-b_5"><a href="{{ route('shop.product.view', $item->productSlug) }}">{{ $item->productName }}</a></div>
                         <div class="f-z_16">Артикул: {{ $item->productCode }}</div>
+                        @if(!is_null($item->size))
+                            <div class="f-z_16">Размер: {{ $item->size }}@if(!is_null($item->width)) ({{ $item->width }})@endif</div>
+                        @endif
                     </div>
                     <div class="count">{{ $item->quantity }} шт</div>
                     <div class="f-w_600 price">{{ price($item->quantity * $item->sellCost) }}</div>

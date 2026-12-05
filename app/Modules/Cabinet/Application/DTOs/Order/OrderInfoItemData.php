@@ -18,6 +18,8 @@ class OrderInfoItemData
         public float  $sellCost,
         public bool   $preorder,
         public ?int   $discountId,
+        public ?string $size = null,
+        public ?string $width = null,
     )
     {
 
