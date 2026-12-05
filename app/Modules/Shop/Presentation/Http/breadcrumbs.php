@@ -144,3 +144,7 @@ Breadcrumbs::for('shop.cart.view', function (BreadcrumbTrail $trail) {
 });
 
 
+Breadcrumbs::for('cabinet.order.create', function (BreadcrumbTrail $trail) {
+    $trail->parent('shop.cart.view');
+    $trail->push('Оформить заказ', route('cabinet.order.create'));
+});
