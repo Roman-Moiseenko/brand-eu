@@ -2,8 +2,10 @@
 
 namespace App\Modules\Notification\Providers;
 
-use App\Modules\Notification\Infrastructure\Listeners\CreateNotificationsFromFormBack;
+use App\Modules\Notification\Infrastructure\Listeners\CreateNotificationsNewForm;
+use App\Modules\Notification\Infrastructure\Listeners\CreateNotificationsNewOrder;
 use App\Modules\Shared\Infrastructure\Events\LeadFormCollected;
+use App\Modules\Shared\Infrastructure\Events\LeadOrderCollected;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -224,7 +226,11 @@ class NotificationServiceProvider extends ServiceProvider
     {
         Event::listen(
             LeadFormCollected::class,
-            CreateNotificationsFromFormBack::class,
+            CreateNotificationsNewForm::class,
+        );
+        Event::listen(
+            LeadOrderCollected::class,
+            CreateNotificationsNewOrder::class,
         );
         // Event::listen(EventClass::class, ListenerClass::class);
         // Event::subscribe(SubscriberClass::class);

@@ -9,9 +9,10 @@ use App\Modules\Order\Application\Actions\ViewOrderUseCase;
 use App\Modules\Shared\Application\Interfaces\Mail\MailServiceInterface;
 use App\Modules\Shared\Domain\Entities\Mail\Recipient;
 use App\Modules\Shared\Infrastructure\Events\LeadFormCollected;
+use App\Modules\Shared\Infrastructure\Events\LeadOrderCollected;
 use NotificationChannels\Max\Exceptions\CouldNotSendNotification;
 
-readonly class CreateNotificationsFromFormBack
+readonly class CreateNotificationsNewOrder
 {
     /**
      * Create the event listener.
@@ -29,25 +30,13 @@ readonly class CreateNotificationsFromFormBack
      * Handle the event.
      * @throws CouldNotSendNotification
      */
-    public function handle(LeadFormCollected $form): void
+    public function handle(LeadOrderCollected $form): void
     {
-        //MAINDO Включить перед запуском
-        return;
 
         $leadData = $form->leadData;
 
-        //Готовим письмо
-        if (is_null($leadData->orderId)) {
-            $template = MailTemplateRegistry::get('lead.form');
-            $data = $leadData->data;
-        } else {
-            $template = MailTemplateRegistry::get('lead.order');
-            //
-
-            $data = $this->viewOrderUseCase->execute($leadData->orderId);
-
-        }
-
+        $template = MailTemplateRegistry::get('lead.order');
+        $data = $this->viewOrderUseCase->execute($leadData->orderId);
 
         $this->mailService->send(
             $template,
