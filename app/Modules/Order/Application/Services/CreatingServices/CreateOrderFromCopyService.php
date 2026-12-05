@@ -12,11 +12,11 @@ use App\Modules\Order\Application\DTOs\OrderLogger\OrderLoggerCreateData;
 use App\Modules\Order\Domain\Entities\OrderEntity;
 use App\Modules\Order\Domain\Interfaces\OrderRepositoryInterface;
 use App\Modules\Order\Domain\ValueObjects\OrderStatus;
-use App\Modules\Shared\Application\DTOs\Lead\LeadSourceData;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceFormData;
 use App\Modules\Shared\Application\Interfaces\TransactionManagerInterface;
 use App\Modules\Shared\Domain\Entities\UserPermission;
 use App\Modules\Shared\Domain\Exceptions\AccessDeniedException;
-use App\Modules\Shared\Infrastructure\Events\LeadCollected;
+use App\Modules\Shared\Infrastructure\Events\LeadFormCollected;
 use Illuminate\Events\Dispatcher;
 
 readonly class CreateOrderFromCopyService
@@ -50,13 +50,13 @@ readonly class CreateOrderFromCopyService
 
             $orderEntity = $this->repository->save($orderEntity);
 
-            $leadData = new LeadSourceData(
+            $leadData = new LeadSourceFormData(
                 id: $orderEntity->id,
                 able: 'order.order',
                 data: [],
                 orderId: $orderEntity->id,
             );
-            $this->dispatcher->dispatch(new LeadCollected($leadData));
+            $this->dispatcher->dispatch(new LeadFormCollected($leadData));
 
             $dto = new StatusOrderAssignData($orderId, OrderStatus::inWork());
             $this->setStatusOrderUseCase->execute($dto);

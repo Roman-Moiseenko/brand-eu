@@ -37,6 +37,7 @@ readonly class GetProductItemDataUseCase
             code: $product->code->getCode(),
             volume: (ceil($volume * 10000) / 10000),
             weight: (ceil($weight * 1000) / 1000),
+            slug: $product->slug->getValue(),
         );
     }
 }

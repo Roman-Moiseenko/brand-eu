@@ -7,8 +7,8 @@ namespace App\Modules\Feedback\Application\Actions\FormBack;
 use App\Modules\Feedback\Application\DTOs\FormBack\FormBackCreateData;
 use App\Modules\Feedback\Domain\Entities\FormBackEntity;
 use App\Modules\Feedback\Domain\Interfaces\FormBackRepositoryInterface;
-use App\Modules\Shared\Application\DTOs\Lead\LeadSourceData;
-use App\Modules\Shared\Infrastructure\Events\LeadCollected;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceFormData;
+use App\Modules\Shared\Infrastructure\Events\LeadFormCollected;
 use Illuminate\Events\Dispatcher;
 
 readonly class CreateFormBackUseCase
@@ -32,13 +32,13 @@ readonly class CreateFormBackUseCase
 
         $formBack = $this->formBackRepository->save($formBack);
 
-        $leadData = new LeadSourceData(
+        $leadData = new LeadSourceFormData(
             id: $formBack->id,
             able: 'feedback.form',
             data: $formBack->data,
         );
         // Отправляем событие
-        $this->dispatcher->dispatch(new LeadCollected($leadData));
+        $this->dispatcher->dispatch(new LeadFormCollected($leadData));
 
         return $formBack;
     }

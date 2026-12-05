@@ -9,33 +9,24 @@ use App\Modules\Lead\Domain\Interfaces\LeadRepositoryInterface;
 use App\Modules\Lead\Domain\ValueObjects\LeadDataField;
 use App\Modules\Lead\Domain\ValueObjects\LeadStatusValue;
 use App\Modules\Order\Domain\Interfaces\OrderRepositoryInterface;
-use App\Modules\Shared\Application\DTOs\Lead\LeadSourceData;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceFormData;
 
-readonly class CreateLeadFromFormBackUseCase
+readonly class CreateLeadFromFormUseCase
 {
     public function __construct(
         private LeadRepositoryInterface    $leadRepository,
         private FindClientByContactUseCase $findClientByContactUseCase,
-        private OrderRepositoryInterface   $orderRepository,
     ) {}
 
-    public function execute(LeadSourceData $dto): LeadEntity
+    public function execute(LeadSourceFormData $dto): LeadEntity
     {
         $lead = new LeadEntity(
             leadableId: $dto->id,
             leadableType: $dto->able,
             data: [],
         );
-        $lead->orderId = $dto->orderId;
         $phone = null;
         $email = null;
-        if (!is_null($dto->orderId)) {
-            $lead->orderId = $dto->orderId;
-            //Проверяем, еть ли у заказа Менеджер, тогда отдаем ему лид
-            $order = $this->orderRepository->getById($dto->orderId);
-            $lead->staffId = $order->staffId;
-        }
-
 
         // Преобразуем data в VO и ищем телефон/email
         foreach ($dto->data as $key => $value) {
@@ -56,8 +47,6 @@ readonly class CreateLeadFromFormBackUseCase
                 $email = $value;
             }
         }
-        if (is_null($lead->name)) $lead->name = 'Заказ с сайта';
-
         // Ищем клиента по phone или email через Auth-модуль
         $client = $this->findClientByContactUseCase->execute(
             new FindClientByContactData(phone: $phone, email: $email)
@@ -65,7 +54,6 @@ readonly class CreateLeadFromFormBackUseCase
         if ($client) $lead->clientId = $client->id;
 
         $lead->addStatus(new LeadStatusValue(LeadStatusValue::NEW_LEAD));
-
         return $this->leadRepository->save($lead);
     }
 }

@@ -10,7 +10,7 @@ class ProductItemData
         public string  $code,
         public float  $volume,
         public float  $weight,
-
+        public string  $slug,
     )
     {
 

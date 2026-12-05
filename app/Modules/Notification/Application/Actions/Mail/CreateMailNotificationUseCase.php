@@ -3,7 +3,7 @@
 namespace App\Modules\Notification\Application\Actions\Mail;
 
 use App\Modules\Mail\Mailable\Inner\FormBackMail;
-use App\Modules\Shared\Application\DTOs\Lead\LeadSourceData;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceFormData;
 use Illuminate\Support\Facades\Mail;
 
 class CreateMailNotificationUseCase
@@ -16,7 +16,7 @@ class CreateMailNotificationUseCase
     {
 
     }
-    public function execute(LeadSourceData $leadData)
+    public function execute(LeadSourceFormData $leadData)
     {
         $mail = new FormBackMail($leadData);
         $email = config('shop.mail.notification');

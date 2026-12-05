@@ -6,8 +6,10 @@ use App\Modules\Feedback\Database\Seeders\FeedbackRoleSeeder;
 use App\Modules\Lead\Database\Seeders\LeadRoleSeeder;
 use App\Modules\Lead\Domain\Interfaces\LeadRepositoryInterface;
 use App\Modules\Lead\Infrastructure\Listeners\CreateLeadFromFormBack;
+use App\Modules\Lead\Infrastructure\Listeners\CreateLeadFromOrderBack;
 use App\Modules\Lead\Infrastructure\Persistence\LeadRepository;
-use App\Modules\Shared\Infrastructure\Events\LeadCollected;
+use App\Modules\Shared\Infrastructure\Events\LeadFormCollected;
+use App\Modules\Shared\Infrastructure\Events\LeadOrderCollected;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -230,9 +232,14 @@ class LeadServiceProvider extends ServiceProvider
     public function registerEvents()
     {
         Event::listen(
-            LeadCollected::class,
+            LeadFormCollected::class,
             CreateLeadFromFormBack::class
         );
+        Event::listen(
+            LeadOrderCollected::class,
+            CreateLeadFromOrderBack::class
+        );
+
         // Event::listen(EventClass::class, ListenerClass::class);
         // Event::subscribe(SubscriberClass::class);
     }

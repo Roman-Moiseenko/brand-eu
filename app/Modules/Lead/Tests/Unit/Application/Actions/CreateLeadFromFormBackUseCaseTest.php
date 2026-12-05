@@ -8,14 +8,14 @@ use App\Modules\Auth\Domain\Interfaces\ClientRepositoryInterface;
 use App\Modules\Auth\Domain\ValueObjects\Email;
 use App\Modules\Auth\Domain\ValueObjects\FullName;
 use App\Modules\Auth\Domain\ValueObjects\PhoneNumber;
-use App\Modules\Lead\Application\Actions\CreateLeadFromFormBackUseCase;
+use App\Modules\Lead\Application\Actions\CreateLeadFromFormUseCase;
 use App\Modules\Lead\Domain\Entities\LeadEntity;
 use App\Modules\Lead\Domain\Interfaces\LeadRepositoryInterface;
 use App\Modules\Lead\Domain\ValueObjects\LeadStatusValue;
 use App\Modules\Order\Domain\Entities\OrderEntity;
 use App\Modules\Order\Domain\Interfaces\OrderRepositoryInterface;
 use App\Modules\Order\Domain\ValueObjects\OrderSellType;
-use App\Modules\Shared\Application\DTOs\Lead\LeadSourceData;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceFormData;
 use Mockery;
 use PHPUnit\Framework\TestCase;
 
@@ -24,7 +24,7 @@ class CreateLeadFromFormBackUseCaseTest extends TestCase
     private LeadRepositoryInterface $leadRepository;
     private ClientRepositoryInterface $clientRepository;
     private OrderRepositoryInterface $orderRepository;
-    private CreateLeadFromFormBackUseCase $useCase;
+    private CreateLeadFromFormUseCase $useCase;
 
     protected function setUp(): void
     {
@@ -37,7 +37,7 @@ class CreateLeadFromFormBackUseCaseTest extends TestCase
         // поэтому подставляем реальный экземпляр с моком репозитория.
         $findClientByContactUseCase = new FindClientByContactUseCase($this->clientRepository);
 
-        $this->useCase = new CreateLeadFromFormBackUseCase(
+        $this->useCase = new CreateLeadFromFormUseCase(
             $this->leadRepository,
             $findClientByContactUseCase,
             $this->orderRepository,
@@ -72,7 +72,7 @@ class CreateLeadFromFormBackUseCaseTest extends TestCase
 
     public function test_creates_lead_without_order_and_contact(): void
     {
-        $dto = new LeadSourceData(id: 1, able: 'order', data: ['name' => 'Иван Иванов'], orderId: null);
+        $dto = new LeadSourceFormData(id: 1, able: 'order', data: ['name' => 'Иван Иванов'], orderId: null);
 
         $this->orderRepository->shouldNotReceive('getById');
         $this->clientRepository->shouldNotReceive('findByPhone');
@@ -97,7 +97,7 @@ class CreateLeadFromFormBackUseCaseTest extends TestCase
     public function test_sets_staff_from_order_when_order_id_provided(): void
     {
         $order = $this->makeOrder();
-        $dto = new LeadSourceData(id: 1, able: 'order', data: [], orderId: 10);
+        $dto = new LeadSourceFormData(id: 1, able: 'order', data: [], orderId: 10);
 
         $this->orderRepository->shouldReceive('getById')->with(10)->once()->andReturn($order);
         $this->clientRepository->shouldNotReceive('findByPhone');
@@ -117,7 +117,7 @@ class CreateLeadFromFormBackUseCaseTest extends TestCase
     public function test_links_client_by_phone(): void
     {
         $client = $this->makeClient();
-        $dto = new LeadSourceData(id: 1, able: 'order', data: ['phone' => '+79123456789'], orderId: null);
+        $dto = new LeadSourceFormData(id: 1, able: 'order', data: ['phone' => '+79123456789'], orderId: null);
 
         $this->orderRepository->shouldNotReceive('getById');
         $this->clientRepository->shouldReceive('findByPhone')
@@ -138,7 +138,7 @@ class CreateLeadFromFormBackUseCaseTest extends TestCase
     public function test_links_client_by_email(): void
     {
         $client = $this->makeClient();
-        $dto = new LeadSourceData(id: 1, able: 'order', data: ['email' => 'ivan@example.com'], orderId: null);
+        $dto = new LeadSourceFormData(id: 1, able: 'order', data: ['email' => 'ivan@example.com'], orderId: null);
 
         $this->orderRepository->shouldNotReceive('getById');
         $this->clientRepository->shouldNotReceive('findByPhone');

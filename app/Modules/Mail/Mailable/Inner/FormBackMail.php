@@ -3,7 +3,7 @@
 namespace App\Modules\Mail\Mailable\Inner;
 
 use App\Modules\Mail\Mailable\SystemMailable;
-use App\Modules\Shared\Application\DTOs\Lead\LeadSourceData;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceFormData;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Queue\SerializesModels;
@@ -14,12 +14,12 @@ class FormBackMail extends SystemMailable
 {
     use Queueable, SerializesModels;
 
-    private LeadSourceData $leadData;
+    private LeadSourceFormData $leadData;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(LeadSourceData $leadData)
+    public function __construct(LeadSourceFormData $leadData)
     {
         parent::__construct();
         $this->leadData = $leadData;

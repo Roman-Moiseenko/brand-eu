@@ -3,7 +3,7 @@
 namespace App\Modules\Notification\Application\Actions\Max;
 
 use App\Modules\Notification\Presentation\Views\Max\MaxFormBackNotification;
-use App\Modules\Shared\Application\DTOs\Lead\LeadSourceData;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceFormData;
 use NotificationChannels\Max\MaxMessage;
 
 class CreateMaxNotificationUseCase
@@ -14,7 +14,7 @@ class CreateMaxNotificationUseCase
     )
     {}
 
-    public function execute(LeadSourceData $leadData): void
+    public function execute(LeadSourceFormData $leadData): void
     {
 
         if (is_null($leadData->orderId)) {

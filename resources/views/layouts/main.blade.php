@@ -31,6 +31,7 @@
 
     <script>
         window.dataLayer = window.dataLayer || [];
+        window.METRIKA_ID = {{ $web->metrika }};
   //      var fired = false;
      //   window.addEventListener('scroll', () => {
        //     if (fired === false) {

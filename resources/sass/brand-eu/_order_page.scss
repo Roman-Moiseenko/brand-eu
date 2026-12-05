@@ -121,18 +121,18 @@
                     width:33%;
                     padding: 10px 15px;
                     &:first-child {
-                        border-right:1px solid $e5e5e5;
+                        border-right:1px solid #e5e5e5;
                     }
                 }
                 &:nth-child(2) {
-                    border-bottom:1px solid $e5e5e5;
+                    border-bottom:1px solid #e5e5e5;
                 }
             }
         }
     }
 }
 .order-table-items {
-    border:1px solid $e5e5e5;
+    border:1px solid #e5e5e5;
     border-radius: $border-radius_16;
     padding:25px;
     .order-table-product {
@@ -141,10 +141,10 @@
         justify-content: space-between;
         padding:10px 0;
         &:first-of-type {
-            border-top:1px solid $e5e5e5;
+            border-top:1px solid #e5e5e5;
         }
         &:last-of-type {
-            border-bottom:1px solid $e5e5e5;
+            border-bottom:1px solid #e5e5e5;
         }
         .image {
             width:120px;
@@ -238,7 +238,7 @@
     .order-table-items {
         .order-table-product {
             flex-wrap: wrap;
-            border-bottom:1px solid $e5e5e5;
+            border-bottom:1px solid #e5e5e5;
             &:first-of-type {
                 display:none;
             }

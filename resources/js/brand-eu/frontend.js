@@ -167,7 +167,8 @@ window.$ = jQuery;
             }, function (data) {//Получаем кол-во товаров в корзине
                 if (!common.error(data)) {
                     window.Livewire.dispatch('update-header-cart');//Меняем кол-во и сумму товаров в виджете корзины в хеадере
-                    ym(113852586,'reachGoal','to_cart')
+                    ym(window.METRIKA_ID,'reachGoal','to_cart')
+                    console.log(window.METRIKA_ID, 'to_cart')
                     if (!$btn.hasClass('in-cart')) {
                         $btn.addClass('in-cart')
                         $btn.text('В Корзине')

@@ -2,14 +2,14 @@
 
 namespace App\Modules\Shared\Application\DTOs\Lead;
 
-readonly class LeadSourceData
+readonly class LeadSourceOrderData
 {
 
     public function __construct(
         public int $id,
         public string $able,
-        public array $data,
-        public ?int $orderId = null,
+        public int $orderId,
+        public int $clientId,
     )
     {
 
@@ -20,8 +20,8 @@ readonly class LeadSourceData
         return new self(
             id: $entity->id,
             able: $entity->able,
-            data: $entity->data,
-            orderId: $entity->orderId ?? null,
+            orderId: $entity->orderId,
+            clientId: $entity->clientId,
         );
     }
 }

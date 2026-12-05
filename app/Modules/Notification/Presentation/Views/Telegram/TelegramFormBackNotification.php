@@ -2,7 +2,7 @@
 
 namespace App\Modules\Notification\Presentation\Views\Telegram;
 
-use App\Modules\Shared\Application\DTOs\Lead\LeadSourceData;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceFormData;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 use NotificationChannels\Telegram\TelegramChannel;
@@ -18,7 +18,7 @@ class TelegramFormBackNotification extends Notification
      *
      * @param string $message
      */
-    public function __construct(LeadSourceData $data)
+    public function __construct(LeadSourceFormData $data)
     {
         $form = $data->data['form'];
         unset($data->data['form']);

@@ -8,7 +8,7 @@ use App\Modules\Notification\Application\Actions\Telegram\CreateTelegramNotifica
 use App\Modules\Order\Application\Actions\ViewOrderUseCase;
 use App\Modules\Shared\Application\Interfaces\Mail\MailServiceInterface;
 use App\Modules\Shared\Domain\Entities\Mail\Recipient;
-use App\Modules\Shared\Infrastructure\Events\LeadCollected;
+use App\Modules\Shared\Infrastructure\Events\LeadFormCollected;
 use NotificationChannels\Max\Exceptions\CouldNotSendNotification;
 
 readonly class CreateNotificationsFromFormBack
@@ -29,7 +29,7 @@ readonly class CreateNotificationsFromFormBack
      * Handle the event.
      * @throws CouldNotSendNotification
      */
-    public function handle(LeadCollected $form): void
+    public function handle(LeadFormCollected $form): void
     {
         //MAINDO Включить перед запуском
         return;

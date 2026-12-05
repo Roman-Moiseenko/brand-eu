@@ -4,7 +4,7 @@ namespace App\Modules\Notification\Application\Actions\Telegram;
 
 use App\Modules\Notification\Presentation\Views\Telegram\TelegramFormBackNotification;
 use App\Modules\Setting\Entity\Settings;
-use App\Modules\Shared\Application\DTOs\Lead\LeadSourceData;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceFormData;
 use Illuminate\Support\Facades\Notification;
 use NotificationChannels\Telegram\TelegramMessage;
 
@@ -16,7 +16,7 @@ class CreateTelegramNotificationUseCase
     )
     {}
 
-    public function execute(LeadSourceData $leadData)
+    public function execute(LeadSourceFormData $leadData)
     {
         //$chatId = '-1001234567890'; // или просто 123456789
 

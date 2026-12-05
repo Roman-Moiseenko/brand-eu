@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Modules\Notification\Presentation\Views\Max;
-use App\Modules\Shared\Application\DTOs\Lead\LeadSourceData;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceFormData;
 use Illuminate\Notifications\Notification;
 use NotificationChannels\Max\Exceptions\CouldNotSendNotification;
 use NotificationChannels\Max\MaxChannel;
@@ -11,7 +11,7 @@ class MaxFormBackNotification extends Notification
 {
     protected $message;
 
-    public function __construct(LeadSourceData $data)
+    public function __construct(LeadSourceFormData $data)
     {
         $form = $data->data['form'];
         unset($data->data['form']);

@@ -6,7 +6,7 @@ use App\Modules\Mail\Entity\MailTemplateRegistry;
 use App\Modules\Mail\Mailable\Inner\FormBackMail;
 use App\Modules\Notification\Presentation\Views\Max\MaxFormBackNotification;
 use App\Modules\Notification\Presentation\Views\Telegram\TelegramFormBackNotification;
-use App\Modules\Shared\Application\DTOs\Lead\LeadSourceData;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceFormData;
 use App\Modules\Shared\Application\Interfaces\Mail\MailServiceInterface;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -23,7 +23,7 @@ class StaffNotificationFormBackService
     /**
      * @throws CouldNotSendNotification
      */
-    public function execute(LeadSourceData $leadData)
+    public function execute(LeadSourceFormData $leadData)
     {
         //TODO Получить список контактов а) общий, б) по сотрудникам
 
