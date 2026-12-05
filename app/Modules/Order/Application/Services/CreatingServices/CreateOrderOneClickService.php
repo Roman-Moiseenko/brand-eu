@@ -17,8 +17,10 @@ use App\Modules\Order\Domain\ValueObjects\OrderStatus;
 use App\Modules\Order\Infrastructure\Events\OrderHasCreated;
 use App\Modules\Order\Infrastructure\Models\Order;
 use App\Modules\Shared\Application\DTOs\Lead\LeadSourceFormData;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceOrderData;
 use App\Modules\Shared\Application\Interfaces\TransactionManagerInterface;
 use App\Modules\Shared\Infrastructure\Events\LeadFormCollected;
+use App\Modules\Shared\Infrastructure\Events\LeadOrderCollected;
 use App\Modules\Shop\Application\DTOs\Checkout\OneClickOrderData;
 use App\Modules\Shop\Application\DTOs\ClientContext;
 use App\Modules\Shop\Application\Services\RegionalPriceCalculator;
@@ -83,13 +85,13 @@ readonly class CreateOrderOneClickService
 
             $orderEntity = $this->repository->save($orderEntity);
             //Отправляем событие
-            $leadData = new LeadSourceFormData(
+            $leadData = new LeadSourceOrderData(
                 id: $orderEntity->id,
                 able: 'order.order',
-                data: [],
                 orderId: $orderEntity->id,
+                clientId: $orderEntity->clientId,
             );
-            $this->dispatcher->dispatch(new LeadFormCollected($leadData));
+            $this->dispatcher->dispatch(new LeadOrderCollected($leadData));
             $this->dispatcher->dispatch(new OrderHasCreated($orderEntity->id));
 
             $log = new OrderLoggerCreateData(action: 'Заказ создан в один клик',);
