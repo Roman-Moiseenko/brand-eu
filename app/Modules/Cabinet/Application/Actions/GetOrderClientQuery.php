@@ -2,11 +2,11 @@
 
 namespace App\Modules\Cabinet\Application\Actions;
 
-use App\Modules\Cabinet\Application\DTOs\OrderClientData;
-use App\Modules\Cabinet\Application\DTOs\OrderInfoData;
-use App\Modules\Cabinet\Application\DTOs\OrderInfoItemData;
+use App\Modules\Cabinet\Application\DTOs\Order\OrderClientData;
+use App\Modules\Cabinet\Application\DTOs\Order\OrderInfoAdditionData;
+use App\Modules\Cabinet\Application\DTOs\Order\OrderInfoData;
+use App\Modules\Cabinet\Application\DTOs\Order\OrderInfoItemData;
 use App\Modules\Guide\Domain\ValueObjects\AdditionType;
-use App\Modules\Guide\Infrastructure\Models\Addition;
 use App\Modules\Order\Application\Actions\GetAdditionDataUseCase;
 use App\Modules\Order\Application\Actions\GetProductItemDataUseCase;
 use App\Modules\Order\Domain\Entities\OrderItemEntity;
@@ -35,7 +35,7 @@ readonly class GetOrderClientQuery
         $baseAmount = 0;
         $amountAddition = 0;
         $delivery = 0;
-
+        $quantity = 0;
 
         /** @var OrderItemEntity $item */
         foreach ($orderEntity->items as $item) {
@@ -65,6 +65,7 @@ readonly class GetOrderClientQuery
                 discountId: $item->discountId
 
             );
+            $quantity += $item->quantity;
             $amount += $item->sellCost * $item->quantity;
             $baseAmount += $item->baseCost * $item->quantity;
         }
@@ -75,7 +76,7 @@ readonly class GetOrderClientQuery
                 $delivery += $addition->amount;
                 //if (!is_null($additionGuide->calculate)) $delivery += $additionGuide->calculate;
             }
-            $additions[] = [];
+            $additions[] = new OrderInfoAdditionData($additionGuide->name, $addition->quantity, $addition->amount);
             $amountAddition += $addition->amount;
             //if (!is_null($additionGuide->calculate)) $amountAddition += $additionGuide->calculate;
         }
@@ -89,6 +90,9 @@ readonly class GetOrderClientQuery
             statusName: $orderEntity->status->value->getName(),
             delivery: $delivery,
             address: $orderEntity->isPickup ? 'Самовывоз' : $orderEntity->address->getFullAddress(),
+            quantity: $quantity,
+            additionAmount: $amountAddition,
+            amount: $amount,
         );
         return new OrderClientData(
             id: $orderEntity->id,
