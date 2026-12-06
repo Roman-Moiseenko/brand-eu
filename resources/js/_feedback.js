@@ -87,6 +87,7 @@ window.$ = jQuery;
                 $.post(route, fields, function () {
                         hideBlock.show();
                         if (!feedback.is('[not-hide]')) feedback.hide()
+                    ym(window.METRIKA_ID,'reachGoal','send_form')
                     }
                 )
             }
