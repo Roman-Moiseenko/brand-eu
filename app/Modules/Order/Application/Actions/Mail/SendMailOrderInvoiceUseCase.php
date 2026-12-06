@@ -13,11 +13,14 @@ use App\Modules\Shared\Domain\Entities\UserPermission;
 readonly class SendMailOrderInvoiceUseCase
 {
     public function __construct(
-        private MailServiceInterface       $mailService,
-        private ViewClientUseCase $clientUseCase,
-        private ViewOrderUseCase $orderUseCase,
+        private MailServiceInterface $mailService,
+        private ViewClientUseCase    $clientUseCase,
+        private ViewOrderUseCase     $orderUseCase,
         private InvoiceReportService $invoiceReportService,
-    ){}
+    )
+    {
+    }
+
     public function execute(int $orderId, array|null $emails): void
     {
 
@@ -37,8 +40,10 @@ readonly class SendMailOrderInvoiceUseCase
 
         foreach ($emails as $email) {
             $this->mailService->send($template,
-                ['order' => $orderData,],
-
+                [
+                    'order' => $orderData,
+                    'linkPayment' => null,
+                ],
                 new Recipient(email: $email, clientId: $orderData->client->id),
                 [$invoice],
             );
