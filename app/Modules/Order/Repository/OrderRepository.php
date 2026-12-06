@@ -25,7 +25,7 @@ class OrderRepository
     {
         $this->calendar = $calendar;
     }
-
+/*
     public function getIndex(Request $request, &$filters): Arrayable
     {
         $query = Order::orderByDesc('created_at');
@@ -65,7 +65,8 @@ class OrderRepository
             ->withQueryString()
             ->through(fn(Order $order) => $this->OrderToArray($order));
     }
-
+*/
+    /*
     public function OrderToArray(Order $order): array
     {
         $status_out = -1;
@@ -114,6 +115,7 @@ class OrderRepository
             'status_out' => $status_out,
         ]);
     }
+    */
 /*
     public function OrderWithToArray(Order $order): array
     {

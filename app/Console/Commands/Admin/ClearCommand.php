@@ -20,8 +20,6 @@ use App\Modules\Cart\Infrastructure\Models\CartStorage;
 use App\Modules\Delivery\Entity\Calendar;
 use App\Modules\Order\Entity\OrderReserve;
 use App\Modules\Order\Infrastructure\Models\Order;
-use App\Modules\Service\Entity\Report;
-use App\Modules\User\Entity\ParserStorage;
 use Illuminate\Console\Command;
 use Illuminate\Console\ConfirmableTrait;
 
@@ -68,29 +66,12 @@ class ClearCommand extends Command
         $this->clearDocument(Calendar::get(),'Календарь очищены');
         $this->clearDocument(CartStorage::get(),'Корзина очищена');
         $this->clearDocument(CartCookie::get(),'Куки очищены');
-        $this->clearDocument(ParserStorage::get(),'Корзина парсера очищена');
         $this->clearDocument(Wish::get(),'Избранное очищено');
 
-/*
-        $items = DistributorProduct::get();
-        foreach ($items as $item) {
-            $item->update([
-                'cost' => null,
-                'pre_cost' => null,
-            ]);
-        }*/
 
 
         //FIXME - очистка уведомлений
         $this->info('Уведомления очищены');
-
-        /** @var Report[] $reports */
-        $reports = Report::get();
-        foreach ($reports as $report) {
-            unlink($report->file);
-            $report->delete();
-        }
-        $this->info('Отчеты удалены');
 
         $this->info('*******');
 
