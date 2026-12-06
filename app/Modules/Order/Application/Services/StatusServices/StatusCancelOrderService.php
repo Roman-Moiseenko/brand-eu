@@ -32,6 +32,9 @@ readonly class StatusCancelOrderService
 
         //TODO Проверка на платежи, если есть ошибка - нельзя отменить, необходим возврат
         $this->transactionManager->execute(function () use ($orderId, $comment) {
+            //1. Логируем до смены статуса: для отменённого заказа логирование запрещено
+            $log = new OrderLoggerCreateData(action: 'Заказ отменен', value: $comment);
+            $this->loggerUseCase->execute($orderId, $log);
 
             $dto = new StatusOrderAssignData(
                 orderId: $orderId,
@@ -42,9 +45,6 @@ readonly class StatusCancelOrderService
             $this->statusOrderUseCase->execute($dto);
 
             $this->leadFromOrderUseCase->execute($dto->orderId, LeadStatusValue::CANCELLED);
-
-            $log = new OrderLoggerCreateData(action: 'Заказ отменен', value: $comment);
-            $this->loggerUseCase->execute($orderId, $log);
         });
         $this->mailCancelOrderClientUseCase->execute($orderId);
     }

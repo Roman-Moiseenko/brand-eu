@@ -27,15 +27,15 @@ readonly class StatusCompletedOrderService
         if (!$permission->can('order.order.edit')) throw new AccessDeniedException();
 
         $this->transactionManager->execute(function () use ($orderId) {
-            //1. Меняем статус
+            //1. Логируем до смены статуса: для завершённого заказа логирование запрещено
+            $log = new OrderLoggerCreateData(action: 'Заказ завершен');
+            $this->loggerUseCase->execute($orderId, $log);
+
+            //2. Меняем статус
             $dto = new StatusOrderAssignData($orderId, OrderStatus::completed());
 
             $this->statusOrderUseCase->execute($dto);
             $this->leadFromOrderUseCase->execute($dto->orderId, LeadStatusValue::COMPLETED);
-
-            $log = new OrderLoggerCreateData(action: 'Заказ завершен');
-            $this->loggerUseCase->execute($orderId, $log);
-
         });
 
         //MAINDO 2. Отправка Письма клиенту, что заказ Завершен

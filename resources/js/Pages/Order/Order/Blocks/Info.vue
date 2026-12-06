@@ -150,11 +150,12 @@
 
                 <!--el-button v-if="!is_view" type="success" plain @click="getInvoice">Скачать счет</el-button-->
                 <el-button v-if="order.status === 'awaiting'" type="warning" plain @click="onWork">Вернуть в работу</el-button>
-                <el-button v-if="order.status === 'awaiting'"  type="primary" plain @click="onSendInvoice">Выслать счет</el-button>
+                <el-button v-if="order.status === 'awaiting'"  type="primary" plain @click="dialogInvoice = true">Выслать счет</el-button>
                 <el-button v-if="order.status === 'awaiting'"  type="danger" plain @click="onSetPaid">Оплачен</el-button>
-                <el-button v-if="order.status === 'paid'"  type="danger" plain @click="onSetDelivery">Оплачен</el-button>
-                <el-button v-if="order.status === 'delivery'"  type="danger" plain @click="onCompleted">Оплачен</el-button>
-                <el-button v-if="order.status !== 'new'" type="info" plain @click="dialogCancel = true">Отменить</el-button>
+                <el-button v-if="order.status === 'paid'"  type="success" plain @click="dialogDelivery = true">На доставку</el-button>
+                <el-button v-if="order.status === 'delivery'"  type="success" @click="onCompleted">Завершен</el-button>
+                <el-button v-if="order.status !== 'new' && order.status !== 'completed' && order.status !== 'canceled'"
+                           type="info" plain @click="dialogCancel = true">Отменить</el-button>
             </div>
             <div class="border-t mt-2 pt-2">
                 <el-form-item label="Продавец" size="small">
@@ -210,6 +211,44 @@
                 <el-button @click="dialogCancel = false">Отмена</el-button>
                 <el-button type="warning" @click="onCancel()">
                     Отменить
+                </el-button>
+            </div>
+        </template>
+    </el-dialog>
+
+    <el-dialog v-model="dialogDelivery" title="Отправка заказа" width="400">
+        <el-form-item label="Служба доставки">
+            <el-select v-model="formDelivery.service" placeholder="Выберите службу доставки">
+                <el-option label="СДЭК" value="СДЭК"/>
+                <el-option label="Почта РФ" value="Почта РФ"/>
+            </el-select>
+        </el-form-item>
+        <el-form-item label="Трек-номер">
+            <el-input v-model="formDelivery.track" placeholder="Введите трек-номер"/>
+        </el-form-item>
+        <template #footer>
+            <div class="dialog-footer mt-3">
+                <el-button @click="dialogDelivery = false">Отмена</el-button>
+                <el-button type="primary" @click="onSetDelivery">
+                    Отправить
+                </el-button>
+            </div>
+        </template>
+    </el-dialog>
+
+    <el-dialog v-model="dialogInvoice" title="Выслать счет" width="400">
+        <h3>Выберите и/или введите адреса почты (можно не указывать)</h3>
+        <el-select v-model="formInvoiceEmails" multiple allow-create filterable class="mt-2"
+                   placeholder="Введите адреса почты">
+            <el-option v-for="item in order.emails" :key="item.label" :value="item.label" :label="item.value">
+                {{ item.value }} <{{ item.label }}>
+            </el-option>
+        </el-select>
+        <template #footer>
+            <div class="dialog-footer mt-3">
+                <el-button @click="dialogInvoice = false">Отмена</el-button>
+                <el-button type="primary" @click="onSendInvoice">
+                    Отправить
                 </el-button>
             </div>
         </template>
@@ -274,10 +313,12 @@ function onSendInvoice() {
     iSavingInfo.value = true
     router.visit(route('admin.order.send-invoice', {id: props.order.id}), {
         method: "post",
+        data: {emails: formInvoiceEmails.value},
         preserveScroll: true,
         preserveState: true,
         onSuccess: page => {
             iSavingInfo.value = false;
+            dialogInvoice.value = false;
         }
     })
 }
@@ -298,10 +339,12 @@ function onSetDelivery() {
     iSavingInfo.value = true
     router.visit(route('admin.order.delivery', {id: props.order.id}), {
         method: "post",
+        data: {service: formDelivery.service, track: formDelivery.track},
         preserveScroll: true,
         preserveState: true,
         onSuccess: page => {
             iSavingInfo.value = false;
+            dialogDelivery.value = false;
         }
     })
 }
@@ -368,6 +411,17 @@ const formEmails = ref([]);
 const formPayment = reactive({
     account: true,
     qr: false,
+});
+
+//Выслать счет
+const dialogInvoice = ref(false)
+const formInvoiceEmails = ref([]);
+
+//Доставка
+const dialogDelivery = ref(false)
+const formDelivery = reactive({
+    service: null,
+    track: '',
 });
 
 function onAwaiting() {

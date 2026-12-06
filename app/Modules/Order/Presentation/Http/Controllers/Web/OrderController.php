@@ -185,7 +185,7 @@ class OrderController extends Controller
 
     public function statusCompleted(int $id, Request $request, UserPermission $permission): RedirectResponse
     {
-        $this->statusCompletedOrderService->execute($id, $request->input('emails'), $permission);
+        $this->statusCompletedOrderService->execute($id, $permission);
         return redirect()->back()->with('success', 'Заказ завершен');
     }
 
