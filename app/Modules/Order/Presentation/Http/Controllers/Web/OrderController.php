@@ -36,6 +36,8 @@ use App\Modules\Order\Application\Services\StatusInWorkOrderService;
 use App\Modules\Order\Application\Services\StatusServices\StatusAwaitingOrderService;
 use App\Modules\Order\Application\Services\StatusServices\StatusCancelOrderService;
 use App\Modules\Order\Application\Services\StatusServices\StatusCompletedOrderService;
+use App\Modules\Order\Application\Services\StatusServices\StatusDeliveryOrderService;
+use App\Modules\Order\Application\Services\StatusServices\StatusPaidOrderService;
 use App\Modules\Order\Application\Services\StatusServices\StatusReturnInWorkOrderService;
 use App\Modules\Shared\Domain\Entities\UserPermission;
 use Illuminate\Http\RedirectResponse;
@@ -66,16 +68,20 @@ class OrderController extends Controller
         private readonly SetAssemblagesOrderUseCase     $setAssemblagesOrderUseCase,
         private readonly SetPackingsOrderUseCase        $setPackingsOrderUseCase,
         private readonly CreateOrderFromCopyService     $createOrderFromCopyService,
-        private readonly StatusAwaitingOrderService     $statusAwaitingOrderService,
-        private readonly StatusCancelOrderService       $statusCancelOrderService,
         private readonly IndexOrderUseCase              $indexOrderUseCase,
         private readonly StatusReturnInWorkOrderService $statusReturnDraftOrderService,
-        private readonly StatusCompletedOrderService    $statusCompletedOrderService,
-        private readonly UpdateOrderUseCase             $updateOrderUseCase,
-        private readonly AssignClientToOrderService     $assignClientToOrderService,
-        private readonly StatusInWorkOrderService       $statusInWorkOrderService,
-        private readonly IndexOrderLoggerUseCase        $loggerUseCase,
-        private readonly SendMailOrderInvoiceUseCase    $sendMailOrderInvoiceUseCase,
+        private readonly StatusCompletedOrderService $statusCompletedOrderService,
+        private readonly UpdateOrderUseCase          $updateOrderUseCase,
+        private readonly AssignClientToOrderService  $assignClientToOrderService,
+
+        private readonly IndexOrderLoggerUseCase     $loggerUseCase,
+        private readonly SendMailOrderInvoiceUseCase $sendMailOrderInvoiceUseCase,
+
+        private readonly StatusAwaitingOrderService  $statusAwaitingOrderService,
+        private readonly StatusCancelOrderService    $statusCancelOrderService,
+        private readonly StatusInWorkOrderService    $statusInWorkOrderService,
+        private readonly StatusPaidOrderService      $statusPayedOrderService,
+        private readonly StatusDeliveryOrderService  $statusDeliveryOrderService,
     )
     {
     }
@@ -181,6 +187,21 @@ class OrderController extends Controller
     {
         $this->statusCompletedOrderService->execute($id, $request->input('emails'), $permission);
         return redirect()->back()->with('success', 'Заказ завершен');
+    }
+
+    public function statusPaid(int $id, Request $request, UserPermission $permission): RedirectResponse
+    {
+        $this->statusPayedOrderService->execute($id, $permission);
+        return redirect()->back()->with('success', 'Заказ оплачен');
+    }
+
+    public function statusDelivery(int $id, Request $request, UserPermission $permission): RedirectResponse
+    {
+        $service = $request->string('service')->trim()->value();
+        $track = $request->string('track')->trim()->value();
+
+        $this->statusDeliveryOrderService->execute($id, $service, $track, $permission);
+        return redirect()->back()->with('success', 'Заказ доставляется');
     }
 
     /**

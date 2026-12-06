@@ -54,6 +54,8 @@ Route::group(
         Route::post('/awaiting/{id}', [OrderController::class, 'statusAwaiting'])->name('awaiting');
         Route::post('/send-invoice/{id}', [OrderController::class, 'sendInvoice'])->name('send-invoice');
         Route::post('/completed/{id}', [OrderController::class, 'statusCompleted'])->name('completed');
+        Route::post('/paid/{id}', [OrderController::class, 'statusPaid'])->name('paid');
+        Route::post('/delivery/{id}', [OrderController::class, 'statusDelivery'])->name('delivery');
         Route::post('/work/{id}', [OrderController::class, 'returnDraft'])->name('work');
 
         Route::get('/log/{id}', [OrderController::class, 'log'])->name('log');

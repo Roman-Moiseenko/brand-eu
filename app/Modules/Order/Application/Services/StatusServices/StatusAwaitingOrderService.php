@@ -20,7 +20,6 @@ readonly class StatusAwaitingOrderService
 {
     public function __construct(
         private TransactionManagerInterface $transactionManager,
-        private SendMailNewOrderClientUseCase $sendMailNewOrderClientUseCase,
         private SendMailOrderInvoiceUseCase $sendInvoiceUseCase,
         private SetStatusOrderUseCase $statusOrderUseCase,
         private SetStatusLeadFromOrderUseCase $leadFromOrderUseCase,

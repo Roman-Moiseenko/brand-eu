@@ -12,6 +12,7 @@ final class OrderStatus
     public const string AWAITING = 'awaiting'; //Ожидает оплаты - резерв 3 дня ??????
     public const string PREPAID = 'prepaid';  //Предоплата
     public const string PAID = 'paid';  //Оплачен
+    public const string DELIVERY = 'delivery';  //Оплачен
     public const string SHIPPED = 'partially_shipped'; //Частично выдан
     ///Отмененные статусы
     public const string CANCELLED = 'cancelled';//
@@ -28,6 +29,7 @@ final class OrderStatus
         self::AWAITING => 'Ожидает оплаты',
         self::PREPAID => 'Внесена предоплата',
         self::PAID => 'Оплачен',
+        self::DELIVERY => 'На доставке',
         self::SHIPPED => 'Выдан частично',
 
         self::COMPLETED => 'Завершен',
@@ -42,6 +44,7 @@ final class OrderStatus
         self::PREPAID,
         self::PAID,
         self::SHIPPED,
+        self::DELIVERY,
 
         self::COMPLETED,
         self::COMPLETED_REFUND,
@@ -66,6 +69,16 @@ final class OrderStatus
     public static function awaiting(): OrderStatus
     {
         return new self(OrderStatus::AWAITING);
+    }
+
+    public static function paid(): OrderStatus
+    {
+        return new self(OrderStatus::PAID);
+    }
+
+    public static function delivery(): OrderStatus
+    {
+        return new self(OrderStatus::DELIVERY);
     }
 
     public static function cancelled(): OrderStatus

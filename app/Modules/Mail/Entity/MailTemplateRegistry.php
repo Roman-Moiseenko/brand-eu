@@ -28,7 +28,11 @@ class MailTemplateRegistry
                 subject: 'Счет на оплату',
                 view: 'mail.order.invoice',
             ),
-
+            'order.track' => new MailTemplate(
+                code: 'order.track',
+                subject: 'Ваш заказ на доставке',
+                view: 'mail.order.track',
+            ),
             'lead.form' => new MailTemplate(
                 code: 'lead.form',
                 subject: 'Новая заявка с сайта',

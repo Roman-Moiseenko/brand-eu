@@ -146,11 +146,15 @@
                     </div>
                 </el-popover-->
 
-                <el-button v-if="is_new" type="success" @click="dialogAwaiting = true">На оплату</el-button>
+                <el-button v-if="order.status === 'in_work'" type="success" @click="dialogAwaiting = true">На оплату</el-button>
 
                 <!--el-button v-if="!is_view" type="success" plain @click="getInvoice">Скачать счет</el-button-->
-                <el-button v-if="is_awaiting" type="warning" plain @click="onWork">Вернуть в работу</el-button>
-                <el-button v-if="!is_view" type="info" plain @click="dialogCancel = true">Отменить</el-button>
+                <el-button v-if="order.status === 'awaiting'" type="warning" plain @click="onWork">Вернуть в работу</el-button>
+                <el-button v-if="order.status === 'awaiting'"  type="primary" plain @click="onSendInvoice">Выслать счет</el-button>
+                <el-button v-if="order.status === 'awaiting'"  type="danger" plain @click="onSetPaid">Оплачен</el-button>
+                <el-button v-if="order.status === 'paid'"  type="danger" plain @click="onSetDelivery">Оплачен</el-button>
+                <el-button v-if="order.status === 'delivery'"  type="danger" plain @click="onCompleted">Оплачен</el-button>
+                <el-button v-if="order.status !== 'new'" type="info" plain @click="dialogCancel = true">Отменить</el-button>
             </div>
             <div class="border-t mt-2 pt-2">
                 <el-form-item label="Продавец" size="small">
@@ -229,6 +233,7 @@ const props = defineProps({
     storages: Array,
     mainStorage: Object,
 })
+console.log(props.order)
 const iSavingInfo = ref(false)
 const info = reactive({
     traderId: props.order.traderId,
@@ -264,6 +269,55 @@ function setInfo() {
         }
     })
 }
+
+function onSendInvoice() {
+    iSavingInfo.value = true
+    router.visit(route('admin.order.send-invoice', {id: props.order.id}), {
+        method: "post",
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: page => {
+            iSavingInfo.value = false;
+        }
+    })
+}
+
+function onSetPaid() {
+    iSavingInfo.value = true
+    router.visit(route('admin.order.paid', {id: props.order.id}), {
+        method: "post",
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: page => {
+            iSavingInfo.value = false;
+        }
+    })
+}
+
+function onSetDelivery() {
+    iSavingInfo.value = true
+    router.visit(route('admin.order.delivery', {id: props.order.id}), {
+        method: "post",
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: page => {
+            iSavingInfo.value = false;
+        }
+    })
+}
+function onCompleted() {
+    iSavingInfo.value = true
+    router.visit(route('admin.order.completed', {id: props.order.id}), {
+        method: "post",
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: page => {
+            iSavingInfo.value = false;
+        }
+    })
+}
+
+
 /*
 function handleReserve() {
     iSavingInfo.value = true
