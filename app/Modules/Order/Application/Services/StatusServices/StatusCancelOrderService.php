@@ -4,7 +4,7 @@ namespace App\Modules\Order\Application\Services\StatusServices;
 
 use App\Modules\Lead\Application\Actions\SetStatusLeadFromOrderUseCase;
 use App\Modules\Lead\Domain\ValueObjects\LeadStatusValue;
-use App\Modules\Order\Application\Actions\Order\SendMailCancelOrderClientUseCase;
+use App\Modules\Order\Application\Actions\Mail\SendMailCancelOrderClientUseCase;
 use App\Modules\Order\Application\Actions\Order\SetStatusOrderUseCase;
 use App\Modules\Order\Application\Actions\OrderLogger\CreateOrderLoggerUseCase;
 use App\Modules\Order\Application\DTOs\Order\StatusOrderAssignData;

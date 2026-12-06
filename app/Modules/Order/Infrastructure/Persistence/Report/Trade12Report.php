@@ -1,17 +1,17 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Modules\Service\Report;
+namespace App\Modules\Order\Infrastructure\Persistence\Report;
 
-use App\Modules\Base\Service\ReportParams;
 use App\Modules\Order\Entity\Order\OrderExpense;
 use App\Modules\Order\Entity\Order\OrderExpenseAddition;
 use App\Modules\Order\Entity\Order\OrderExpenseItem;
+use App\Modules\Order\Infrastructure\Services\ReportParams;
+use App\Modules\Order\Infrastructure\Services\ReportService;
 use JetBrains\PhpStorm\ArrayShape;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
-use App\Modules\Base\Service\ReportService;
 
 class Trade12Report
 {

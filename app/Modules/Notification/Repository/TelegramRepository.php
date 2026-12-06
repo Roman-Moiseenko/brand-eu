@@ -7,7 +7,7 @@ use App\Modules\Auth\Infrastructure\Models\Staff;
 use App\Modules\Employee\Entity\Employee;
 use App\Modules\Notification\Entity\TelegramRead;
 use App\Modules\Notification\Helpers\NotificationHelper;
-use App\Modules\Notification\Message\StaffMessage;
+use App\Modules\Notification\Infrastructure\Persistence\StaffMessage;
 
 class TelegramRepository
 {

@@ -5,7 +5,7 @@ namespace App\Modules\Accounting\Report;
 
 use App\Modules\Accounting\Entity\DepartureDocument;
 use App\Modules\Accounting\Entity\DepartureProduct;
-use App\Modules\Base\Service\ReportParams;
+use App\Modules\Order\Infrastructure\Services\ReportParams;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;

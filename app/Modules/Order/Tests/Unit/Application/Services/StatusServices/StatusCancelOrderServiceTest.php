@@ -9,7 +9,7 @@ use App\Modules\Auth\Domain\ValueObjects\FullName;
 use App\Modules\Lead\Application\Actions\SetStatusLeadFromOrderUseCase;
 use App\Modules\Lead\Domain\Entities\LeadEntity;
 use App\Modules\Lead\Domain\Interfaces\LeadRepositoryInterface;
-use App\Modules\Order\Application\Actions\Order\SendMailCancelOrderClientUseCase;
+use App\Modules\Order\Application\Actions\Mail\SendMailCancelOrderClientUseCase;
 use App\Modules\Order\Application\Actions\Order\SetStatusOrderUseCase;
 use App\Modules\Order\Application\Actions\OrderLogger\CreateOrderLoggerUseCase;
 use App\Modules\Order\Application\Services\StatusServices\StatusCancelOrderService;

@@ -2,16 +2,12 @@
 
 namespace App\Modules\Notification\Service;
 
-use App\Modules\Auth\Application\Actions\Staff\ListStaffByPositionUseCase;
 use App\Modules\Auth\Infrastructure\Models\Staff;
 use App\Modules\Employee\Entity\Employee;
-use App\Modules\Notification\Events\TelegramHasReceived;
-use App\Modules\Notification\Helpers\NotificationHelper;
-
-use App\Modules\Notification\Helpers\TelegramParams;
-use App\Modules\Notification\Message\StaffMessage;
-use Illuminate\Http\Request;
 use App\Modules\Notification\Entity\Notification;
+use App\Modules\Notification\Events\TelegramHasReceived;
+use App\Modules\Notification\Helpers\TelegramParams;
+use Illuminate\Http\Request;
 use JetBrains\PhpStorm\Deprecated;
 
 class NotificationService

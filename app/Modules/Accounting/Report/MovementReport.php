@@ -5,7 +5,7 @@ namespace App\Modules\Accounting\Report;
 
 use App\Modules\Accounting\Entity\MovementDocument;
 use App\Modules\Accounting\Entity\MovementProduct;
-use App\Modules\Base\Service\ReportParams;
+use App\Modules\Order\Infrastructure\Services\ReportParams;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 

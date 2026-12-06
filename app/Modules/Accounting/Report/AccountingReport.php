@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Accounting\Report;
 
-use App\Modules\Base\Service\ReportParams;
-use App\Modules\Base\Service\ReportService;
+use App\Modules\Order\Infrastructure\Services\ReportParams;
+use App\Modules\Order\Infrastructure\Services\ReportService;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;

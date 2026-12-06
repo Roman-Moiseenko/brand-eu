@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Order\Application\Actions\Order;
+namespace App\Modules\Order\Application\Actions\Mail;
 
 use App\Modules\Auth\Domain\Interfaces\ClientRepositoryInterface;
 use App\Modules\Mail\Entity\MailTemplateRegistry;

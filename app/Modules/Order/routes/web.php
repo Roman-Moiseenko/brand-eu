@@ -52,6 +52,7 @@ Route::group(
 
         Route::post('/cancel/{id}', [OrderController::class, 'statusCancel'])->name('cancel');
         Route::post('/awaiting/{id}', [OrderController::class, 'statusAwaiting'])->name('awaiting');
+        Route::post('/send-invoice/{id}', [OrderController::class, 'sendInvoice'])->name('send-invoice');
         Route::post('/completed/{id}', [OrderController::class, 'statusCompleted'])->name('completed');
         Route::post('/work/{id}', [OrderController::class, 'returnDraft'])->name('work');
 

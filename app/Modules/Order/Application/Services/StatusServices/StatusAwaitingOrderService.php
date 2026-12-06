@@ -4,7 +4,8 @@ namespace App\Modules\Order\Application\Services\StatusServices;
 
 use App\Modules\Lead\Application\Actions\SetStatusLeadFromOrderUseCase;
 use App\Modules\Lead\Domain\ValueObjects\LeadStatusValue;
-use App\Modules\Order\Application\Actions\Order\SendMailNewOrderClientUseCase;
+use App\Modules\Order\Application\Actions\Mail\SendMailNewOrderClientUseCase;
+use App\Modules\Order\Application\Actions\Mail\SendMailOrderInvoiceUseCase;
 use App\Modules\Order\Application\Actions\Order\SetStatusOrderUseCase;
 use App\Modules\Order\Application\Actions\OrderLogger\CreateOrderLoggerUseCase;
 use App\Modules\Order\Application\DTOs\Order\StatusOrderAssignData;
@@ -20,6 +21,7 @@ readonly class StatusAwaitingOrderService
     public function __construct(
         private TransactionManagerInterface $transactionManager,
         private SendMailNewOrderClientUseCase $sendMailNewOrderClientUseCase,
+        private SendMailOrderInvoiceUseCase $sendInvoiceUseCase,
         private SetStatusOrderUseCase $statusOrderUseCase,
         private SetStatusLeadFromOrderUseCase $leadFromOrderUseCase,
         private OrderRepositoryInterface $repository,
@@ -55,7 +57,7 @@ readonly class StatusAwaitingOrderService
 
 
         //2. Отправка Счета клиенту
-        $this->sendMailNewOrderClientUseCase->execute($orderId, $emails);
+        $this->sendInvoiceUseCase->execute($orderId, $emails);
     }
 
 

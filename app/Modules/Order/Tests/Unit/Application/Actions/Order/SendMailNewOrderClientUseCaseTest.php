@@ -8,7 +8,7 @@ use App\Modules\Auth\Domain\Interfaces\ClientRepositoryInterface;
 use App\Modules\Auth\Domain\ValueObjects\Email;
 use App\Modules\Auth\Domain\ValueObjects\FullName;
 use App\Modules\Mail\Entity\MailTemplate;
-use App\Modules\Order\Application\Actions\Order\SendMailNewOrderClientUseCase;
+use App\Modules\Order\Application\Actions\Mail\SendMailNewOrderClientUseCase;
 use App\Modules\Order\Domain\Entities\OrderEntity;
 use App\Modules\Order\Domain\Interfaces\OrderRepositoryInterface;
 use App\Modules\Order\Domain\ValueObjects\OrderSellType;

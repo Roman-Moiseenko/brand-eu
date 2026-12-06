@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Modules\Base\Service;
+namespace App\Modules\Order\Infrastructure\Services;
 
 class ReportParams
 {

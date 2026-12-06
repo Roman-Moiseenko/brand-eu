@@ -23,7 +23,11 @@ class MailTemplateRegistry
                 subject: 'Ваш заказ отменен',
                 view: 'mail.order.cancelled',
             ),
-
+            'order.invoice' => new MailTemplate(
+                code: 'order.invoice',
+                subject: 'Счет на оплату',
+                view: 'mail.order.invoice',
+            ),
 
             'lead.form' => new MailTemplate(
                 code: 'lead.form',

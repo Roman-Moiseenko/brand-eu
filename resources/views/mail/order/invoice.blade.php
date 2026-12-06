@@ -10,7 +10,7 @@
 | Товар | Цена | Цена со скидкой | Кол-во | Сумма |
 | ----- |:----:|:---------------:|:------:| -----:|
 @foreach($order->items as $item)
-| {{ $item->product->name}} | {{ price($item->base_cost) }} | {{ price($item->sell_cost) }} | {{ $item->quantity }} | {{ price($item->sell_cost * $item->quantity) }} |
+| {{ $item->product->name}} | {{ price($item->baseCost) }} | {{ price($item->sellCost) }} | {{ $item->quantity }} | {{ price($item->sellCost * $item->quantity) }} |
 @endforeach
 @endcomponent
 

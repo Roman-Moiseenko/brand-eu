@@ -7,7 +7,7 @@ use App\Modules\Auth\Domain\Interfaces\ClientRepositoryInterface;
 use App\Modules\Lead\Application\Actions\SetStatusLeadFromOrderUseCase;
 use App\Modules\Lead\Domain\Entities\LeadEntity;
 use App\Modules\Lead\Domain\Interfaces\LeadRepositoryInterface;
-use App\Modules\Order\Application\Actions\Order\SendMailNewOrderClientUseCase;
+use App\Modules\Order\Application\Actions\Mail\SendMailNewOrderClientUseCase;
 use App\Modules\Order\Application\Actions\Order\SetStatusOrderUseCase;
 use App\Modules\Order\Application\Actions\OrderLogger\CreateOrderLoggerUseCase;
 use App\Modules\Order\Application\Services\StatusServices\StatusAwaitingOrderService;

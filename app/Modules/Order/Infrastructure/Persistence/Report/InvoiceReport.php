@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Modules\Service\Report;
+namespace App\Modules\Order\Infrastructure\Persistence\Report;
 
-use App\Modules\Base\Service\ReportService;
 use App\Modules\Order\Infrastructure\Models\Order;
 use App\Modules\Order\Infrastructure\Models\OrderItem;
+use App\Modules\Order\Infrastructure\Services\ReportService;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Pdf\Mpdf;
@@ -21,6 +21,41 @@ class InvoiceReport
     {
         $this->service = $service;
         $this->template = $this->service->template('invoice');
+    }
+
+    public function xlsx(Order $order): string
+    {
+        $spreadsheet = $this->create_xls($order);
+
+        $file = storage_path() . '/report/order/' . $order->id . '.xlsx';
+
+        $path = pathinfo($file, PATHINFO_DIRNAME);
+        if (!file_exists($path)) {
+            mkdir($path, 0777, true);
+        }
+
+        $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+        $writer->save($file);
+        return $file;
+    }
+
+    public function pdf(Order $order): string
+    {
+        $spreadsheet = $this->create_xls($order);
+        $file = storage_path() . '/report/order/' . $order->id . '.pdf';
+
+        $path = pathinfo($file, PATHINFO_DIRNAME);
+        if (!file_exists($path)) {
+            mkdir($path, 0777, true);
+        }
+
+        $writer = new Mpdf($spreadsheet);
+        $writer->setEditHtmlCallback(function ($html) {
+            return preg_replace('~</style>~', 'table.sheet0 {page-break-inside:avoid} </style>', $html);
+        });
+
+        $writer->save($file);
+        return $file;
     }
 
     private function create_xls(Order $order): Spreadsheet
@@ -168,38 +203,5 @@ class InvoiceReport
         $activeWorksheet->setCellValue([10, self::BEGIN_ROW + $i], price($item->sell_cost * $item->quantity));
     }
 
-    public function xlsx(Order $order): string
-    {
-        $spreadsheet = $this->create_xls($order);
 
-        $file = storage_path() . '/report/order/' . $order->id . '.xlsx';
-
-        $path = pathinfo($file, PATHINFO_DIRNAME);
-        if (!file_exists($path)) {
-            mkdir($path, 0777, true);
-        }
-
-        $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
-        $writer->save($file);
-        return $file;
-    }
-
-    public function pdf(Order $order): string
-    {
-        $spreadsheet = $this->create_xls($order);
-        $file = storage_path() . '/report/order/' . $order->id . '.pdf';
-
-        $path = pathinfo($file, PATHINFO_DIRNAME);
-        if (!file_exists($path)) {
-            mkdir($path, 0777, true);
-        }
-
-        $writer = new Mpdf($spreadsheet);
-        $writer->setEditHtmlCallback(function ($html) {
-            return preg_replace('~</style>~', 'table.sheet0 {page-break-inside:avoid} </style>', $html);
-        });
-
-        $writer->save($file);
-        return $file;
-    }
 }
