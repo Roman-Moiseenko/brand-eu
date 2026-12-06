@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Order\Infrastructure\Persistence\Report;
 
+use App\Modules\Order\Application\Actions\ViewOrderUseCase;
 use App\Modules\Order\Infrastructure\Models\Order;
 use App\Modules\Order\Infrastructure\Models\OrderItem;
 use App\Modules\Order\Infrastructure\Services\ReportService;
@@ -10,24 +11,27 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Pdf\Mpdf;
 
-class InvoiceReport
+class InvoiceReportService
 {
     private string $template;
     private ReportService $service;
 
     private const int BEGIN_ROW = 15;
 
-    public function __construct(ReportService $service)
+    public function __construct(
+        ReportService $service,
+       // private ViewOrderUseCase $orderUseCase,
+    )
     {
         $this->service = $service;
         $this->template = $this->service->template('invoice');
     }
 
-    public function xlsx(Order $order): string
+    public function xlsx(int $orderId): string
     {
-        $spreadsheet = $this->create_xls($order);
+        $spreadsheet = $this->create_xls($orderId);
 
-        $file = storage_path() . '/report/order/' . $order->id . '.xlsx';
+        $file = storage_path() . '/report/order/' . $orderId . '.xlsx';
 
         $path = pathinfo($file, PATHINFO_DIRNAME);
         if (!file_exists($path)) {
@@ -39,10 +43,10 @@ class InvoiceReport
         return $file;
     }
 
-    public function pdf(Order $order): string
+    public function pdf(int $orderId): string
     {
-        $spreadsheet = $this->create_xls($order);
-        $file = storage_path() . '/report/order/' . $order->id . '.pdf';
+        $spreadsheet = $this->create_xls($orderId);
+        $file = storage_path() . '/report/order/' . $orderId . '.pdf';
 
         $path = pathinfo($file, PATHINFO_DIRNAME);
         if (!file_exists($path)) {
@@ -58,10 +62,13 @@ class InvoiceReport
         return $file;
     }
 
-    private function create_xls(Order $order): Spreadsheet
+    private function create_xls(int $orderId): Spreadsheet
     {
         $spreadsheet = IOFactory::load($this->template);
         $activeWorksheet = $spreadsheet->getActiveSheet();
+
+        $order = Order::find($orderId);
+
 
         //Данные о клиенте
         if (is_null($order->shopper_id)) {
@@ -113,31 +120,6 @@ class InvoiceReport
         $this->OrderItemsToSheet($order, $activeWorksheet, $_from, $_to, false);
         $this->OrderItemsToSheet($order, $activeWorksheet, $_from, $_to, true);
 
-      /*
-        foreach ($order->items()->where('preorder', false)->get() as $i => $item) {
-
-            if ($count_additions != 0 || $i != $count_items - 1) {
-                $activeWorksheet->insertNewRowBefore($_from, 1);
-                $this->service->copyRowsRange($activeWorksheet, 'A' . $_to . ':J' . $_to, 'A' . $_from);
-            }
-
-            $this->ItemToSheet($activeWorksheet, $item, $begin_row_products, $i);
-            $_from++;
-            $_to++;
-        }
-
-        foreach ($order->items()->where('preorder', true)->get() as $i => $item) {
-
-            if ($count_additions != 0 || $i != $count_items - 1) {
-                $activeWorksheet->insertNewRowBefore($_from, 1);
-                $this->service->copyRowsRange($activeWorksheet, 'A' . $_to . ':J' . $_to, 'A' . $_from);
-            }
-
-            $this->ItemToSheet($activeWorksheet, $item, $i);
-            $_from++;
-            $_to++;
-        }
-*/
         //Список Услуг
         foreach ($order->additions as $j => $addition) {
 

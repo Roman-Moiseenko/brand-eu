@@ -11,7 +11,7 @@ class FakeMailService implements MailServiceInterface
 {
     private static array $lastSent = [];
 
-    public function send(MailTemplate $template, array $data, Recipient $recipient): void
+    public function send(MailTemplate $template, array $data, Recipient $recipient, array $attachments = []): void
     {
         // Сохраняем информацию о последней отправке
         self::$lastSent = [
@@ -19,10 +19,18 @@ class FakeMailService implements MailServiceInterface
             'subject'  => $template->subject,
             'recipient' => $recipient->email,
             'data' => $data,
+            'attachments' => $attachments,
         ];
 
         // Дополнительно можно записать в лог Laravel
         Log::info('Fake mail sent', self::$lastSent);
+
+        if (!empty($attachments)) {
+            Log::info('Fake mail attachments', [
+                'template' => $template->code,
+                'files' => array_map(static fn (string $path) => basename($path), $attachments),
+            ]);
+        }
     }
 
     public static function getLastSent(): ?array

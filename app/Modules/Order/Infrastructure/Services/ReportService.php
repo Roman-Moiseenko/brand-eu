@@ -405,7 +405,7 @@ class ReportService
         $text =  $organization->full_name . ', ' .
             'ИНН ' . $organization->inn . ', ' .
             'КПП ' . $organization->kpp . ', ' .
-            $organization->legal_address->post . ', ' . $organization->legal_address->address . ', ' .
+            $organization->legal_address . ', ' .
             phone($organization->phone);
         if ($withBank)
             $text .= ', р/с ' . $organization->pay_account .

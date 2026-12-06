@@ -16,6 +16,7 @@ use App\Modules\Mail\Entity\MailTemplate;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Address;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Bus\Queueable;
 
 class SystemMailService implements MailServiceInterface
@@ -44,21 +45,22 @@ class SystemMailService implements MailServiceInterface
         });
     }
 
-    public function send(MailTemplate $template, array $data, Recipient $recipient): void
+    public function send(MailTemplate $template, array $data, Recipient $recipient, array $attachments = []): void
     {
-        JobSystemMail::dispatch($template, $data, $recipient)->onQueue(QueueName::MAIL);
+        JobSystemMail::dispatch($template, $data, $recipient, $attachments)->onQueue(QueueName::MAIL);
     }
 
-    public function sendJob(MailTemplate $template, array $data, Recipient $recipient): void
+    public function sendJob(MailTemplate $template, array $data, Recipient $recipient, array $attachments = []): void
     {
         // Создаём стандартное Laravel-письмо «на лету», без отдельных классов
-        $mail = new class($template, $data) extends Mailable
+        $mail = new class($template, $data, $attachments) extends Mailable
         {
             use Queueable, SerializesModels;
 
             public function __construct(
                 private readonly MailTemplate $template,
                 private readonly array        $data,
+                private readonly array        $attachmentPaths,
             ) {}
 
             public function envelope(): Envelope
@@ -82,7 +84,13 @@ class SystemMailService implements MailServiceInterface
 
             public function attachments(): array
             {
-                return $this->template->getAttachments($this->data);
+                return array_merge(
+                    $this->template->getAttachments($this->data),
+                    array_map(
+                        static fn (string $path) => Attachment::fromPath($path),
+                        $this->attachmentPaths,
+                    ),
+                );
             }
         };
 

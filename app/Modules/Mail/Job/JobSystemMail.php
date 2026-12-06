@@ -27,10 +27,11 @@ class JobSystemMail implements ShouldQueue
         private readonly MailTemplate $template,
         private readonly array $data, private readonly
         Recipient $recipient,
+        private readonly array $attachments = [],
     ){}
 
     public function handle(SystemMailService $mailService): void
     {
-        $mailService->sendJob($this->template, $this->data, $this->recipient);
+        $mailService->sendJob($this->template, $this->data, $this->recipient, $this->attachments);
     }
 }

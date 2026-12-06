@@ -7,5 +7,5 @@ use App\Modules\Shared\Domain\Entities\Mail\Recipient;
 
 interface MailServiceInterface
 {
-    public function send(MailTemplate $template, array $data, Recipient $recipient): void;
+    public function send(MailTemplate $template, array $data, Recipient $recipient, array $attachments = []): void;
 }

@@ -5,6 +5,7 @@ namespace App\Modules\Order\Application\Actions\Mail;
 use App\Modules\Auth\Application\Actions\Client\ViewClientUseCase;
 use App\Modules\Mail\Entity\MailTemplateRegistry;
 use App\Modules\Order\Application\Actions\ViewOrderUseCase;
+use App\Modules\Order\Infrastructure\Persistence\Report\InvoiceReportService;
 use App\Modules\Shared\Application\Interfaces\Mail\MailServiceInterface;
 use App\Modules\Shared\Domain\Entities\Mail\Recipient;
 use App\Modules\Shared\Domain\Entities\UserPermission;
@@ -15,6 +16,7 @@ readonly class SendMailOrderInvoiceUseCase
         private MailServiceInterface       $mailService,
         private ViewClientUseCase $clientUseCase,
         private ViewOrderUseCase $orderUseCase,
+        private InvoiceReportService $invoiceReportService,
     ){}
     public function execute(int $orderId, array|null $emails): void
     {
@@ -31,13 +33,14 @@ readonly class SendMailOrderInvoiceUseCase
             $emails[] = $client->email->value;
         }
 
-        //TODO Создать счет
+        $invoice = $this->invoiceReportService->xlsx($orderId);
 
         foreach ($emails as $email) {
             $this->mailService->send($template,
                 ['order' => $orderData,],
 
-                new Recipient(email: $email, clientId: $orderData->client->id)
+                new Recipient(email: $email, clientId: $orderData->client->id),
+                [$invoice],
             );
         }
     }
