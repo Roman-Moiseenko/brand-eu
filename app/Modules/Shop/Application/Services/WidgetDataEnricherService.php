@@ -329,7 +329,9 @@ final readonly class WidgetDataEnricherService
 
         $slug = (string) ($entity->slug ?? '');
 
-        $result = array_merge($card, [
+        // array_merge($card, ...) сохраняет пользовательские доп. поля карточки
+        // (например, description), не перезаписывая их.
+        return array_merge($card, [
             'entity_type' => $entityType,
             'entity_id' => $entityId,
             'title' => $entity->name ?? ($card['title'] ?? ''),
@@ -337,11 +339,6 @@ final readonly class WidgetDataEnricherService
             'url' => $this->buildCategoryUrl($entityType, $slug),
             'image' => $this->loadEntityImage($entityType, $entityId),
         ]);
-
-        // description — пользовательское поле, не перезаписываем.
-        $result['description'] = $card['description'] ?? '';
-
-        return $result;
     }
 
     /**

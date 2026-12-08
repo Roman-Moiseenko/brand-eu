@@ -57,15 +57,16 @@
                                 @update:model-value="(val) => onCategoryChange(itemIdx, val)"
                             />
                         </div>
-                        <div class="category-item-extra">
-                            <el-form-item label="Описание">
-                                <el-input
-                                    :model-value="item?.description ?? ''"
-                                    :disabled="disabled"
-                                    placeholder="Описание"
-                                    @update:model-value="(val) => onCategoryDescriptionChange(itemIdx, val)"
-                                />
-                            </el-form-item>
+                        <div
+                            v-if="categoryExtraFieldInstances(itemIdx).length > 0"
+                            class="category-item-extra"
+                        >
+                            <WidgetFieldRenderer
+                                :fields="categoryExtraFieldInstances(itemIdx)"
+                                :disabled="disabled"
+                                :showSaveButton="false"
+                                @save="(vals) => onItemSave(itemIdx, vals)"
+                            />
                         </div>
                     </div>
                 </div>
@@ -136,6 +137,9 @@ const emit = defineEmits<{
 
 /** Стандартные поля изображения — заполняются автоматически из ImagePicker */
 const IMAGE_STANDARD_FIELDS = ['id', 'src', 'alt', 'title', 'description']
+
+/** Стандартные поля карточки сущности — заполняются автоматически из ProductGroupPicker */
+const CATEGORY_STANDARD_FIELDS = ['entity_type', 'entity_id', 'title', 'image', 'name', 'url']
 
 const items = computed<any[]>(() => (Array.isArray(props.modelValue) ? props.modelValue : []))
 
@@ -233,6 +237,16 @@ function imageExtraFieldInstances(itemIdx: number): WidgetFormFieldData[] {
     return nestedFieldInstances(itemIdx).filter(f => !IMAGE_STANDARD_FIELDS.includes(f.name))
 }
 
+/**
+ * Дополнительные поля элемента карточки сущности — все поля, кроме стандартных
+ * (entity_type, entity_id, title, image, name, url). Пользователь добавляет их
+ * вручную в схеме (например, description) — рендерятся справа от выбора.
+ */
+function categoryExtraFieldInstances(itemIdx: number): WidgetFormFieldData[] {
+    if (!props.field.nestedFields) return []
+    return nestedFieldInstances(itemIdx).filter(f => !CATEGORY_STANDARD_FIELDS.includes(f.name))
+}
+
 /** Слияние значений вложенных полей элемента массива */
 function onItemSave(itemIdx: number, vals: Record<string, any>) {
     const arr = [...items.value]
@@ -274,7 +288,7 @@ function onBrandChange(itemIdx: number, value: any) {
     emitArray(arr)
 }
 
-/** Выбор категории/группы элемента массива (мержим, чтобы сохранить пользовательское описание) */
+/** Выбор категории/группы элемента массива (мержим, чтобы сохранить доп. поля) */
 function onCategoryChange(itemIdx: number, value: any) {
     const arr = [...items.value]
     if (value === null) {
@@ -282,13 +296,6 @@ function onCategoryChange(itemIdx: number, value: any) {
     } else {
         arr[itemIdx] = { ...(arr[itemIdx] || {}), ...value }
     }
-    emitArray(arr)
-}
-
-/** Изменение описания элемента категории/группы */
-function onCategoryDescriptionChange(itemIdx: number, val: string) {
-    const arr = [...items.value]
-    arr[itemIdx] = { ...(arr[itemIdx] || {}), description: val }
     emitArray(arr)
 }
 </script>

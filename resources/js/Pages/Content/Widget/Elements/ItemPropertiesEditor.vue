@@ -235,7 +235,6 @@ function onFormatChange(subName: string, newFormat: string) {
       image: { type: 'string', title: 'Изображение' },
       name: { type: 'string', title: 'Название' },
       url: { type: 'string', title: 'URL' },
-      description: { type: 'string', title: 'Описание' },
     })
   }
 }

@@ -58,15 +58,16 @@
                     @update:model-value="onCategoryPick"
                 />
             </div>
-            <div class="category-item-extra">
-                <el-form-item label="Описание">
-                    <el-input
-                        :model-value="modelValue?.description ?? ''"
-                        :disabled="disabled"
-                        placeholder="Описание"
-                        @update:model-value="onDescriptionChange"
-                    />
-                </el-form-item>
+            <div
+                v-if="categoryExtraFieldInstances.length > 0"
+                class="category-item-extra"
+            >
+                <WidgetFieldRenderer
+                    :fields="categoryExtraFieldInstances"
+                    :disabled="disabled"
+                    :showSaveButton="false"
+                    @save="onCategoryExtraSave"
+                />
             </div>
         </div>
     </div>
@@ -117,6 +118,9 @@ const emit = defineEmits<{
 
 const collapsed = ref(true)
 
+/** Стандартные поля карточки сущности — заполняются автоматически из ProductGroupPicker */
+const CATEGORY_STANDARD_FIELDS = ['entity_type', 'entity_id', 'title', 'image', 'name', 'url']
+
 /** Построить вложенные поля объекта из текущего значения */
 const nestedFieldInstances = computed<WidgetFormFieldData[]>(() => {
     const val = (props.modelValue && typeof props.modelValue === 'object' && !Array.isArray(props.modelValue))
@@ -128,6 +132,15 @@ const nestedFieldInstances = computed<WidgetFormFieldData[]>(() => {
         value: val[f.name] !== undefined ? val[f.name] : f.default ?? null,
     }))
 })
+
+/**
+ * Дополнительные поля карточки сущности — все поля, кроме стандартных
+ * (entity_type, entity_id, title, image, name, url). Пользователь добавляет
+ * их вручную в схеме (например, description) — рендерятся справа от выбора.
+ */
+const categoryExtraFieldInstances = computed<WidgetFormFieldData[]>(() =>
+    nestedFieldInstances.value.filter(f => !CATEGORY_STANDARD_FIELDS.includes(f.name))
+)
 
 /** image / product / product_group — выбор значения */
 function onPick(value: any) {
@@ -159,13 +172,12 @@ function onCategoryPick(value: any) {
     emit('update:modelValue', { ...prev, ...value })
 }
 
-/** category — поле «Описание» (дополнительное поле, не из сущности) */
-function onDescriptionChange(value: string) {
+/** category — сохранение дополнительных полей карточки (не из сущности) */
+function onCategoryExtraSave(vals: Record<string, any>) {
     const current = (props.modelValue && typeof props.modelValue === 'object' && !Array.isArray(props.modelValue))
         ? { ...props.modelValue }
         : { entity_type: null, entity_id: null, title: null }
-    current.description = value
-    emit('update:modelValue', current)
+    emit('update:modelValue', { ...current, ...vals })
 }
 
 /** Слияние значений вложенных полей объекта */

@@ -422,8 +422,7 @@ JSON Schema (одиночный объект):
     "title":       { "type": "string" },
     "image":       { "type": "string" },
     "name":        { "type": "string" },
-    "url":         { "type": "string" },
-    "description": { "type": "string" }
+    "url":         { "type": "string" }
   }
 }
 ```
@@ -432,8 +431,8 @@ JSON Schema (одиночный объект):
 элемента.
 
 В админке сущность выбирается компонентом `ProductGroupPicker`, в `params`
-сохраняется `{entity_type, entity_id, title, image, name, url, description}`.
-На фронте витрины
+сохраняется `{entity_type, entity_id, title, image, name, url}`. На фронте
+витрины
 [`WidgetDataEnricherService::loadCategoryCard()`](app/Modules/Shop/Application/Services/WidgetDataEnricherService.php)
 подставляет поля сущности автоматически:
 
@@ -444,11 +443,13 @@ JSON Schema (одиночный объект):
 | `title` / `name` | Название сущности (берётся из самой сущности) |
 | `url` | URL страницы сущности (`shop.category.view`, `shop.room.view`, `shop.group.view`, `shop.promotion.view`) |
 | `image` | Изображение сущности — ищется в таблице `photos` по `model_type` + `imageable_id` (`type = image`), URL резолвится через `GetImageThumbByRowUseCase` |
-| `description` | Пользовательское описание карточки. В сущностях его нет, поэтому заполняется вручную в поле «Описание» рядом с выбором сущности и сохраняется при перевыборе |
 
-Карточка сохраняет пользовательское `description`: при выборе сущности в
-`WidgetFieldObject`/`WidgetFieldArray` старое значение `description`
-мержится с новыми автоматическими полями.
+Дополнительные поля (например, `description`) **не входят в стандартный набор**
+и добавляются в схему вручную — как в формате `image`: все поля, отсутствующие
+в списке стандартных (`entity_type, entity_id, title, image, name, url`),
+рендерятся справа от выбора сущности через `WidgetFieldRenderer` и сохраняются
+в `params`. При перевыборе сущности пользовательские доп. поля не теряются
+(значения мержатся).
 
 ---
 

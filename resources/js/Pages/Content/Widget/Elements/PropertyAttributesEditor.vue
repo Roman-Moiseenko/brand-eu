@@ -300,7 +300,6 @@ function onItemsTypeChange() {
       image: { type: 'string', title: 'Изображение' },
       name: { type: 'string', title: 'Название' },
       url: { type: 'string', title: 'URL' },
-      description: { type: 'string', title: 'Описание' },
     }
   } else if (itemsType.value === 'object') {
     delete localConfig.items.format
@@ -465,7 +464,6 @@ function initObjectProperties() {
         image: { type: 'string', title: 'Изображение' },
         name: { type: 'string', title: 'Название' },
         url: { type: 'string', title: 'URL' },
-        description: { type: 'string', title: 'Описание' },
       }
       for (const [key, cfg] of Object.entries(defaults)) {
         if (!localConfig.properties[key]) {
