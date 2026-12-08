@@ -8,7 +8,6 @@
         >
             <span id="counter-wish" class="counter" @if($count == 0) style="display: none;" @endif>{{ $count }}</span>
             <i class="fa-light fa-heart fs-4"></i>
-            <span class="fs-7">Избранное</span>
         </a>
 
         @if(!is_null($client))

@@ -6,11 +6,11 @@
 
 <header>
 
-    <nav class="menu-bottom navbar navbar-expand-md navbar-light bg-white">
+    <nav class="menu-bottom navbar navbar-expand-md navbar-light ">
         <div class="menu-container container-xl">
             <div class="menu-bottom-catalog d-flex hide-mobile">
                 <a class="navbar-brand" href="{{ url('/') }}">
-                    <img src="/images/icons/logo.png" alt="Euro Sport Brand" class="img-fluid img-logo" style="width: 80px;">
+                    KÖNIG<span>SPORT</span>
                 </a>
                 <ul class="">
                     @foreach($categoryTree as $category)
@@ -28,7 +28,6 @@
                     <li class="nav-item">
                         <a class="nav-link d-flex flex-column text-center" href="{{ route('cabinet.view') }}">
                             <i class="fa-light fa-user-vneck fs-4"></i>
-                            <span class="fs-7">Кабинет</span>
                         </a>
                     </li>
                     @else
@@ -36,7 +35,6 @@
                             <a id="login" class="nav-link d-flex flex-column text-center" href="#"
                                data-bs-toggle="modal" data-bs-target="#login-popup">
                                 <i class="fa-light fa-user-vneck fs-4"></i>
-                                <span class="fs-7">Войти</span>
                             </a>
                         </li>
                         @endclient

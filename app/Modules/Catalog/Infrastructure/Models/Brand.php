@@ -13,10 +13,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property int $currency_id
  * @property string $name
+ * @property string $slug
  * @property string $description
  * @property string $url
- * @property string $sameas_json
  * @property array $meta
+ * @property string $country
+ * @property string $tag_line
+ * @property int $sort
  * @property Product[] $products
  * @property string $parser_class ... класс Парсер товаров
  * @property Currency $currency
@@ -32,19 +35,16 @@ class Brand extends Model
         'description',
         'url',
         'meta',
+        'country',
+        'tag_line',
+        'sort',
     ];
 
-    protected $attributes = [
-        'sameas_json' => '[]',
-    ];
+
     protected $casts = [
-        'sameas_json' => 'array',
         'meta' => 'array',
     ];
 
-    protected $hidden = [
-        'sameas_json',
-    ];
     public $timestamps = false;
 
     public static function register($name, $description = '', $url = ''): self

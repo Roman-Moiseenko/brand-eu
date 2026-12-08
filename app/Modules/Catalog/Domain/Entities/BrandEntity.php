@@ -52,14 +52,29 @@ final class BrandEntity
         set => $this->meta = $value;
     }
 
-    public ?string $image_url = null {
-        get => $this->image_url;
-        set => $this->image_url = $value;
+    public ?string $imageUrl = null {
+        get => $this->imageUrl;
+        set => $this->imageUrl = $value;
     }
 
     public ?int $currencyId = null {
         get => $this->currencyId;
         set => $this->currencyId = $value;
+    }
+
+    public int $sort = 0 {
+        get => $this->sort;
+        set => $this->sort = $value;
+    }
+
+    public ?string $country = null {
+        get => $this->country;
+        set => $this->country = $value;
+    }
+
+    public ?string $tagLine = null {
+        get => $this->tagLine;
+        set => $this->tagLine = $value;
     }
 
     public ?string $parserClass = null {

@@ -19,7 +19,7 @@ class BrandEntityTest extends TestCase
         $this->assertSame('', $brand->description);
         $this->assertSame('', $brand->url);
         $this->assertSame([], $brand->sameAs);
-        $this->assertNull($brand->image_url);
+        $this->assertNull($brand->imageUrl);
         $this->assertNull($brand->currencyId);
         $this->assertNull($brand->parserClass);
         $this->assertNull($brand->id);

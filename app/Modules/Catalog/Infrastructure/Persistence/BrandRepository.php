@@ -45,10 +45,13 @@ class BrandRepository implements BrandRepositoryInterface
         $model->name = $brand->name;
         $model->slug = (string) $brand->slug;
         $model->description = $brand->description;
+        $model->country = $brand->country;
+        $model->tag_line = $brand->tagLine;
+        $model->sort = $brand->sort;
+
         $model->url = $brand->url;
         $model->currency_id = $brand->currencyId;
         $model->parser_class = $brand->parserClass;
-        $model->sameas_json = $brand->sameAs;
         $model->meta = $brand->meta ? [
             'title' => $brand->meta->getTitle(),
             'description' => $brand->meta->getDescription(),
@@ -160,7 +163,9 @@ class BrandRepository implements BrandRepositoryInterface
         $entity->id = $model->id;
         $entity->currencyId = $model->currency_id;
         $entity->parserClass = $model->parser_class;
-        $entity->sameAs = is_array($model->sameas_json) ? $model->sameas_json : [];
+        $entity->tagLine = $model->tag_line ?? '';
+        $entity->country = $model->country ?? '';
+        $entity->sort = $model->sort ?? 0;
 
         $metaData = is_array($model->meta) ? $model->meta : [];
         $entity->meta = new Meta(

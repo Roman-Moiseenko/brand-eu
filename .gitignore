@@ -27,5 +27,5 @@ yarn-error.log
 /bootstrap/cache/
 /storage/
 /resources/json/ikea/google.json
-/resources/arena/*
-
+/resources/arena/
+/resources/arena/src/

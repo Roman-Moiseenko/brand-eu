@@ -6,7 +6,6 @@
            aria-expanded="false" id="dropdown-cart" aria-haspopup="true">
             <span id="counter-cart" class="counter-cart counter" @if($count == 0) style="display: none;" @endif>{{ $count }}</span>
             <i class="fa-light fa-cart-shopping fs-4"></i>
-            <span class="fs-7">Корзина</span>
         </a>
         <div class="dropdown-menu menu-widget-popup" aria-labelledby="dropdown-cart">
             @if($count == 0)
