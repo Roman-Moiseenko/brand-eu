@@ -1,0 +1,314 @@
+/* ============================================================
+   ВИДЖЕТ: главный слайдер (media/main_slider)
+   ============================================================ */
+
+.main-slider-widget {
+    --main-slider-duration: 6500ms;
+
+    // Секция вырывается за границы контейнера на всю ширину экрана
+    position: relative;
+    left: 50%;
+    right: 50%;
+    width: 100vw;
+    max-width: none;
+    margin-left: -50vw;
+    margin-right: -50vw;
+
+    height: 78vh;
+    min-height: 520px;
+    max-height: 820px;
+    overflow: hidden;
+    background: $main-color;
+    color: $white;
+
+    // Слайды лежат друг на друге, смена через opacity
+    &__slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 1s ease;
+
+        &.is-active {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 2;
+        }
+    }
+
+    // Фоновая картинка на всю ширину
+    &__bg {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        will-change: transform;
+        transform: scale(1);
+    }
+
+    // Плавное увеличение фона у активного слайда (ken burns)
+    &__slide.is-active &__bg {
+        animation: main-slider-kenburns var(--main-slider-duration) linear forwards;
+    }
+
+    // Затемнение слева направо
+    &__scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            to right,
+            rgba($main-color, 0.88),
+            rgba($main-color, 0.45) 50%,
+            rgba($main-color, 0.05)
+        );
+    }
+
+    // Внутренний контейнер выравнивает контент по контейнеру страницы
+    &__inner {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 0 12px;
+    }
+
+    &__content {
+        max-width: 640px;
+    }
+
+    // Появление текста со сдвигом вверх при смене слайда
+    &__slide.is-active &__content {
+        animation: main-slider-fade-up 0.9s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    &__tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 18px;
+        border: 1px solid rgba($white, 0.25);
+        border-radius: $radius-pill;
+        background: rgba($white, 0.1);
+        padding: 6px 14px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        backdrop-filter: blur(8px);
+    }
+
+    &__tag-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: $radius-circle;
+        background: $accent-color;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 4.5rem);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        white-space: pre-line;
+    }
+
+    &__description {
+        margin-top: 20px;
+        max-width: 460px;
+        font-size: 1rem;
+        line-height: 1.6;
+        color: rgba($white, 0.8);
+    }
+
+    &__buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 32px;
+    }
+
+    &__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px 28px;
+        border-radius: $radius-pill;
+        font-size: 0.95rem;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        transition: all 0.25s ease;
+
+        &--primary {
+            background: $accent-color;
+            color: $main-color;
+
+            &:hover {
+                background: darken($accent-color, 8%);
+                color: $main-color;
+            }
+        }
+
+        &--ghost {
+            border: 1px solid rgba($white, 0.4);
+            color: $white;
+
+            &:hover {
+                background: $white;
+                color: $main-color;
+            }
+        }
+    }
+
+    // Нижняя навигация: полосы-точки + стрелки
+    &__nav-inner {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 32px;
+        z-index: 4;
+        pointer-events: none;
+    }
+
+    &__nav {
+        pointer-events: auto;
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 0 12px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+    }
+
+    &__dots {
+        display: flex;
+        flex: 1;
+        gap: 12px;
+        max-width: 460px;
+    }
+
+    &__dot {
+        flex: 1;
+        padding: 0;
+        border: none;
+        background: none;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    &__bar {
+        display: block;
+        height: 4px;
+        overflow: hidden;
+        border-radius: $radius-pill;
+        background: rgba($white, 0.25);
+    }
+
+    &__bar-fill {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: $radius-pill;
+        background: $accent-color;
+    }
+
+    // Подпись под полосой: порядковый номер + название
+    &__dot-label {
+        display: block;
+        margin-top: 8px;
+        font-size: 12px;
+        color: rgba($white, 0.6);
+        transition: color 0.2s ease;
+    }
+
+    &__dot:hover &__dot-label,
+    &__dot.is-active &__dot-label {
+        color: $white;
+    }
+
+    &__arrows {
+        display: flex;
+        gap: 8px;
+    }
+
+    &__arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border: 1px solid rgba($white, 0.3);
+        border-radius: $radius-circle;
+        background: rgba($white, 0.05);
+        color: $white;
+        cursor: pointer;
+        backdrop-filter: blur(8px);
+        transition: all 0.2s ease;
+
+        &:hover {
+            background: $white;
+            color: $main-color;
+        }
+    }
+}
+
+@keyframes main-slider-kenburns {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.12);
+    }
+}
+
+@keyframes main-slider-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main-slider-widget__slide.is-active .main-slider-widget__bg,
+    .main-slider-widget__slide.is-active .main-slider-widget__content {
+        animation: none;
+    }
+}
+
+@media screen and (max-width: 991px) {
+    .main-slider-widget {
+        height: 72vh;
+        min-height: 460px;
+    }
+}
+
+@media screen and (max-width: 575px) {
+    .main-slider-widget {
+        height: 80vh;
+        min-height: 480px;
+        max-height: 720px;
+    }
+
+    .main-slider-widget__nav-inner {
+        bottom: 20px;
+    }
+
+    .main-slider-widget__arrow {
+        width: 42px;
+        height: 42px;
+    }
+
+    .main-slider-widget__dot-label {
+        display: none;
+    }
+}

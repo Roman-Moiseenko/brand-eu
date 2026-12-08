@@ -216,3 +216,160 @@ window.$ = jQuery;
 
 })();
 
+/* ============================================================
+   ВИДЖЕТ: главный слайдер (media/main_slider)
+   Кастомный слайдер: fade-переход, ken burns фона, анимированные
+   полосы-точки, появление текста со сдвигом вверх.
+   ============================================================ */
+(function () {
+    "use strict";
+
+    const DEFAULTS = {
+        duration: 6500,      // мс на один слайд
+        autoplay: true,      // автопрокрутка
+        pauseOnHover: true,  // пауза при наведении
+        touch: true,         // свайпы на мобильных
+        arrows: true,        // кнопки перехода
+        mouseWheel: false    // прокрутка колесом отключена
+    };
+
+    function initMainSlider(root) {
+        const slides = Array.prototype.slice.call(root.querySelectorAll('.main-slider-widget__slide'));
+        const dots = Array.prototype.slice.call(root.querySelectorAll('.main-slider-widget__dot'));
+        if (!slides.length) return;
+
+        const duration = parseInt(root.getAttribute('data-duration'), 10) || DEFAULTS.duration;
+        const autoplay = root.getAttribute('data-autoplay') !== 'false';
+
+        root.style.setProperty('--main-slider-duration', duration + 'ms');
+
+        let current = 0;
+        let rafId = null;
+        let startTime = 0;
+        let elapsed = 0;
+        let hoverPaused = false;
+
+        function fillOf(index) {
+            return dots[index] ? dots[index].querySelector('.main-slider-widget__bar-fill') : null;
+        }
+
+        function render() {
+            slides.forEach(function (slide, i) {
+                const active = i === current;
+                slide.classList.toggle('is-active', active);
+                slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+            });
+
+            dots.forEach(function (dot, i) {
+                const active = i === current;
+                dot.classList.toggle('is-active', active);
+                dot.classList.toggle('is-done', i < current);
+                if (active) {
+                    dot.setAttribute('aria-current', 'true');
+                } else {
+                    dot.removeAttribute('aria-current');
+                }
+
+                const fill = fillOf(i);
+                if (fill) {
+                    fill.style.width = i < current ? '100%' : '0%';
+                }
+            });
+        }
+
+        function tick(now) {
+            const progress = Math.min(1, (now - startTime) / duration);
+            const fill = fillOf(current);
+            if (fill) {
+                fill.style.width = (progress * 100) + '%';
+            }
+            if (progress >= 1) {
+                go(current + 1);
+            } else {
+                rafId = window.requestAnimationFrame(tick);
+            }
+        }
+
+        function play() {
+            if (!autoplay || hoverPaused) return;
+            startTime = window.performance.now() - elapsed;
+            rafId = window.requestAnimationFrame(tick);
+        }
+
+        function stop() {
+            if (rafId) {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+            elapsed = Math.min(duration, window.performance.now() - startTime);
+        }
+
+        function go(index) {
+            current = (index + slides.length) % slides.length;
+            elapsed = 0;
+            render();
+            if (rafId) {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+            play();
+        }
+
+        dots.forEach(function (dot, i) {
+            dot.addEventListener('click', function () {
+                go(i);
+            });
+        });
+
+        if (DEFAULTS.arrows) {
+            const prev = root.querySelector('.main-slider-widget__arrow[data-dir="prev"]');
+            const next = root.querySelector('.main-slider-widget__arrow[data-dir="next"]');
+            if (prev) {
+                prev.addEventListener('click', function () {
+                    go(current - 1);
+                });
+            }
+            if (next) {
+                next.addEventListener('click', function () {
+                    go(current + 1);
+                });
+            }
+        }
+
+        if (DEFAULTS.pauseOnHover) {
+            root.addEventListener('mouseenter', function () {
+                hoverPaused = true;
+                stop();
+            });
+            root.addEventListener('mouseleave', function () {
+                hoverPaused = false;
+                play();
+            });
+        }
+
+        if (DEFAULTS.touch) {
+            let touchX = null;
+            root.addEventListener('touchstart', function (e) {
+                touchX = e.touches[0].clientX;
+            }, { passive: true });
+            root.addEventListener('touchend', function (e) {
+                if (touchX === null) return;
+                const dx = e.changedTouches[0].clientX - touchX;
+                if (Math.abs(dx) > 50) {
+                    go(current + (dx < 0 ? 1 : -1));
+                }
+                touchX = null;
+            });
+        }
+
+        // Прокрутка колесом не используется (DEFAULTS.mouseWheel = false).
+
+        render();
+        play();
+    }
+
+    document.querySelectorAll('[data-main-slider]').forEach(function (root) {
+        initMainSlider(root);
+    });
+})();
+
