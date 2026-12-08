@@ -1,0 +1,149 @@
+/* ============================================================
+   ВИДЖЕТ: бегущая строка брендов (commerce/brand_scroller)
+   Полностью игнорирует родительский контейнер.
+   ============================================================ */
+
+.brand-scroller-widget {
+    // Секция вырывается за границы контейнера на всю ширину экрана
+    position: relative;
+    left: 50%;
+    width: 100vw;
+    max-width: none;
+    margin-left: -50vw;
+
+    background: $white;
+    border-top: 1px solid $gray;
+    border-bottom: 1px solid $gray;
+    padding: 40px 0;
+
+    // Шапка блока выравнивается по контейнеру страницы
+    &__head {
+        max-width: 1320px;
+        margin: 0 auto 24px;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+    }
+
+    &__caption {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        color: $light-gray;
+    }
+
+    &__soon {
+        font-size: 0.85rem;
+        color: $light-gray;
+    }
+
+    // Бегущая строка — во всю ширину экрана
+    &__viewport {
+        position: relative;
+        overflow: hidden;
+
+        // Градиентное затухание по краям
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 96px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        &::before {
+            left: 0;
+            background: linear-gradient(to right, $white, rgba($white, 0));
+        }
+
+        &::after {
+            right: 0;
+            background: linear-gradient(to left, $white, rgba($white, 0));
+        }
+    }
+
+    &__track {
+        display: flex;
+        align-items: center;
+        width: max-content;
+        will-change: transform;
+        animation: brand-scroller-marquee 40s linear infinite;
+
+        &:hover {
+            animation-play-state: paused;
+        }
+    }
+
+    &__card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 224px;
+        height: 96px;
+        // Отступ задаём через margin, а не gap, чтобы зацикливание -50% было пиксель-в-пиксель бесшовным
+        margin-right: 24px;
+        border: 1px solid $gray;
+        border-radius: $radius-card;
+        background: $white;
+        text-decoration: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+        &:hover {
+            border-color: $main-color;
+            box-shadow: $shadow-dropdown;
+        }
+    }
+
+    &__name {
+        font-size: 1.6rem;
+        font-weight: 900;
+        line-height: 1;
+        color: $main-color;
+    }
+
+    &__meta {
+        margin-top: 6px;
+        font-size: 0.75rem;
+        color: $light-gray;
+    }
+}
+
+@keyframes brand-scroller-marquee {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brand-scroller-widget__track {
+        animation: none;
+    }
+}
+
+@media screen and (max-width: 575px) {
+    .brand-scroller-widget {
+        padding: 28px 0;
+    }
+
+    .brand-scroller-widget__card {
+        width: 180px;
+        height: 84px;
+    }
+
+    .brand-scroller-widget__name {
+        font-size: 1.3rem;
+    }
+}

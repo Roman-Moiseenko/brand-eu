@@ -89,6 +89,16 @@ final readonly class WidgetDataEnricherService
             if ($format === 'brand_products') {
                 $params[$propName] = $this->loadBrandProducts($params[$propName] ?? null);
             }
+
+            // Массив брендов: поле type=array, элементы которого имеют format: 'brand'.
+            // Обогащаем каждый элемент через loadBrand(), чтобы в шаблоне были доступны
+            // url, country, tag_line, color и count.
+            if (($prop['type'] ?? null) === 'array' && ($prop['items']['format'] ?? null) === 'brand') {
+                $rawItems = $params[$propName] ?? [];
+                $params[$propName] = is_array($rawItems)
+                    ? array_map(fn (mixed $item): array => is_array($item) ? $this->loadBrand($item) : [], $rawItems)
+                    : [];
+            }
         }
 
 
