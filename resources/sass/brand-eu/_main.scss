@@ -466,24 +466,7 @@ a[href^="tel:"] {
 .card {border-color:$black;border-radius:$border-radius_12;}
 .card-header {border-color:$black;}
 .alert-success {background: $green;border-color:$green;border-radius:$border-radius_12;color:$white;}
-#footer {
-    a {
-        color:white;
-        text-decoration: none;
-        font-size: 14px;
-    }
-
-    p {
-        font-size: 14px;
-    }
-
-    .footer-menu {
-        li {
-            list-style: none;
-            margin-bottom: 10px;
-        }
-    }
-}
+// Стили подвала вынесены в _footer.scss
 
 
 @media (max-width: 990px) {

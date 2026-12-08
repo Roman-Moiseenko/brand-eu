@@ -46,21 +46,19 @@
     position: fixed;
     bottom: 0;
     right: 15px;
-    width: 60px;
-    height: 60px;
+    width: 56px;
+    height: 56px;
     line-height: 42px;
     padding: 0;
-    font-size: 20px;
     text-align: center;
     cursor: pointer;
-    color: $white;
-    background-color: $black;
-    border: 1px solid $white;
+    color: $main-color;
+    background-color: $accent-color;
+    border: none;
     outline: none;
-    border-radius: $border-radius_50;
-    text-align: center;
-    font-size: 33px;
-    font-weight: 500;
+    border-radius: $radius-circle;
+    font-size: 30px;
+    font-weight: 700;
     transform: rotate(-90deg);
     -webkit-transition: .9s;
     transition: .9s;
@@ -68,6 +66,8 @@
     visibility: hidden;
     opacity: 0;
     padding: 0px 0px 4px 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+
     i {
         display: inline-block;
         -webkit-transition: all .5s;
@@ -75,15 +75,17 @@
         transition: all .5s;
     }
     &.is-active {
-        bottom:60px;
+        bottom: 76px;
         opacity: 1;
         visibility: visible;
 
         &:hover {
-            background: $dark-gray;
+            background: $main-color;
+            color: $accent-color;
         }
         &:focus {
-            background: $dark-gray;
+            background: $main-color;
+            color: $accent-color;
         }
     }
 }

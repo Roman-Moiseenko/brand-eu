@@ -23,6 +23,14 @@ $radius-card: 8px;
 $radius-button: 6px;
 $radius-icon: 4px;
 
+// Радиусы по назначению (семантические, не по размеру)
+$radius-pill: 999px;    // Пилюли: поиск, кнопки-пилюли, счётчики
+$radius-circle: 50%;    // Круглые элементы: иконки, аватарки
+$radius-tile: 24px;     // Крупные плитки и баннеры
+$radius-control: 12px;  // Поля ввода и кнопки форм
+$radius-tag: 8px;       // Плашки, чипы, мелкие изображения
+$radius-dot: 4px;       // Точки, индикаторы
+
 
 $h1-font-size:                $font-size-base * 2.125 !default;
 $h2-font-size:                $font-size-base * 1.85 !default;
