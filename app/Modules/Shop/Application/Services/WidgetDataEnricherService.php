@@ -9,7 +9,10 @@ use App\Modules\Content\Domain\Interfaces\WidgetInstanceRepositoryInterface;
 use App\Modules\Content\Domain\Interfaces\WidgetRepositoryInterface;
 use App\Modules\Content\Domain\ValueObjects\ProductGroupType;
 use App\Modules\Shop\Application\DTOs\Elements\WidgetPageData;
+use App\Modules\Shop\Infrastructure\Persistence\CacheInvalidationRegistry;
 use App\Modules\Shop\Infrastructure\Persistence\Query\ProductIndexQueryRepository;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Обогащает WidgetPageData:
@@ -78,6 +81,14 @@ final readonly class WidgetDataEnricherService
             if ($format === 'product_group') {
                 $params['products'] = $this->loadGroupProducts($params[$propName] ?? null);
             }
+
+            if ($format === 'brand') {
+                $params[$propName] = $this->loadBrands();
+            }
+
+            if ($format === 'brand_products') {
+                $params[$propName] = $this->loadBrandProducts($params[$propName] ?? null);
+            }
         }
 
 
@@ -124,5 +135,151 @@ final readonly class WidgetDataEnricherService
         }
 
         return $this->productIndexQueryRepository->loadSimpleProductCards($ids);
+    }
+
+    /**
+     * Загружает список брендов для виджета формата 'brand'.
+     * Сортировка по полю sort (затем по id).
+     *
+     * @return array<int, array{id: int, url: string, name: string, country: string, tag_line: string, color: string, count: int}>
+     */
+    private function loadBrands(): array
+    {
+        return Cache::remember(
+            CacheInvalidationRegistry::BRAND_WIDGET_DATA,
+            now()->addDay(),
+            function (): array {
+                $rows = DB::table('brands')
+                    ->leftJoin('products', function ($join) {
+                        $join->on('products.brand_id', '=', 'brands.id')
+                            ->where('products.published', true)
+                            ->whereNull('products.deleted_at');
+                    })
+                    ->select(
+                        'brands.id',
+                        'brands.name',
+                        'brands.slug',
+                        'brands.country',
+                        'brands.tag_line',
+                        'brands.color',
+                        DB::raw('COUNT(products.id) as products_count'),
+                    )
+                    ->groupBy('brands.id', 'brands.name', 'brands.slug', 'brands.country', 'brands.tag_line', 'brands.color', 'brands.sort')
+                    ->orderBy('brands.sort')
+                    ->orderBy('brands.id')
+                    ->get();
+
+                $result = [];
+                foreach ($rows as $row) {
+                    $result[] = [
+                        'id' => (int) $row->id,
+                        'url' => route('shop.brand.view', ['slug' => $row->slug]),
+                        'name' => $row->name,
+                        'country' => $row->country ?? '',
+                        'tag_line' => $row->tag_line ?? '',
+                        'color' => $row->color ?? '',
+                        'count' => (int) $row->products_count,
+                    ];
+                }
+
+                return $result;
+            }
+        );
+    }
+
+    /**
+     * Загружает данные бренда и его товары по категориям для виджета формата 'brand_products'.
+     *
+     * @param array|null $brandValue Параметры бренда: id
+     * @return array<string, mixed>
+     */
+    private function loadBrandProducts(?array $brandValue): array
+    {
+        $brandId = (int) ($brandValue['id'] ?? 0);
+        if ($brandId <= 0) {
+            return $brandValue ?? [];
+        }
+
+        $key = str_replace('{id}', (string) $brandId, CacheInvalidationRegistry::BRAND_WIDGET_PRODUCTS_ID);
+
+        return Cache::remember(
+            $key,
+            now()->addDay(),
+            function () use ($brandId): array {
+                $brand = DB::table('brands')->where('id', $brandId)->first();
+                if ($brand === null) {
+                    return [];
+                }
+
+                return [
+                    'id' => (int) $brand->id,
+                    'url' => route('shop.brand.view', ['slug' => $brand->slug]),
+                    'name' => $brand->name,
+                    'country' => $brand->country ?? '',
+                    'tag_line' => $brand->tag_line ?? '',
+                    'color' => $brand->color ?? '',
+                    'categories' => $this->loadBrandCategories($brandId),
+                ];
+            }
+        );
+    }
+
+    /**
+     * Категории верхнего уровня (parent_id = null), в которых есть товары бренда.
+     * Для каждой категории — последние 5 товаров бренда.
+     *
+     * @return array<int, array{id: int, name: string, slug: string, url: string, products: array}>
+     */
+    private function loadBrandCategories(int $brandId): array
+    {
+        $categories = DB::table('categories')
+            ->whereNull('categories.parent_id')
+            ->where('categories.published', true)
+            ->orderBy('categories._lft')
+            ->get(['id', 'name', 'slug', '_lft', '_rgt']);
+
+        $result = [];
+
+        foreach ($categories as $category) {
+            $productIds = DB::table('products')
+                ->where('products.brand_id', $brandId)
+                ->where('products.published', true)
+                ->whereNull('products.deleted_at')
+                ->where(function ($query) use ($category) {
+                    $query->whereExists(function ($sub) use ($category) {
+                        $sub->select(DB::raw(1))
+                            ->from('categories as cat')
+                            ->whereColumn('cat.id', 'products.main_category_id')
+                            ->where('cat._lft', '>=', $category->_lft)
+                            ->where('cat._rgt', '<=', $category->_rgt);
+                    })->orWhereExists(function ($sub) use ($category) {
+                        $sub->select(DB::raw(1))
+                            ->from('categories_products as cp')
+                            ->join('categories as cat', 'cat.id', '=', 'cp.category_id')
+                            ->whereColumn('cp.product_id', 'products.id')
+                            ->where('cat._lft', '>=', $category->_lft)
+                            ->where('cat._rgt', '<=', $category->_rgt);
+                    });
+                })
+                ->orderByDesc('products.id')
+                ->limit(5)
+                ->pluck('products.id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            if (empty($productIds)) {
+                continue;
+            }
+
+            $result[] = [
+                'id' => (int) $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'url' => route('shop.category.view', ['slug' => $category->slug, 'brands[]' => $brandId]),
+                'products' => $this->productIndexQueryRepository->loadSimpleProductCards($productIds),
+            ];
+        }
+
+        return $result;
     }
 }

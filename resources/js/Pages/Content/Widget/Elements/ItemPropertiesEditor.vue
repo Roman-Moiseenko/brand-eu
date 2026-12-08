@@ -65,6 +65,8 @@
                 <el-option label="color" value="color" />
                 <el-option label="image (изображение)" value="image" />
                 <el-option label="product (товар)" value="product" />
+                <el-option label="brand (бренд)" value="brand" />
+                <el-option label="brand_products (бренд с товарами)" value="brand_products" />
                 <el-option label="date" value="date" />
                 <el-option label="date-time" value="date-time" />
               </el-select>
@@ -201,6 +203,27 @@ function onFormatChange(subName: string, newFormat: string) {
       image_alt: { type: 'string', title: 'Alt изображения' },
       image_next_src: { type: 'string', title: 'URL второго изображения' },
       image_next_alt: { type: 'string', title: 'Alt второго изображения' },
+    })
+  } else if (newFormat === 'brand') {
+    emit('updateProp', subName, 'type', 'object')
+    emit('updateProp', subName, 'properties', {
+      id: { type: 'integer', title: 'ID бренда' },
+      name: { type: 'string', title: 'Название' },
+      url: { type: 'string', title: 'URL' },
+      country: { type: 'string', title: 'Страна' },
+      tag_line: { type: 'string', title: 'Слоган' },
+      color: { type: 'string', title: 'Цвет' },
+      count: { type: 'integer', title: 'Количество товаров' },
+    })
+  } else if (newFormat === 'brand_products') {
+    emit('updateProp', subName, 'type', 'object')
+    emit('updateProp', subName, 'properties', {
+      id: { type: 'integer', title: 'ID бренда' },
+      name: { type: 'string', title: 'Название' },
+      url: { type: 'string', title: 'URL' },
+      country: { type: 'string', title: 'Страна' },
+      tag_line: { type: 'string', title: 'Слоган' },
+      color: { type: 'string', title: 'Цвет' },
     })
   }
 }

@@ -32,6 +32,20 @@
         </el-form-item>
     </div>
 
+    <!-- object с format=brand — список брендов заполняется автоматически -->
+    <div v-else-if="field.format === 'brand'" class="brand-field w-full">
+        <div class="auto-note">Бренды загружаются автоматически (сортировка по полю sort)</div>
+    </div>
+
+    <!-- object с format=brand_products — выбор бренда + товары по категориям -->
+    <div v-else-if="field.format === 'brand_products'" class="brand-products-field w-full">
+        <BrandPicker
+            :model-value="modelValue || null"
+            @update:model-value="onPick"
+        />
+        <div class="auto-note">Товары бренда по категориям загружаются автоматически</div>
+    </div>
+
     <!-- обычный объект — сворачиваемый -->
     <div v-else class="composite-field-wrapper border rounded-lg bg-white shadow-sm w-full">
         <!-- Шапка объекта -->
@@ -63,6 +77,7 @@ import type { WidgetFormFieldData } from '@Res/composables/useContentBlock'
 import ImagePicker from './ImagePicker.vue'
 import ProductPicker from './ProductPicker.vue'
 import ProductGroupPicker from './ProductGroupPicker.vue'
+import BrandPicker from './BrandPicker.vue'
 import WidgetFieldRenderer from './WidgetFieldRenderer.vue'
 
 const props = defineProps<{
@@ -119,5 +134,14 @@ function onNestedSave(vals: Record<string, any>) {
 <style scoped>
 .rotate-90 {
     transform: rotate(90deg);
+}
+
+.auto-note {
+    font-size: 12px;
+    color: #6b7280;
+    background: #f9fafb;
+    border: 1px dashed #d1d5db;
+    border-radius: 6px;
+    padding: 8px 10px;
 }
 </style>

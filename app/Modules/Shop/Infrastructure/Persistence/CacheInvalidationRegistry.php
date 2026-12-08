@@ -48,9 +48,12 @@ class CacheInvalidationRegistry
     //Бренды
     public const string BRAND_PRODUCTS_ID = 'brand_products_{id}';
     public const string BRAND_FILTERS_ID = 'brand_filters_{id}';
+    public const string BRAND_WIDGET_DATA = 'brand_widget_data';
+    public const string BRAND_WIDGET_PRODUCTS_ID = 'brand_widget_products_{id}';
     private const array BRAND_KEYS = [
         self::BRAND_PRODUCTS_ID,
         self::BRAND_FILTERS_ID,
+        self::BRAND_WIDGET_PRODUCTS_ID,
     ];
 
 
@@ -147,8 +150,19 @@ class CacheInvalidationRegistry
             $resolvedKey = str_replace('{id}', $brandId, $key);
             Cache::forget($resolvedKey);
         }
+        $this->forgetBrandWidgets($brandId);
         $this->forgetFeeds();
         $this->forgetSitemap();
+    }
+
+    /**
+     * Сброс кеша виджетов брендов (список брендов и товары конкретного бренда).
+     */
+    public function forgetBrandWidgets(int $brandId): void
+    {
+        $resolvedKey = str_replace('{id}', $brandId, self::BRAND_WIDGET_PRODUCTS_ID);
+        Cache::forget($resolvedKey);
+        Cache::forget(self::BRAND_WIDGET_DATA);
     }
     /**
      * Сброс всех кешей выгрузок фидов (товары, категории, комнаты, группы, акции).

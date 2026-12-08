@@ -3,6 +3,7 @@
 namespace App\Modules\Shop\Providers;
 
 use App\Modules\Analytics\Infrastructure\ViewComposers\AnalyticsComposer;
+use App\Modules\Catalog\Infrastructure\Models\Brand;
 use App\Modules\Catalog\Infrastructure\Models\Category;
 use App\Modules\Catalog\Infrastructure\Models\Group;
 use App\Modules\Catalog\Infrastructure\Models\Product;
@@ -17,6 +18,7 @@ use App\Modules\Output\Infrastructure\Models\Feed;
 use App\Modules\Shop\Application\Interfaces\BreadcrumbProviderInterface;
 use App\Modules\Shop\Console\Commands\ForgetShopCacheCommand;
 use App\Modules\Shop\Console\Commands\WarmShopCacheCommand;
+use App\Modules\Shop\Infrastructure\Observers\BrandCacheObserver;
 use App\Modules\Shop\Infrastructure\Observers\CategoryCacheObserver;
 use App\Modules\Shop\Infrastructure\Observers\ContactCacheObserver;
 use App\Modules\Shop\Infrastructure\Observers\FeedCacheObserver;
@@ -122,6 +124,7 @@ class ShopServiceProvider extends ServiceProvider
         View::composer($storefront, MenuComposer::class);
         View::composer($storefront, AnalyticsComposer::class);
 
+        Brand::observe(BrandCacheObserver::class);
         Category::observe(CategoryCacheObserver::class);
         Room::observe(RoomCacheObserver::class);
        // ParserCategory::observe(IkeaCategoryCacheObserver::class);
