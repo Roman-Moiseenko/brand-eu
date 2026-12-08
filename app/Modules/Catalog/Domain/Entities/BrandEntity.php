@@ -72,6 +72,10 @@ final class BrandEntity
         set => $this->country = $value;
     }
 
+    public ?string $color = null {
+        get => $this->color;
+        set => $this->color = $value;
+    }
     public ?string $tagLine = null {
         get => $this->tagLine;
         set => $this->tagLine = $value;

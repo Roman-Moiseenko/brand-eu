@@ -24,8 +24,12 @@ class BrandUpdateData extends Data
         public readonly ?string $description,
         #[Nullable, Numeric]
         public readonly ?int $currencyId,
-        #[Nullable]
-        public readonly ?array $sameAs,
+        #[Nullable, StringType]
+        public readonly ?string $country,
+        #[Nullable, StringType]
+        public readonly ?string $color,
+        #[Nullable, StringType]
+        public readonly ?string $tagLine,
         #[Nullable, StringType, Max(255)]
         public readonly ?string $metaTitle,
         #[Nullable, StringType, Max(500)]

@@ -17,9 +17,12 @@ class BrandViewData extends Data
         public readonly ?string $description,
         public readonly ?int $currencyId,
         public readonly ?string $parserClass,
-        /** @var string[] */
-        public readonly array $sameAs = [],
+
+        public readonly ?string $color,
+        public readonly ?string $country,
+        public readonly ?string $tagLine,
         public readonly ?array $meta = null,
+
     )
     {
     }
@@ -34,7 +37,9 @@ class BrandViewData extends Data
             description: $brand->description ?: null,
             currencyId: $brand->currencyId,
             parserClass: $brand->parserClass,
-            sameAs: $brand->sameAs,
+            color: $brand->color ?: null,
+            country: $brand->country ?: null,
+            tagLine: $brand->tagLine ?: null,
             meta: $brand->meta ? [
                 'title' => $brand->meta->getTitle(),
                 'description' => $brand->meta->getDescription(),

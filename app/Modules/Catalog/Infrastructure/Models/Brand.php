@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $url
  * @property array $meta
  * @property string $country
+ * @property string $color
  * @property string $tag_line
  * @property int $sort
  * @property Product[] $products
@@ -38,6 +39,7 @@ class Brand extends Model
         'country',
         'tag_line',
         'sort',
+        'color',
     ];
 
 

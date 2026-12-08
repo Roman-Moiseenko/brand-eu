@@ -32,7 +32,9 @@ readonly class UpdateBrandUseCase
         $brand->url = $dto->url ?? '';
         $brand->description = $dto->description ?? '';
         $brand->currencyId = $dto->currencyId;
-        $brand->sameAs = $dto->sameAs ?? [];
+        $brand->color = $dto->color;
+        $brand->country = $dto->country;
+        $brand->tagLine = $dto->tagLine;
 
         // Обновляем Meta
         if ($dto->metaTitle !== null || $dto->metaDescription !== null) {

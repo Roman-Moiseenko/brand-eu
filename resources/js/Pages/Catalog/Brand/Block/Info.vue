@@ -23,11 +23,18 @@
                 </el-form-item>
             </el-col>
             <el-col :span="7">
+                <el-form-item label="Страна">
+                    <el-input v-model="info.country" />
+                </el-form-item>
+                <el-form-item label="Метка Инфо">
+                    <el-input v-model="info.tagLine" />
+                </el-form-item>
                 <el-form-item label="Описание">
-                    <el-input v-model="info.description" type="textarea" :rows="6"/>
+                    <el-input v-model="info.description" type="textarea" :rows="3"/>
                 </el-form-item>
             </el-col>
             <el-col :span="7">
+                <el-color-picker v-model="info.color" />
                 <el-form-item label="Meta-Title">
                     <el-input v-model="info.metaTitle"/>
                 </el-form-item>
@@ -66,7 +73,9 @@ const initialInfo = {
     url: props.brand.url ?? '',
     currencyId: props.brand.currencyId ?? null,
     description: props.brand.description ?? '',
-    sameAs: props.brand.sameAs ?? [],
+    color: props.brand.color ?? null,
+    country: props.brand.country ?? null,
+    tagLine: props.brand.tagLine ?? null,
     metaTitle: props.brand?.meta?.title ?? '',
     metaDescription: props.brand?.meta?.description ?? '',
 }
