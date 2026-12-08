@@ -178,9 +178,72 @@ class BrandRepository implements BrandRepositoryInterface
         return $entity;
     }
 
+    public function moveUp(int $id): void
+    {
+        $orderedIds = $this->getOrderedIds();
+        $index = array_search($id, $orderedIds, true);
+
+        if ($index === false || $index === 0) {
+            return;
+        }
+
+        [$orderedIds[$index], $orderedIds[$index - 1]] = [$orderedIds[$index - 1], $orderedIds[$index]];
+
+        $this->applyOrder($orderedIds);
+    }
+
+    public function moveDown(int $id): void
+    {
+        $orderedIds = $this->getOrderedIds();
+        $index = array_search($id, $orderedIds, true);
+
+        if ($index === false || $index === count($orderedIds) - 1) {
+            return;
+        }
+
+        [$orderedIds[$index], $orderedIds[$index + 1]] = [$orderedIds[$index + 1], $orderedIds[$index]];
+
+        $this->applyOrder($orderedIds);
+    }
+
+    /**
+     * Текущий порядок брендов (по sort, затем по id).
+     *
+     * @return int[]
+     */
+    private function getOrderedIds(): array
+    {
+        return Brand::orderBy('sort')
+            ->orderBy('id')
+            ->pluck('id')
+            ->map(fn($id) => (int) $id)
+            ->all();
+    }
+
+    /**
+     * Массовая перестройка порядка: перенумеровывает sort по позиции в списке.
+     *
+     * @param int[] $orderedIds
+     */
+    private function applyOrder(array $orderedIds): void
+    {
+        $models = Brand::whereIn('id', $orderedIds)->get()->keyBy('id');
+
+        foreach ($orderedIds as $position => $brandId) {
+            $model = $models->get($brandId);
+
+            if ($model === null) {
+                continue;
+            }
+
+            $model->sort = $position;
+            $model->save();
+        }
+    }
+
     public function filteredPaginated(FilterBrandIndexData $filter): LengthAwarePaginator
     {
-        $query = Brand::withCount('products')->orderByDesc('id');
+        $query = Brand::withCount('products')->orderBy('sort')->orderBy('id');
 
         $filter->count = 0;
 

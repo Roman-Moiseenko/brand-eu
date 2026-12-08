@@ -56,6 +56,8 @@ Route::group([
         'as' => 'brand.',
     ], function () {
         Route::get('/list', [BrandController::class, 'list'])->name('list');
+        Route::post('/up/{id}', [BrandController::class, 'up'])->name('up');
+        Route::post('/down/{id}', [BrandController::class, 'down'])->name('down');
         // Товары бренда (прямая связь brand_id в products)
         Route::get('/{id}/products', [BrandController::class, 'brandProducts'])->name('products');
 

@@ -40,6 +40,12 @@
                 </el-table-column>
                 <el-table-column label="Действия" align="right">
                     <template #default="scope">
+                        <el-button size="small" type="primary" @click.stop="onUp(scope.row)">
+                            <i class="fa-light fa-arrow-up"></i>
+                        </el-button>
+                        <el-button size="small" type="primary" @click.stop="onDown(scope.row)">
+                            <i class="fa-light fa-arrow-down"></i>
+                        </el-button>
                         <el-button v-if="!scope.row.completed"
                             size="small"
                             type="danger"
@@ -93,6 +99,20 @@ const new_brand = ref('')
 
 function handleDeleteEntity(row) {
     $delete_entity.show(route('admin.catalog.brand.destroy', {id: row.id}));
+}
+function onUp(row) {
+    router.visit(route('admin.catalog.brand.up', {id: row.id}), {
+        method: "post",
+        preserveScroll: true,
+        preserveState: false,
+    })
+}
+function onDown(row) {
+    router.visit(route('admin.catalog.brand.down', {id: row.id}), {
+        method: "post",
+        preserveScroll: true,
+        preserveState: false,
+    })
 }
 function createButton() {
     router.post(route('admin.catalog.brand.store', {name: new_brand.value}))

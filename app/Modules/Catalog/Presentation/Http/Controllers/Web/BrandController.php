@@ -5,10 +5,12 @@ namespace App\Modules\Catalog\Presentation\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Application\Actions\Brand\CreateBrandUseCase;
+use App\Modules\Catalog\Application\Actions\Brand\DownBrandUseCase;
 use App\Modules\Catalog\Application\Actions\Brand\IndexBrandQuery;
 use App\Modules\Catalog\Application\Actions\Brand\ListBrandUseCase;
 use App\Modules\Catalog\Application\Actions\Brand\RemoveBrandUseCase;
 use App\Modules\Catalog\Application\Actions\Brand\UpdateBrandUseCase;
+use App\Modules\Catalog\Application\Actions\Brand\UpBrandUseCase;
 use App\Modules\Catalog\Application\Actions\Brand\ViewBrandQuery;
 use App\Modules\Catalog\Application\Actions\Product\ListProductByBrandUseCase;
 use App\Modules\Catalog\Application\DTOs\Brand\BrandCreateData;
@@ -35,6 +37,8 @@ class BrandController extends Controller
         private readonly CreateBrandUseCase $createBrandUseCase,
         private readonly ViewBrandQuery $viewBrandQuery,
         private readonly UpdateBrandUseCase $updateBrandUseCase,
+        private readonly UpBrandUseCase $upBrandUseCase,
+        private readonly DownBrandUseCase $downBrandUseCase,
         private readonly RemoveBrandUseCase $removeBrandUseCase,
     )
     {
@@ -76,6 +80,18 @@ class BrandController extends Controller
 
         $brand = $this->updateBrandUseCase->execute($id, $dto, $userPermission);
         return redirect()->route('admin.catalog.brand.show', $brand->id)->with('success', 'Сохранено');
+    }
+
+    public function up(int $id, UserPermission $userPermission): RedirectResponse
+    {
+        $this->upBrandUseCase->execute($id, $userPermission);
+        return redirect()->back()->with('success', 'Сохранено');
+    }
+
+    public function down(int $id, UserPermission $userPermission): RedirectResponse
+    {
+        $this->downBrandUseCase->execute($id, $userPermission);
+        return redirect()->back()->with('success', 'Сохранено');
     }
 
     public function destroy(int $id, UserPermission $userPermission): RedirectResponse
