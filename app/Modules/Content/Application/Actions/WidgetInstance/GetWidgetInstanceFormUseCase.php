@@ -117,6 +117,16 @@ final readonly class GetWidgetInstanceFormUseCase
                     $sampleValue = $this->enrichProductValue($sampleValue);
                 }
 
+                // Для массива брендов — дублируем format на уровень поля,
+                // чтобы фронт (WidgetFieldArray) рендерил BrandPicker.
+                if (($prop['items']['format'] ?? null) === 'brand') {
+                    $prop['format'] = 'brand';
+                }
+
+                if (($prop['items']['format'] ?? null) === 'brand_products') {
+                    $prop['format'] = 'brand_products';
+                }
+
                 $nestedFields = $this->buildFields(
                     $prop['items']['properties'],
                     $itemRequired,

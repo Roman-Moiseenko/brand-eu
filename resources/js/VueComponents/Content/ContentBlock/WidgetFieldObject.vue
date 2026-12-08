@@ -32,9 +32,12 @@
         </el-form-item>
     </div>
 
-    <!-- object с format=brand — список брендов заполняется автоматически -->
+    <!-- object с format=brand — выбор бренда -->
     <div v-else-if="field.format === 'brand'" class="brand-field w-full">
-        <div class="auto-note">Бренды загружаются автоматически (сортировка по полю sort)</div>
+        <BrandPicker
+            :model-value="modelValue || null"
+            @update:model-value="onPick"
+        />
     </div>
 
     <!-- object с format=brand_products — выбор бренда + товары по категориям -->

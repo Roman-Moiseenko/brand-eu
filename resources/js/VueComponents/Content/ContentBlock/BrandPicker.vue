@@ -86,11 +86,19 @@ import { useCatalogStore } from '@Res/catalogStore'
 export interface BrandPickerData {
     id: number | null
     name: string | null
+    slug?: string | null
+    country?: string | null
+    tag_line?: string | null
+    color?: string | null
 }
 
 interface BrandItem {
     id: number
     name: string
+    slug?: string | null
+    country?: string | null
+    tag_line?: string | null
+    color?: string | null
 }
 
 const props = defineProps<{
@@ -116,6 +124,10 @@ const filteredBrands = computed<BrandItem[]>(() => {
     const list: BrandItem[] = (catalogStore.brands || []).map((item: any) => ({
         id: item.id,
         name: item.name,
+        slug: item.slug ?? null,
+        country: item.country ?? null,
+        tag_line: item.tag_line ?? null,
+        color: item.color ?? null,
     }))
     const q = searchQuery.value.trim().toLowerCase()
     if (!q) return list
@@ -148,6 +160,10 @@ function confirmSelection() {
     emit('update:modelValue', {
         id: brand.id,
         name: brand.name,
+        slug: brand.slug ?? null,
+        country: brand.country ?? null,
+        tag_line: brand.tag_line ?? null,
+        color: brand.color ?? null,
     })
 
     dialogVisible.value = false

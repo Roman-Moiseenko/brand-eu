@@ -173,7 +173,7 @@ widgets/{category}/{slug}.blade.php
         - Ключ (имя поля)
         - type (string, integer, number, boolean, array, object)
         - title (человекочитаемое название)
-        - format (html, image, uri, date, date-time, widget, color)
+        - format (html, image, product, product_group, brand, brand_products, uri, date, date-time, widget, color)
         - default (значение по умолчанию)
         - minimum / maximum (для чисел)
         - enum (для строк — выпадающий список)
@@ -308,6 +308,99 @@ widgets/{category}/{slug}.blade.php
 > [`WidgetImageResolverService`](app/Modules/Content/Application/Services/WidgetImageResolverService.php:21).
 > Это позволяет менять место хранения или домен S3 без поломки уже сохранённых
 > виджетов: путь файла стабилен, меняется только домен.
+
+### 3.6. Форматы brand и brand_products (объектные форматы)
+
+Это **форматы объекта** (аналогично `format: image`), а не отдельные типы полей.
+Выбираются в выпадающем списке `format` у поля типа `object` (или у элементов
+массива через «Тип элементов»/`ItemPropertiesEditor`), и не добавляются в диалог
+«Добавить поле» (там задаются только типы).
+
+#### Формат `brand` — выбранный бренд (автоматические параметры)
+
+JSON Schema:
+
+```json
+{
+  "type": "object",
+  "format": "brand",
+  "properties": {
+    "id":       { "type": "integer" },
+    "name":     { "type": "string" },
+    "url":      { "type": "string" },
+    "country":  { "type": "string" },
+    "tag_line": { "type": "string" },
+    "color":    { "type": "string" },
+    "count":    { "type": "integer" }
+  }
+}
+```
+
+В админке бренд выбирается компонентом `BrandPicker` (в `params` сохраняется
+`{id, name, slug, country, tag_line, color}`). На фронте витрины
+[`WidgetDataEnricherService::loadBrand()`](app/Modules/Shop/Application/Services/WidgetDataEnricherService.php:146)
+загружает выбранный бренд из БД по `id` и заполняет параметры автоматически:
+
+| Поле | Описание |
+|------|----------|
+| `url` | URL страницы бренда (`shop.brand.view`) |
+| `name` | Название |
+| `country` | Страна |
+| `tag_line` | Слоган |
+| `color` | Цвет |
+| `count` | Количество опубликованных товаров данного бренда |
+
+Список брендов для `BrandPicker` загружается с сортировкой по полю `sort`
+(затем по `name`) через `BrandRepository::getAll()`.
+
+Кеш: ключ `brand_widget_data_{id}` (TTL — сутки).
+
+#### Формат `brand_products` — бренд + товары по категориям
+
+JSON Schema:
+
+```json
+{
+  "type": "object",
+  "format": "brand_products",
+  "properties": {
+    "id":       { "type": "integer" },
+    "name":     { "type": "string" },
+    "url":      { "type": "string" },
+    "country":  { "type": "string" },
+    "tag_line": { "type": "string" },
+    "color":    { "type": "string" }
+  }
+}
+```
+
+В админке бренд выбирается компонентом `BrandPicker` (в `params` сохраняется
+`{id, name, slug, country, tag_line, color}`). На фронте витрины
+[`WidgetDataEnricherService::loadBrandProducts()`](app/Modules/Shop/Application/Services/WidgetDataEnricherService.php:196)
+подставляет поля бренда (без `count`) и добавляет массив `categories`:
+
+- берутся категории верхнего уровня (`parent_id = null`);
+- для каждой категории — последние 5 опубликованных товаров выбранного бренда
+  (товары ищутся по `main_category_id` и пивоту `categories_products` с учётом
+  вложенности `_lft`/`_rgt`);
+- карточки товаров строятся через
+  [`loadSimpleProductCards()`](app/Modules/Shop/Infrastructure/Persistence/Query/ProductIndexQueryRepository.php:329),
+  каждая карточка дополнительно содержит `sizes` — массив названий доступных
+  размеров товара.
+
+Кеш: ключ `brand_widget_products_{id}` (TTL — сутки).
+
+#### Сброс кеша
+
+Оба кеша сбрасываются при изменении бренда или его товаров:
+
+- [`CacheInvalidationRegistry`](app/Modules/Shop/Infrastructure/Persistence/CacheInvalidationRegistry.php:48) —
+  ключи `BRAND_WIDGET_DATA` и `BRAND_WIDGET_PRODUCTS_ID`, методы
+  `forgetBrand()` / `forgetBrandWidgets()`.
+- [`BrandCacheObserver`](app/Modules/Shop/Infrastructure/Observers/BrandCacheObserver.php) —
+  сброс при сохранении/удалении модели `Brand`.
+- [`ProductCacheObserver`](app/Modules/Shop/Infrastructure/Observers/ProductCacheObserver.php) —
+  сброс кешей виджета бренда при сохранении/удалении товара (по `brand_id`).
 
 ---
 

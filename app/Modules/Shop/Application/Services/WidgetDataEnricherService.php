@@ -83,7 +83,7 @@ final readonly class WidgetDataEnricherService
             }
 
             if ($format === 'brand') {
-                $params[$propName] = $this->loadBrands();
+                $params[$propName] = $this->loadBrand($params[$propName] ?? null);
             }
 
             if ($format === 'brand_products') {
@@ -138,51 +138,45 @@ final readonly class WidgetDataEnricherService
     }
 
     /**
-     * Загружает список брендов для виджета формата 'brand'.
-     * Сортировка по полю sort (затем по id).
+     * Загружает данные выбранного бренда для виджета формата 'brand'.
+     * Параметры url, name, country, tag_line, color, count заполняются автоматически.
      *
-     * @return array<int, array{id: int, url: string, name: string, country: string, tag_line: string, color: string, count: int}>
+     * @param array|null $brandValue Параметры бренда: id
+     * @return array<string, mixed>
      */
-    private function loadBrands(): array
+    private function loadBrand(?array $brandValue): array
     {
-        return Cache::remember(
-            CacheInvalidationRegistry::BRAND_WIDGET_DATA,
-            now()->addDay(),
-            function (): array {
-                $rows = DB::table('brands')
-                    ->leftJoin('products', function ($join) {
-                        $join->on('products.brand_id', '=', 'brands.id')
-                            ->where('products.published', true)
-                            ->whereNull('products.deleted_at');
-                    })
-                    ->select(
-                        'brands.id',
-                        'brands.name',
-                        'brands.slug',
-                        'brands.country',
-                        'brands.tag_line',
-                        'brands.color',
-                        DB::raw('COUNT(products.id) as products_count'),
-                    )
-                    ->groupBy('brands.id', 'brands.name', 'brands.slug', 'brands.country', 'brands.tag_line', 'brands.color', 'brands.sort')
-                    ->orderBy('brands.sort')
-                    ->orderBy('brands.id')
-                    ->get();
+        $brandId = (int) ($brandValue['id'] ?? 0);
+        if ($brandId <= 0) {
+            return $brandValue ?? [];
+        }
 
-                $result = [];
-                foreach ($rows as $row) {
-                    $result[] = [
-                        'id' => (int) $row->id,
-                        'url' => route('shop.brand.view', ['slug' => $row->slug]),
-                        'name' => $row->name,
-                        'country' => $row->country ?? '',
-                        'tag_line' => $row->tag_line ?? '',
-                        'color' => $row->color ?? '',
-                        'count' => (int) $row->products_count,
-                    ];
+        $key = str_replace('{id}', (string) $brandId, CacheInvalidationRegistry::BRAND_WIDGET_DATA);
+
+        return Cache::remember(
+            $key,
+            now()->addDay(),
+            function () use ($brandId): array {
+                $brand = DB::table('brands')->where('id', $brandId)->first();
+                if ($brand === null) {
+                    return [];
                 }
 
-                return $result;
+                $count = DB::table('products')
+                    ->where('brand_id', $brandId)
+                    ->where('published', true)
+                    ->whereNull('deleted_at')
+                    ->count();
+
+                return [
+                    'id' => (int) $brand->id,
+                    'url' => route('shop.brand.view', ['slug' => $brand->slug]),
+                    'name' => $brand->name,
+                    'country' => $brand->country ?? '',
+                    'tag_line' => $brand->tag_line ?? '',
+                    'color' => $brand->color ?? '',
+                    'count' => (int) $count,
+                ];
             }
         );
     }

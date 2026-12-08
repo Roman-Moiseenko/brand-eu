@@ -20,7 +20,7 @@ class BrandRepository implements BrandRepositoryInterface
      */
     public function getAll(): array
     {
-        $models = Brand::orderBy('name')->get();
+        $models = Brand::orderBy('sort')->orderBy('name')->get();
 
         return $models->map(fn(Brand $model) => $this->hydrate($model))->toArray();
     }

@@ -5,8 +5,8 @@
             :key="itemIdx"
             class="array-object-item border rounded p-3 mb-2"
         >
-            <!-- image/product — без сворачивания -->
-            <template v-if="field.format === 'image' || field.format === 'product'">
+            <!-- image/product/brand/brand_products — без сворачивания -->
+            <template v-if="field.format === 'image' || field.format === 'product' || field.format === 'brand' || field.format === 'brand_products'">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-sm font-medium">Элемент #{{ itemIdx + 1 }}</span>
                     <el-button
@@ -37,10 +37,16 @@
                         />
                     </div>
                 </div>
-                <div v-else class="product-object-field">
+                <div v-else-if="field.format === 'product'" class="product-object-field">
                     <ProductPicker
                         :model-value="item || null"
                         @update:model-value="(val) => onProductChange(itemIdx, val)"
+                    />
+                </div>
+                <div v-else class="brand-object-field">
+                    <BrandPicker
+                        :model-value="item || null"
+                        @update:model-value="(val) => onBrandChange(itemIdx, val)"
                     />
                 </div>
             </template>
@@ -94,6 +100,7 @@ import { computed, reactive } from 'vue'
 import type { WidgetFormFieldData } from '@Res/composables/useContentBlock'
 import ImagePicker from './ImagePicker.vue'
 import ProductPicker from './ProductPicker.vue'
+import BrandPicker from './BrandPicker.vue'
 import WidgetFieldRenderer from './WidgetFieldRenderer.vue'
 
 const props = defineProps<{
@@ -147,6 +154,15 @@ function addItem() {
             image_alt: null,
             image_next_src: null,
             image_next_alt: null,
+        })
+    } else if (format === 'brand' || format === 'brand_products') {
+        arr.push({
+            id: null,
+            name: null,
+            slug: null,
+            country: null,
+            tag_line: null,
+            color: null,
         })
     } else {
         const newItem: Record<string, any> = {}
@@ -207,6 +223,17 @@ function onImageChange(itemIdx: number, value: any) {
 
 /** Выбор товара элемента массива (полная замена значения) */
 function onProductChange(itemIdx: number, value: any) {
+    const arr = [...items.value]
+    if (value === null) {
+        arr.splice(itemIdx, 1)
+    } else {
+        arr[itemIdx] = { ...value }
+    }
+    emitArray(arr)
+}
+
+/** Выбор бренда элемента массива (полная замена значения) */
+function onBrandChange(itemIdx: number, value: any) {
     const arr = [...items.value]
     if (value === null) {
         arr.splice(itemIdx, 1)

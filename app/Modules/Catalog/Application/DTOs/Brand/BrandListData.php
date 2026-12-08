@@ -17,6 +17,9 @@ class BrandListData extends Data
         public readonly string $name,
         public readonly ?string $parser = null,
         public readonly ?string $slug = null,
+        public readonly ?string $country = null,
+        public readonly ?string $tag_line = null,
+        public readonly ?string $color = null,
     )
     {
     }
@@ -28,6 +31,9 @@ class BrandListData extends Data
             name: $entity->name,
             parser: $entity->parserClass,
             slug: (string) $entity->slug,
+            country: $entity->country,
+            tag_line: $entity->tagLine,
+            color: $entity->color,
         );
     }
 
