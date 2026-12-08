@@ -67,6 +67,7 @@
                 <el-option label="product (товар)" value="product" />
                 <el-option label="brand (бренд)" value="brand" />
                 <el-option label="brand_products (бренд с товарами)" value="brand_products" />
+                <el-option label="category (категория)" value="category" />
                 <el-option label="date" value="date" />
                 <el-option label="date-time" value="date-time" />
               </el-select>
@@ -224,6 +225,17 @@ function onFormatChange(subName: string, newFormat: string) {
       country: { type: 'string', title: 'Страна' },
       tag_line: { type: 'string', title: 'Слоган' },
       color: { type: 'string', title: 'Цвет' },
+    })
+  } else if (newFormat === 'category') {
+    emit('updateProp', subName, 'type', 'object')
+    emit('updateProp', subName, 'properties', {
+      entity_type: { type: 'string', title: 'Тип сущности' },
+      entity_id: { type: 'integer', title: 'ID сущности' },
+      title: { type: 'string', title: 'Заголовок' },
+      image: { type: 'string', title: 'Изображение' },
+      name: { type: 'string', title: 'Название' },
+      url: { type: 'string', title: 'URL' },
+      description: { type: 'string', title: 'Описание' },
     })
   }
 }

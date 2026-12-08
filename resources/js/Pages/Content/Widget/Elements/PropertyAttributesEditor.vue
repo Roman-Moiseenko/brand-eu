@@ -32,6 +32,7 @@
           <el-option label="product_group (группа товаров)" value="product_group" />
           <el-option label="brand (бренд)" value="brand" />
           <el-option label="brand_products (бренд с товарами)" value="brand_products" />
+          <el-option label="category (категория)" value="category" />
           <el-option label="uri (ссылка)" value="uri" />
           <el-option label="date" value="date" />
           <el-option label="date-time" value="date-time" />
@@ -87,11 +88,12 @@
             <el-option label="Товар (product)" value="product" />
             <el-option label="Бренд (brand)" value="brand" />
             <el-option label="Бренд с товарами (brand_products)" value="brand_products" />
+            <el-option label="Категория (category)" value="category" />
           </el-select>
         </el-form-item>
 
         <!-- items.object properties со сворачиванием -->
-        <template v-if="itemsType === 'object' || itemsType === 'product' || itemsType === 'image' || itemsType === 'brand' || itemsType === 'brand_products'">
+        <template v-if="itemsType === 'object' || itemsType === 'product' || itemsType === 'image' || itemsType === 'brand' || itemsType === 'brand_products' || itemsType === 'category'">
           <el-form-item label="Поля объекта">
             <ItemPropertiesEditor
               :properties="itemProperties"
@@ -229,6 +231,7 @@ function initItems() {
       : val.format === 'product' ? 'product'
       : val.format === 'brand' ? 'brand'
       : val.format === 'brand_products' ? 'brand_products'
+      : val.format === 'category' ? 'category'
       : (val.type || 'string')
     const keys = Object.keys(itemProperties)
     for (const k of keys) { delete itemProperties[k]; delete editableSubKeys[k] }
@@ -287,6 +290,17 @@ function onItemsTypeChange() {
       country: { type: 'string', title: 'Страна' },
       tag_line: { type: 'string', title: 'Слоган' },
       color: { type: 'string', title: 'Цвет' },
+    }
+  } else if (itemsType.value === 'category') {
+    localConfig.items.format = 'category'
+    localConfig.items.properties = {
+      entity_type: { type: 'string', title: 'Тип сущности' },
+      entity_id: { type: 'integer', title: 'ID сущности' },
+      title: { type: 'string', title: 'Заголовок' },
+      image: { type: 'string', title: 'Изображение' },
+      name: { type: 'string', title: 'Название' },
+      url: { type: 'string', title: 'URL' },
+      description: { type: 'string', title: 'Описание' },
     }
   } else if (itemsType.value === 'object') {
     delete localConfig.items.format
@@ -432,6 +446,26 @@ function initObjectProperties() {
         country: { type: 'string', title: 'Страна' },
         tag_line: { type: 'string', title: 'Слоган' },
         color: { type: 'string', title: 'Цвет' },
+      }
+      for (const [key, cfg] of Object.entries(defaults)) {
+        if (!localConfig.properties[key]) {
+          localConfig.properties[key] = cfg
+        }
+      }
+    }
+
+    // Если format === 'category' — предзаполняем поля карточки сущности
+    const isCategory = localConfig.format === 'category'
+    if (isCategory) {
+      if (!localConfig.properties) localConfig.properties = {}
+      const defaults: Record<string, any> = {
+        entity_type: { type: 'string', title: 'Тип сущности' },
+        entity_id: { type: 'integer', title: 'ID сущности' },
+        title: { type: 'string', title: 'Заголовок' },
+        image: { type: 'string', title: 'Изображение' },
+        name: { type: 'string', title: 'Название' },
+        url: { type: 'string', title: 'URL' },
+        description: { type: 'string', title: 'Описание' },
       }
       for (const [key, cfg] of Object.entries(defaults)) {
         if (!localConfig.properties[key]) {

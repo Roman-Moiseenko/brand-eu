@@ -49,6 +49,28 @@
         <div class="auto-note">Товары бренда по категориям загружаются автоматически</div>
     </div>
 
+    <!-- object с format=category — карточка сущности (категория/группа/акция и т.п.) -->
+    <div v-else-if="field.format === 'category'" class="category-field w-full">
+        <div class="category-item-layout">
+            <div class="category-item-picker">
+                <ProductGroupPicker
+                    :model-value="modelValue || null"
+                    @update:model-value="onCategoryPick"
+                />
+            </div>
+            <div class="category-item-extra">
+                <el-form-item label="Описание">
+                    <el-input
+                        :model-value="modelValue?.description ?? ''"
+                        :disabled="disabled"
+                        placeholder="Описание"
+                        @update:model-value="onDescriptionChange"
+                    />
+                </el-form-item>
+            </div>
+        </div>
+    </div>
+
     <!-- обычный объект — сворачиваемый -->
     <div v-else class="composite-field-wrapper border rounded-lg bg-white shadow-sm w-full">
         <!-- Шапка объекта -->
@@ -125,6 +147,27 @@ function onLimitChange(value: number | null) {
     emit('update:modelValue', current)
 }
 
+/** category — выбор сущности (сохраняем введённое ранее описание) */
+function onCategoryPick(value: any) {
+    if (value === null) {
+        emit('update:modelValue', null)
+        return
+    }
+    const prev = (props.modelValue && typeof props.modelValue === 'object' && !Array.isArray(props.modelValue))
+        ? props.modelValue
+        : {}
+    emit('update:modelValue', { ...prev, ...value })
+}
+
+/** category — поле «Описание» (дополнительное поле, не из сущности) */
+function onDescriptionChange(value: string) {
+    const current = (props.modelValue && typeof props.modelValue === 'object' && !Array.isArray(props.modelValue))
+        ? { ...props.modelValue }
+        : { entity_type: null, entity_id: null, title: null }
+    current.description = value
+    emit('update:modelValue', current)
+}
+
 /** Слияние значений вложенных полей объекта */
 function onNestedSave(vals: Record<string, any>) {
     emit('update:modelValue', {
@@ -146,5 +189,42 @@ function onNestedSave(vals: Record<string, any>) {
     border: 1px dashed #d1d5db;
     border-radius: 6px;
     padding: 8px 10px;
+}
+
+/* Раскладка карточки сущности: выбор слева, описание справа (как у изображения) */
+.category-item-layout {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.category-item-picker {
+    flex: 0 0 auto;
+    min-width: 280px;
+    max-width: 420px;
+}
+.category-item-extra {
+    flex: 1 1 auto;
+    min-width: 220px;
+}
+.category-item-extra :deep(.el-form-item) {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 0;
+}
+.category-item-extra :deep(.el-form-item__label) {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 0;
+    text-align: left;
+    float: none;
+    width: auto;
+    line-height: 32px;
+}
+.category-item-extra :deep(.el-form-item__content) {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 </style>

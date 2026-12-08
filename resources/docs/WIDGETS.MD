@@ -173,7 +173,7 @@ widgets/{category}/{slug}.blade.php
         - Ключ (имя поля)
         - type (string, integer, number, boolean, array, object)
         - title (человекочитаемое название)
-        - format (html, image, product, product_group, brand, brand_products, uri, date, date-time, widget, color)
+        - format (html, image, product, product_group, brand, brand_products, category, uri, date, date-time, widget, color)
         - default (значение по умолчанию)
         - minimum / maximum (для чисел)
         - enum (для строк — выпадающий список)
@@ -401,6 +401,54 @@ JSON Schema:
   сброс при сохранении/удалении модели `Brand`.
 - [`ProductCacheObserver`](app/Modules/Shop/Infrastructure/Observers/ProductCacheObserver.php) —
   сброс кешей виджета бренда при сохранении/удалении товара (по `brand_id`).
+
+### 3.7. Формат category (Категория / карточка сущности)
+
+Это **формат объекта** (аналогично `format: image`, `brand`, `brand_products`):
+выбирается в выпадающем списке `format` у поля типа `object` или у элементов
+массива через «Тип элементов»/`ItemPropertiesEditor`. Аналог `product_group`,
+но вместо списка товаров отображается карточка самой сущности (категория,
+комната, группа, акция и т.п.).
+
+JSON Schema (одиночный объект):
+
+```json
+{
+  "type": "object",
+  "format": "category",
+  "properties": {
+    "entity_type": { "type": "string" },
+    "entity_id":   { "type": "integer" },
+    "title":       { "type": "string" },
+    "image":       { "type": "string" },
+    "name":        { "type": "string" },
+    "url":         { "type": "string" },
+    "description": { "type": "string" }
+  }
+}
+```
+
+Для массива объектов — `items.format = "category"` с теми же `properties`
+элемента.
+
+В админке сущность выбирается компонентом `ProductGroupPicker`, в `params`
+сохраняется `{entity_type, entity_id, title, image, name, url, description}`.
+На фронте витрины
+[`WidgetDataEnricherService::loadCategoryCard()`](app/Modules/Shop/Application/Services/WidgetDataEnricherService.php)
+подставляет поля сущности автоматически:
+
+| Поле | Описание |
+|------|----------|
+| `entity_type` | Тип сущности: `category`, `room`, `group`, `promotion`, `series` (`ProductGroupType`) |
+| `entity_id` | ID сущности |
+| `title` / `name` | Название сущности (берётся из самой сущности) |
+| `url` | URL страницы сущности (`shop.category.view`, `shop.room.view`, `shop.group.view`, `shop.promotion.view`) |
+| `image` | Изображение сущности — ищется в таблице `photos` по `model_type` + `imageable_id` (`type = image`), URL резолвится через `GetImageThumbByRowUseCase` |
+| `description` | Пользовательское описание карточки. В сущностях его нет, поэтому заполняется вручную в поле «Описание» рядом с выбором сущности и сохраняется при перевыборе |
+
+Карточка сохраняет пользовательское `description`: при выборе сущности в
+`WidgetFieldObject`/`WidgetFieldArray` старое значение `description`
+мержится с новыми автоматическими полями.
 
 ---
 

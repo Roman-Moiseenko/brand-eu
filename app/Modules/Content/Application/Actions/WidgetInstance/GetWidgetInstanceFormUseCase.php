@@ -127,6 +127,10 @@ final readonly class GetWidgetInstanceFormUseCase
                     $prop['format'] = 'brand_products';
                 }
 
+                if (($prop['items']['format'] ?? null) === 'category') {
+                    $prop['format'] = 'category';
+                }
+
                 $nestedFields = $this->buildFields(
                     $prop['items']['properties'],
                     $itemRequired,

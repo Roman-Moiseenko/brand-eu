@@ -8,6 +8,7 @@ use App\Modules\Content\Application\Services\WidgetImageResolverService;
 use App\Modules\Content\Domain\Interfaces\WidgetInstanceRepositoryInterface;
 use App\Modules\Content\Domain\Interfaces\WidgetRepositoryInterface;
 use App\Modules\Content\Domain\ValueObjects\ProductGroupType;
+use App\Modules\Shared\Application\Actions\GetImageThumbByRowUseCase;
 use App\Modules\Shop\Application\DTOs\Elements\WidgetPageData;
 use App\Modules\Shop\Infrastructure\Persistence\CacheInvalidationRegistry;
 use App\Modules\Shop\Infrastructure\Persistence\Query\ProductIndexQueryRepository;
@@ -29,6 +30,7 @@ final readonly class WidgetDataEnricherService
         private WidgetRepositoryInterface $widgetRepository,
         private ProductIndexQueryRepository $productIndexQueryRepository,
         private WidgetImageResolverService $imageResolver,
+        private GetImageThumbByRowUseCase $imageThumbUseCase,
     ) {}
 
     /**
@@ -90,6 +92,10 @@ final readonly class WidgetDataEnricherService
                 $params[$propName] = $this->loadBrandProducts($params[$propName] ?? null);
             }
 
+            if ($format === 'category') {
+                $params[$propName] = $this->loadCategoryCard($params[$propName] ?? null);
+            }
+
             // Массив брендов: поле type=array, элементы которого имеют format: 'brand'.
             // Обогащаем каждый элемент через loadBrand(), чтобы в шаблоне были доступны
             // url, country, tag_line, color и count.
@@ -97,6 +103,14 @@ final readonly class WidgetDataEnricherService
                 $rawItems = $params[$propName] ?? [];
                 $params[$propName] = is_array($rawItems)
                     ? array_map(fn (mixed $item): array => is_array($item) ? $this->loadBrand($item) : [], $rawItems)
+                    : [];
+            }
+
+            // Массив карточек сущностей (категории/группы/акции и т.п.): обогащаем каждый элемент.
+            if (($prop['type'] ?? null) === 'array' && ($prop['items']['format'] ?? null) === 'category') {
+                $rawItems = $params[$propName] ?? [];
+                $params[$propName] = is_array($rawItems)
+                    ? array_map(fn (mixed $item): array => is_array($item) ? $this->loadCategoryCard($item) : [], $rawItems)
                     : [];
             }
         }
@@ -285,5 +299,91 @@ final readonly class WidgetDataEnricherService
         }
 
         return $result;
+    }
+
+    /**
+     * Загружает карточку сущности (категория, комната, группа, акция, серия) для формата 'category'.
+     * Автоматически подставляются image, name, url; поле description остаётся пользовательским.
+     *
+     * @param array|null $card Параметры карточки: entity_type, entity_id, title, description
+     * @return array<string, mixed>
+     */
+    private function loadCategoryCard(?array $card): array
+    {
+        if (!$card || empty($card['entity_type']) || empty($card['entity_id'])) {
+            return $card ?? [];
+        }
+
+        $entityType = (string) $card['entity_type'];
+        $entityId = (int) $card['entity_id'];
+
+        $modelClass = ProductGroupType::modelClass($entityType);
+        if ($modelClass === null) {
+            return $card;
+        }
+
+        $entity = $modelClass::find($entityId);
+        if ($entity === null) {
+            return $card;
+        }
+
+        $slug = (string) ($entity->slug ?? '');
+
+        $result = array_merge($card, [
+            'entity_type' => $entityType,
+            'entity_id' => $entityId,
+            'title' => $entity->name ?? ($card['title'] ?? ''),
+            'name' => $entity->name ?? '',
+            'url' => $this->buildCategoryUrl($entityType, $slug),
+            'image' => $this->loadEntityImage($entityType, $entityId),
+        ]);
+
+        // description — пользовательское поле, не перезаписываем.
+        $result['description'] = $card['description'] ?? '';
+
+        return $result;
+    }
+
+    /**
+     * URL страницы сущности по её типу и slug.
+     */
+    private function buildCategoryUrl(string $entityType, string $slug): ?string
+    {
+        if ($slug === '') {
+            return null;
+        }
+
+        return match ($entityType) {
+            ProductGroupType::CATEGORY => route('shop.category.view', ['slug' => $slug]),
+            ProductGroupType::ROOM => route('shop.room.view', ['slug' => $slug]),
+            ProductGroupType::GROUP => route('shop.group.view', ['slug' => $slug]),
+            ProductGroupType::PROMOTION => route('shop.promotion.view', ['slug' => $slug]),
+            default => null,
+        };
+    }
+
+    /**
+     * URL изображения сущности (photos: model_type + imageable_id + type=image).
+     */
+    private function loadEntityImage(string $modelType, int $entityId): string
+    {
+        $photo = DB::table('photos')
+            ->where('imageable_id', $entityId)
+            ->where('model_type', $modelType)
+            ->where('type', 'image')
+            ->select('id', 'file', 'model_type', 'imageable_id')
+            ->first();
+
+        if ($photo === null || empty($photo->file) || empty($photo->id)) {
+            return '';
+        }
+
+        $row = new \stdClass();
+        $row->photo_id = $photo->id;
+        $row->photo_file = $photo->file;
+        $row->model_type = $photo->model_type;
+        $row->id = $entityId;
+
+        return $this->imageThumbUseCase->execute($row);
     }
 }

@@ -5,8 +5,8 @@
             :key="itemIdx"
             class="array-object-item border rounded p-3 mb-2"
         >
-            <!-- image/product/brand/brand_products — без сворачивания -->
-            <template v-if="field.format === 'image' || field.format === 'product' || field.format === 'brand' || field.format === 'brand_products'">
+            <!-- image/product/brand/brand_products/category — без сворачивания -->
+            <template v-if="field.format === 'image' || field.format === 'product' || field.format === 'brand' || field.format === 'brand_products' || field.format === 'category'">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-sm font-medium">Элемент #{{ itemIdx + 1 }}</span>
                     <el-button
@@ -43,11 +43,31 @@
                         @update:model-value="(val) => onProductChange(itemIdx, val)"
                     />
                 </div>
-                <div v-else class="brand-object-field">
+                <div v-else-if="field.format === 'brand' || field.format === 'brand_products'" class="brand-object-field">
                     <BrandPicker
                         :model-value="item || null"
                         @update:model-value="(val) => onBrandChange(itemIdx, val)"
                     />
+                </div>
+                <div v-else class="category-object-field">
+                    <div class="category-item-layout">
+                        <div class="category-item-picker">
+                            <ProductGroupPicker
+                                :model-value="item || null"
+                                @update:model-value="(val) => onCategoryChange(itemIdx, val)"
+                            />
+                        </div>
+                        <div class="category-item-extra">
+                            <el-form-item label="Описание">
+                                <el-input
+                                    :model-value="item?.description ?? ''"
+                                    :disabled="disabled"
+                                    placeholder="Описание"
+                                    @update:model-value="(val) => onCategoryDescriptionChange(itemIdx, val)"
+                                />
+                            </el-form-item>
+                        </div>
+                    </div>
                 </div>
             </template>
             <!-- обычный объект — сворачиваемый -->
@@ -100,6 +120,7 @@ import { computed, reactive } from 'vue'
 import type { WidgetFormFieldData } from '@Res/composables/useContentBlock'
 import ImagePicker from './ImagePicker.vue'
 import ProductPicker from './ProductPicker.vue'
+import ProductGroupPicker from './ProductGroupPicker.vue'
 import BrandPicker from './BrandPicker.vue'
 import WidgetFieldRenderer from './WidgetFieldRenderer.vue'
 
@@ -163,6 +184,16 @@ function addItem() {
             country: null,
             tag_line: null,
             color: null,
+        })
+    } else if (format === 'category') {
+        arr.push({
+            entity_type: null,
+            entity_id: null,
+            title: null,
+            image: '',
+            name: null,
+            url: null,
+            description: '',
         })
     } else {
         const newItem: Record<string, any> = {}
@@ -242,6 +273,24 @@ function onBrandChange(itemIdx: number, value: any) {
     }
     emitArray(arr)
 }
+
+/** Выбор категории/группы элемента массива (мержим, чтобы сохранить пользовательское описание) */
+function onCategoryChange(itemIdx: number, value: any) {
+    const arr = [...items.value]
+    if (value === null) {
+        arr.splice(itemIdx, 1)
+    } else {
+        arr[itemIdx] = { ...(arr[itemIdx] || {}), ...value }
+    }
+    emitArray(arr)
+}
+
+/** Изменение описания элемента категории/группы */
+function onCategoryDescriptionChange(itemIdx: number, val: string) {
+    const arr = [...items.value]
+    arr[itemIdx] = { ...(arr[itemIdx] || {}), description: val }
+    emitArray(arr)
+}
 </script>
 
 <style scoped>
@@ -266,6 +315,43 @@ function onBrandChange(itemIdx: number, value: any) {
 .image-item-extra {
     flex: 1 1 auto;
     min-width: 220px;
+}
+
+/* Раскладка карточки сущности: выбор слева, описание справа (как у изображения) */
+.category-item-layout {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.category-item-picker {
+    flex: 0 0 auto;
+    min-width: 280px;
+    max-width: 420px;
+}
+.category-item-extra {
+    flex: 1 1 auto;
+    min-width: 220px;
+}
+.category-item-extra :deep(.el-form-item) {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 0;
+}
+.category-item-extra :deep(.el-form-item__label) {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 0;
+    text-align: left;
+    float: none;
+    width: auto;
+    line-height: 32px;
+}
+.category-item-extra :deep(.el-form-item__content) {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 /* Метки дополнительных полей изображения — слева от поля, поле на всю ширину */
