@@ -17,7 +17,7 @@
 
 
 <!-- BEGIN: CSS Assets-->
-    @vite(['resources/sass/brand-eu.scss', 'resources/js/brand-eu.js'])
+    @vite(['resources/sass/frontend.scss', 'resources/js/frontend.js'])
 <!-- END: CSS Assets-->
 </head>
 <!-- END: Head -->

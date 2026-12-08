@@ -1,7 +1,7 @@
 // Fonts
 
 @import 'fontawesome/scss/fontawesome.scss';
-@import 'brand-eu/variables';
+@import 'frontend/variables';
 @import 'adverta';
 @import 'bootstrap/scss/bootstrap';
 @import "bootstrap/scss/variables";
@@ -71,18 +71,18 @@ $border-radius_4: 4px;
 //@import "node_modules/font-awesome/scss/font-awesome.scss";
 
 @import "common";
-@import "brand-eu/main";
-@import "brand-eu/shop-l-classes";
-@import "brand-eu/element";
-@import "brand-eu/menu";
-@import "brand-eu/cart_page";
-@import "brand-eu/order_page";
-@import "brand-eu/home_page";
-@import "brand-eu/cabinet";
-@import "brand-eu/catalog";
-@import "brand-eu/products";
-@import "brand-eu/filter";
-@import "brand-eu/cookie";
-@import "brand-eu/widgets";
-@import "brand-eu/footer";
+@import "frontend/main";
+@import "frontend/shop-l-classes";
+@import "frontend/element";
+@import "frontend/menu";
+@import "frontend/cart_page";
+@import "frontend/order_page";
+@import "frontend/home_page";
+@import "frontend/cabinet";
+@import "frontend/catalog";
+@import "frontend/products";
+@import "frontend/filter";
+@import "frontend/cookie";
+@import "frontend/widgets";
+@import "frontend/footer";
 

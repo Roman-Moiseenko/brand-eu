@@ -26,7 +26,7 @@
     @livewireStyles
     @yield('head')
     <!-- Scripts -->
-    @vite(['resources/sass/brand-eu.scss', 'resources/js/brand-eu.js'])
+    @vite(['resources/sass/frontend.scss', 'resources/js/frontend.js'])
     @stack('styles')
 
     <script>
@@ -119,7 +119,7 @@
 <div id="cookie_notification"></div>
 
 @include('analytics::tracker')
-@vite('resources/js/brand-eu/analytics-tracker.js')
+@vite('resources/js/frontend/analytics-tracker.js')
 
 <!--FOOTER-->
 

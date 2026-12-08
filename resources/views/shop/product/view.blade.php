@@ -240,7 +240,7 @@
     </script>
 
     {{-- Подключаем наш отдельный JS-файл --}}
-    @vite('resources/js/brand-eu/product.js')
+    @vite('resources/js/frontend/product.js')
 
 @endsection
 
