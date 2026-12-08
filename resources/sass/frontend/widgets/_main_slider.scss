@@ -8,11 +8,9 @@
     // Секция вырывается за границы контейнера на всю ширину экрана
     position: relative;
     left: 50%;
-    right: 50%;
     width: 100vw;
     max-width: none;
     margin-left: -50vw;
-    margin-right: -50vw;
 
     height: 78vh;
     min-height: 520px;

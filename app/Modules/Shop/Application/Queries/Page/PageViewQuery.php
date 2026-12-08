@@ -39,27 +39,23 @@ readonly class PageViewQuery
         if (is_null($page)) return null;
 
         $text = '';
-        $blocks = [];
+    //    $blocks = [];
 
-        $key_cache = str_replace('{slug}', $slug, CacheInvalidationRegistry::PAGE_BY_SLUG);
+       // $key_cache = str_replace('{slug}', $slug, CacheInvalidationRegistry::PAGE_BY_SLUG);
 
-        if ($page->oldRender) {//Генерация текста
-            $page->text = Cache::remember(
-                $key_cache,
-                now()->addMonth(),
-                function () use ($page) {
-                    $text = $this->renderTags($page->text);
-                    $text = $this->renderRoots($text);
-                    return Template::renderClasses($text);
+  //      if ($page->oldRender) {//Генерация текста
+      //      $page->text = Cache::remember(
+      //          $key_cache,
+       //         now()->addMonth(),
+      //          function () use ($page) {
+      //              $text = $this->renderTags($page->text);
+    //                $text = $this->renderRoots($text);
+       //             return Template::renderClasses($text);
 
-                });
-            //$text = $this->renderTags($page->text);
-            //$text = $this->renderRoots($text);
-            //$text = Template::renderClasses($text);
-            //$page->text = $text;
+          //      });
 
             $template = Template::blade('page') . $page->template;
-        } else {
+    //    } else {
             $blocks = $this->blockRepository->getBlocksByContainer('page', $page->id);
             try {
                 foreach ($blocks as $index => $block) {
@@ -71,7 +67,7 @@ readonly class PageViewQuery
             }
 
             $template = 'shop.content.page';
-        }
+//        }
 
         // 4. SEO
         $meta = $this->seoAdapter->getSeo('content.page', $page);
