@@ -1,0 +1,227 @@
+/* ============================================================
+   ВИДЖЕТ: как мы работаем (content/info_work)
+   Тёмный полноширинный блок: заголовок, шаги и преимущества.
+   ============================================================ */
+
+.info-work-widget {
+    background: $main-color;
+    box-shadow: 0 0 0 100vmax $main-color;
+    clip-path: inset(0 -100vmax);
+    padding: 64px 0;
+    color: #fff;
+
+    &__head {
+        display: grid;
+        align-items: end;
+        gap: 24px;
+
+        @media (min-width: 992px) {
+            grid-template-columns: 1fr 1.2fr;
+        }
+    }
+
+    &__top {
+        margin-bottom: 8px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        color: $accent-color;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: clamp(1.75rem, 4vw, 3rem);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+
+        &-left {
+            color: #fff;
+        }
+
+        &-right {
+            color: $accent-color;
+        }
+    }
+
+    &__description {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.6;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    // Маршрут «Европа — Калининград — Россия»
+    &__route {
+        display: none;
+        align-items: center;
+        gap: 16px;
+        margin-top: 48px;
+
+        @media (min-width: 992px) {
+            display: flex;
+        }
+    }
+
+    &__route-group {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex: 1 1 0%;
+
+        &--last {
+            flex: none;
+        }
+    }
+
+    &__route-pill {
+        padding: 8px 20px;
+        border: 1px solid rgba($accent-color, 0.6);
+        border-radius: $radius-pill;
+        background: rgba($accent-color, 0.1);
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: $accent-color;
+        white-space: nowrap;
+    }
+
+    &__route-line {
+        position: relative;
+        flex: 1 1 0%;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    &__route-dot {
+        position: absolute;
+        top: -3px;
+        left: 0;
+        width: 8px;
+        height: 8px;
+        border-radius: $radius-circle;
+        background: $accent-color;
+        animation: info-work-route 2.4s ease-in-out infinite;
+    }
+
+    &__steps {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        margin-top: 48px;
+
+        @media (min-width: 576px) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @media (min-width: 992px) {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+    }
+
+    &__step {
+        padding: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: $radius-tile;
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    &__step-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    &__step-icon {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: $radius-tag;
+        background: $accent-color;
+        color: $main-color;
+
+        svg {
+            width: 24px;
+            height: 24px;
+        }
+    }
+
+    &__step-num {
+        font-size: 3rem;
+        font-weight: 900;
+        line-height: 1;
+        color: rgba(255, 255, 255, 0.1);
+    }
+
+    &__step-top {
+        margin-top: 24px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: $accent-color;
+    }
+
+    &__step-title {
+        margin: 4px 0 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    &__step-description {
+        margin: 8px 0 0;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    &__dignity {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        margin-top: 48px;
+        padding-top: 40px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+
+        @media (min-width: 992px) {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    &__dignity-value {
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        font-weight: 900;
+        line-height: 1;
+        color: $accent-color;
+    }
+
+    &__dignity-description {
+        margin-top: 8px;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        color: rgba(255, 255, 255, 0.6);
+    }
+}
+
+@keyframes info-work-route {
+    from {
+        left: 0;
+        opacity: 0;
+    }
+
+    15% {
+        opacity: 1;
+    }
+
+    85% {
+        opacity: 1;
+    }
+
+    to {
+        left: 100%;
+        opacity: 0;
+    }
+}
