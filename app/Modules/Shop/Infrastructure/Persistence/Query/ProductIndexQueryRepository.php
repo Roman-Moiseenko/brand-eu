@@ -376,6 +376,10 @@ class ProductIndexQueryRepository
                 'image_next_src' => !empty($row->photo2_file) ? $this->thumbUrl($row, 2) : $this->thumbUrl($row, 1),
                 'image_next_alt' => !empty($row->photo2_file) ? ($row->photo2_alt ?? null) : ($row->photo1_alt ?? null),
                 'sizes' => array_values($sizesByProduct[$row->id] ?? []),
+                //Резерв на будущее
+                'is_hit' => null,
+                'rating' => null,
+                'reviews' => null,
             ];
         }
 
