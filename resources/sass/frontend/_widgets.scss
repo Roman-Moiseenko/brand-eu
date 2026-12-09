@@ -96,7 +96,23 @@
     clip-path: inset(0 -100vmax);
 }
 
+// Полноширинный фон, выходящий за пределы контейнера (подставляется в params['class'])
+.widget--bg-main {
+    background: $main-color;
+    box-shadow: 0 0 0 100vmax $main-color;
+    clip-path: inset(0 -100vmax);
+}
+
+.widget--bg-second {
+    background: $second-color;
+    box-shadow: 0 0 0 100vmax $second-color;
+    clip-path: inset(0 -100vmax);
+}
+
 @import "widgets/main_slider";
 @import "widgets/brand_scroller";
 @import "widgets/category_card";
+@import "widgets/product_card";
+@import "widgets/group_products";
+@import "widgets/promotion_card";
 

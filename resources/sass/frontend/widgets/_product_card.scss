@@ -1,0 +1,338 @@
+/* ============================================================
+   КАРТОЧКА ТОВАРА (общий класс .product-card)
+   ============================================================ */
+
+.product-card {
+    text-align: left;
+    background: transparent;
+
+    &__media {
+        position: relative;
+        aspect-ratio: 4 / 5;
+        overflow: hidden;
+        border-radius: $radius-card;
+        background: $second-color;
+        // Небольшая размытая тень, чтобы границы фото читались и на белом фоне
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    &__link {
+        position: absolute;
+        inset: 0;
+        display: block;
+    }
+
+    &__img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease, opacity 0.5s ease;
+
+        &--hover {
+            opacity: 0;
+        }
+    }
+
+    &__media:hover &__img {
+        transform: scale(1.05);
+    }
+
+    &__media:hover &__img--hover {
+        opacity: 1;
+    }
+
+    // Бейджи
+    &__badges {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: $radius-pill;
+        font-size: 0.72rem;
+        font-weight: 700;
+        line-height: 1.2;
+
+        &--discount {
+            background: var(--bs-discount-color, #dc3545);
+            color: #fff;
+        }
+
+        &--new {
+            background: $accent-color;
+            color: $main-color;
+        }
+
+        &--promotion {
+            background: $main-color;
+            color: #fff;
+        }
+    }
+
+    // Кнопка «В избранное»
+    &__wish {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 3;
+
+        .to-wish,
+        .is-wish {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: $radius-circle;
+            background: rgba(255, 255, 255, 0.9);
+            color: $dark-gray;
+            cursor: pointer;
+            box-shadow: $shadow-card;
+            transition: transform 0.2s ease, color 0.2s ease;
+
+            i {
+                font-size: 1.1rem;
+            }
+
+            &:hover {
+                transform: scale(1.1);
+            }
+        }
+
+        .is-wish {
+            color: var(--bs-discount-color, #dc3545);
+        }
+    }
+
+    // Метка «Оригинал»
+    &__original {
+        position: absolute;
+        left: 12px;
+        bottom: 12px;
+        z-index: 2;
+        padding: 4px 10px;
+        border-radius: $radius-pill;
+        background: rgba(255, 255, 255, 0.9);
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #047857;
+    }
+
+    // Оверлей при наведении: размеры + «Перейти»
+    &__overlay {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        z-index: 3;
+        transform: translateY(120%);
+        transition: transform 0.3s ease;
+    }
+
+    &__media:hover &__overlay {
+        transform: translateY(0);
+    }
+
+    &__sizes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+
+        span {
+            padding: 2px 8px;
+            border-radius: $radius-tag;
+            font-size: 0.7rem;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        &--overlay {
+            margin-bottom: 8px;
+
+            span {
+                background: rgba(255, 255, 255, 0.95);
+                color: $main-color;
+            }
+        }
+
+        &--static {
+            margin-top: 10px;
+
+            span {
+                border: 1px solid $gray;
+                color: $dark-gray;
+            }
+        }
+    }
+
+    &__go {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px;
+        border-radius: $radius-pill;
+        background: $main-color;
+        color: #fff;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s ease;
+
+        &:hover {
+            background: $dark-gray;
+        }
+    }
+
+    // Тело карточки
+    &__body {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        padding-top: 12px;
+    }
+
+    &__meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.75rem;
+    }
+
+    &__brand {
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: $light-gray;
+    }
+
+    &__rating {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: $light-gray;
+
+        i {
+            color: #f59e0b;
+        }
+    }
+
+    &__reviews {
+        color: $light-gray;
+    }
+
+    &__name {
+        margin: 6px 0 0;
+        font-size: 0.95rem;
+        font-weight: 500;
+        line-height: 1.35;
+
+        a {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            color: $main-color;
+            text-decoration: none;
+
+            &:hover {
+                color: $accent-color;
+            }
+        }
+    }
+
+    &__price {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: auto;
+        padding-top: 8px;
+    }
+
+    &__price-current {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: $main-color;
+    }
+
+    &__price-old {
+        font-size: 0.85rem;
+        color: $light-gray;
+        text-decoration: line-through;
+    }
+}
+
+/* ============================================================
+   Общие бейджи (страница товара view.blade.php)
+   ============================================================ */
+.product-badges {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.product-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: $radius-pill;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.2;
+
+    &--discount {
+        background: var(--bs-discount-color, #dc3545);
+        color: #fff;
+    }
+
+    &--new {
+        background: $accent-color;
+        color: $main-color;
+    }
+
+    &--promotion,
+    &--order {
+        background: $main-color;
+        color: #fff;
+    }
+}
+
+// Тёмная карточка (внутри .widget--bg-main)
+.widget--bg-main .product-card {
+    &__name a,
+    &__price-current {
+        color: #fff;
+    }
+
+    &__brand,
+    &__rating,
+    &__reviews {
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    &__price-old {
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    &__media {
+        background: rgba(255, 255, 255, 0.06);
+    }
+}

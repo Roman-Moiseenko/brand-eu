@@ -1,0 +1,169 @@
+/* ============================================================
+   ВИДЖЕТ: группа товаров (commerce/group_products)
+   «Новинки», «Хиты продаж» и т.п.
+   ============================================================ */
+
+.group-products-widget {
+    padding: 56px 0;
+
+    &__head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 28px;
+    }
+
+    &__head-text {
+        min-width: 0;
+    }
+
+    // Цвета по умолчанию задаём через :where(), чтобы классы из params['classes']
+    // (например, t-color_white) могли их переопределять.
+    :where(&__top) {
+        margin-bottom: 8px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        color: $light-gray;
+    }
+
+    :where(&__title) {
+        margin: 0;
+        font-size: clamp(1.75rem, 4vw, 3rem);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        color: $main-color;
+    }
+
+    :where(&__description) {
+        margin: 8px 0 0;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        color: $light-gray;
+    }
+
+    // Стрелки — вверху справа (как в шаблоне)
+    &__arrows {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    &__arrow {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        border: 1px solid $gray;
+        border-radius: $radius-circle;
+        background: transparent;
+        color: $main-color;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+            background: $main-color;
+            border-color: $main-color;
+            color: #fff;
+        }
+
+        &:disabled,
+        &.disabled {
+            opacity: 0.3;
+            cursor: default;
+
+            &:hover {
+                background: transparent;
+                border-color: $gray;
+                color: $main-color;
+            }
+        }
+    }
+
+    &__slider {
+        // Небольшой отрицательный отступ, чтобы карточки слайдера не упирались в края контейнера
+        margin: 0 -6px;
+        padding: 0 6px;
+    }
+
+    &__item {
+        padding: 0 6px;
+
+        .product-card {
+            height: 100%;
+        }
+    }
+
+    // Сплошная полоска-прогресс (как в шаблоне) — заполняется по мере листания
+    &__progress {
+        height: 2px;
+        margin-top: 24px;
+        border-radius: $radius-pill;
+        background: rgba($main-color, 0.15);
+        overflow: hidden;
+    }
+
+    &__progress-bar {
+        height: 100%;
+        width: 12%;
+        border-radius: $radius-pill;
+        background: $main-color;
+        transition: width 0.3s ease;
+    }
+}
+
+// Тёмный вариант («Хиты продаж», widget--bg-main)
+// :where() обнуляет специфичность, чтобы классы из params['classes'] могли переопределить цвета
+:where(.group-products-widget.widget--bg-main) {
+    :where(.group-products-widget__top) {
+        color: $accent-color;
+    }
+
+    :where(.group-products-widget__title) {
+        color: #fff;
+    }
+
+    :where(.group-products-widget__description) {
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .group-products-widget__arrow {
+        border-color: rgba(255, 255, 255, 0.25);
+        color: #fff;
+
+        &:hover {
+            background: #fff;
+            border-color: #fff;
+            color: $main-color;
+        }
+
+        &:disabled,
+        &.disabled {
+            &:hover {
+                background: transparent;
+                border-color: rgba(255, 255, 255, 0.25);
+                color: #fff;
+            }
+        }
+    }
+
+    .group-products-widget__progress {
+        background: rgba(255, 255, 255, 0.25);
+    }
+
+    .group-products-widget__progress-bar {
+        background: $accent-color;
+    }
+}
+
+// На мобильных стрелки скрываем (как в шаблоне: hidden sm:flex)
+@media screen and (max-width: 575px) {
+    .group-products-widget__arrows {
+        display: none;
+    }
+}

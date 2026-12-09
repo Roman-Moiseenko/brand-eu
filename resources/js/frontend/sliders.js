@@ -89,17 +89,67 @@ window.$ = jQuery;
             let items_mob  = sliderWidget.data('items-mob');
             let dots  = sliderWidget.data('dots');
             let nav  = sliderWidget.data('nav');
+            let autoplay  = sliderWidget.data('autoplay');
 
             if (items_mob === undefined) items_mob = items;
 
             optionsSliderWidget.items = items_mob;
             optionsSliderWidget.dots = dots;
             optionsSliderWidget.nav = nav;
+            if (autoplay !== undefined) {
+                optionsSliderWidget.autoplay = autoplay;
+            }
             optionsSliderWidget.responsive = {
                 756: {
                     items: items
                 }
             };
+
+            // Группа товаров: свои стрелки в шапке и прогресс-полоска снизу
+            let groupWidget = sliderWidget.closest('.group-products-widget');
+            if (groupWidget.length) {
+                optionsSliderWidget.loop = false;
+
+                let progressBar = groupWidget.find('.group-products-widget__progress-bar');
+                let arrows = groupWidget.find('.group-products-widget__arrow');
+                let prevArrow = arrows.filter('[data-dir="prev"]');
+                let nextArrow = arrows.filter('[data-dir="next"]');
+
+                function updateGroupControls() {
+                    let core = sliderWidget.data('owl.carousel');
+                    if (!core) {
+                        return;
+                    }
+
+                    let index = core.relative(core.current());
+                    let max = core.maximum(true);
+                    let progress = max > 0 ? index / max : 1;
+
+                    if (progressBar.length) {
+                        progressBar.css('width', Math.max(12, progress * 100) + '%');
+                    }
+
+                    let atStart = index <= core.minimum(true);
+                    let atEnd = index >= max;
+                    prevArrow.toggleClass('disabled', atStart).prop('disabled', atStart);
+                    nextArrow.toggleClass('disabled', atEnd).prop('disabled', atEnd);
+                }
+
+                sliderWidget.on('initialized.owl.carousel changed.owl.carousel refreshed.owl.carousel resized.owl.carousel', updateGroupControls);
+
+                arrows.on('click', function () {
+                    if ($(this).prop('disabled')) {
+                        return;
+                    }
+                    let dir = $(this).data('dir');
+                    if (dir === 'prev') {
+                        sliderWidget.trigger('prev.owl.carousel');
+                    } else {
+                        sliderWidget.trigger('next.owl.carousel');
+                    }
+                });
+            }
+
             sliderWidget.on('initialized.owl.carousel', function () {
                 setTimeout(function() {
                     initOwlAria(sliderWidget);

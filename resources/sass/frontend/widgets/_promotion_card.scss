@@ -1,0 +1,97 @@
+/* ============================================================
+   ВИДЖЕТ: промо-карточки (content/promotion_card)
+   Две карточки (красная и синяя) между группами товаров.
+   ============================================================ */
+
+.promotion-card-widget {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+
+    @media (min-width: 992px) {
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+}
+
+.promotion-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 288px;
+    padding: 32px;
+    border-radius: $radius-tile;
+    overflow: hidden;
+    color: #fff;
+    text-decoration: none;
+    isolation: isolate;
+
+    &__image {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.4;
+        transition: transform 0.7s ease;
+    }
+
+    &__overlay {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(
+            to top,
+            var(--promo-card-color) 0%,
+            var(--promo-card-color) 35%,
+            transparent 100%
+        );
+    }
+
+    &:hover &__image {
+        transform: scale(1.05);
+    }
+
+    &__content {
+        position: relative;
+        z-index: 1;
+    }
+
+    &__top {
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        opacity: 0.8;
+    }
+
+    &__title {
+        margin: 4px 0 0;
+        font-size: clamp(1.5rem, 3vw, 2.25rem);
+        font-weight: 900;
+        line-height: 1.1;
+    }
+
+    &__description {
+        margin: 8px 0 0;
+        max-width: 24rem;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        opacity: 0.8;
+    }
+
+    &__button {
+        display: inline-block;
+        align-self: flex-start;
+        margin-top: 20px;
+        padding: 12px 24px;
+        border-radius: $radius-pill;
+        background: #fff;
+        color: var(--promo-card-color);
+        font-size: 0.95rem;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+}

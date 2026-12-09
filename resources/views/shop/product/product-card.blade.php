@@ -1,108 +1,93 @@
 @php
     use App\Modules\Shop\Application\DTOs\Entities\ProductCardData;
     /** @var ProductCardData $product */
+
+    $discountPercent = null;
+    if ($product->promotion->has && $product->promotion->showDiscount && $product->price > 0) {
+        $discountPercent = (int) ceil(($product->price - $product->promotion->price) / $product->price * 100);
+    }
 @endphp
 
-<div>
-    <div class="product-card e-impressions" data-product="{{ $product->id }}">
-        <div class="image">
-            <a class="e-click" data-product="{{ $product->id }}"
-               href="{{ route('shop.product.view', $product->slug) }}">
-                <img class="product-card-image-main"
-                     src="{{ $product->image->src }}"
-                     alt="{{ $product->image->alt }}"
-                     {!! (($index ?? 0) < 12) ? 'fetchpriority="high"' : 'loading="lazy"' !!}
-                >
-                <img class="product-card-image-hover"
-                     src="{{ $product->image_next->src }}"
-                     alt="{{ $product->image_next->alt }}"
-                     loading="lazy"
-                >
+<article class="product-card e-impressions" data-product="{{ $product->id }}">
+    <div class="product-card__media">
+        <a class="product-card__link e-click" data-product="{{ $product->id }}"
+           href="{{ route('shop.product.view', $product->slug) }}">
+            <img class="product-card__img"
+                 src="{{ $product->image->src }}"
+                 alt="{{ $product->image->alt }}"
+                 {!! (($index ?? 0) < 12) ? 'fetchpriority="high"' : 'loading="lazy"' !!}>
 
-                @if($product->only_on_order)
-                    <div class="product-label on-order">
-                        <span>Только под заказ</span>
-                    </div>
-                @endif
+            <img class="product-card__img product-card__img--hover"
+                 src="{{ $product->image_next->src }}"
+                 alt="{{ $product->image_next->alt }}"
+                 loading="lazy">
+        </a>
 
-                @if($product->is_new)
-                    <div class="product-label new"><span>NEW</span></div>
-                @elseif($product->promotion->has && $product->promotion->showTag)
-                    @if($product->promotion->showDiscount)
-                    <div class="promotion-label discount">
-                        <span>- {{ price($product->price - $product->promotion->price) }}</span>
-                    </div>
-                    @endif
-                    <div class="product-label promotion {{ $product->promotion->color }} {{ $product->promotion->position }}">
-                        <span>{{ $product->promotion->text }}</span>
-                    </div>
-                @endif
-
-            </a>
-        </div>
-
-
-        <div class="product-card-options">
-            @if(!empty($product->modifications))
-                <div class="d-flex product-card-modifications">
-                    @foreach($product->modifications as $modification)
-                        <a href="{{ route('shop.product.view', $modification->slug) }}" title="{{ $modification->name }}" class="me-1">
-                            <img src="{{ !empty($modification->variantImage) ? $modification->variantImage : $modification->image->src }}" width="40"/>
-                        </a>
-                    @endforeach
-                </div>
+        <div class="product-card__badges">
+            @if($product->is_new)
+                <span class="product-card__badge product-card__badge--new">NEW</span>
             @endif
-            @if(!empty($product->sizes))
-                <div class="d-flex sizes">
-                    @foreach($product->sizes as $size)
-                        <span>{{ $size }}</span>
-                    @endforeach
-                </div>
+
+            @if($discountPercent !== null && $discountPercent > 0)
+                <span class="product-card__badge product-card__badge--discount">−{{ $discountPercent }}%</span>
+            @elseif($product->promotion->has && $product->promotion->showTag)
+                <span class="product-card__badge product-card__badge--promotion">{{ $product->promotion->text }}</span>
+            @endif
+
+            @if($product->only_on_order)
+                <span class="product-card__badge product-card__badge--promotion">Только под заказ</span>
             @endif
         </div>
-        <div class="product-card-review">
-            <div>
-                <!--a class="e-click" data-product="{{ $product->id }}"
-                   href="{{ route('shop.product.view', $product->slug) }}/#review"
-                   title="Отзывы реальных покупателей на {{ $product->name }}">
-                    <i class="fa-solid fa-star"></i>{{ $product->rating }} <span
-                        class="">{{ $product->count_reviews }}</span>
-                </a-->
-            </div>
-            <div>
-                @if(!is_null($client))
-                    <button class="{{ $product->is_wish ? 'is-wish' : 'to-wish' }}" type="button"
-                            title="В Избранное" data-product="{{ $product->id }}">
-                        <i class="{{ $product->is_wish  ? 'fa-solid' : 'fa-light' }} fa-heart"></i>
-                    </button>
-                @else
-                    <button class="to-wish" data-bs-toggle="modal" data-bs-target="#login-popup"
-                            type="button">
-                        <i class="fa-light fa-heart" type="button" title="В Избранное"></i>
-                    </button>
-                @endif
-            </div>
-        </div>
-        <div class="product-card-name">
-            <a class="product-trunc e-click" data-product="{{ $product->id }}"
-               href="{{ route('shop.product.view', $product->slug) }}"
-               title="{{ $product->name }}">{{ $product->name }}</a>
-        </div>
-        <div class="short-description">{!! $product->short !!}</div>
-        <div class="product-card-footer">
-            <div class="product-card-info">
-                @if($product->is_sale)
-                    @if(!$product->promotion->has)
-                        {{ price($product->price) }}
-                    @else
-                        <span class="discount-price">{{ price($product->promotion->price) }}</span><span
-                            class="base-price">{{ price($product->price) }}</span>
-                    @endif
-                @else
-                    {{ price($product->price) }}
-                @endif
-            </div>
+
+        <div class="product-card__wish">
+            @include('shop.widgets.wish-button', [
+                'product_id' => $product->id,
+                'is_wish' => $product->is_wish,
+            ])
         </div>
 
+        <span class="product-card__original">✓ Оригинал</span>
     </div>
-</div>
+
+    <div class="product-card__sizes product-card__sizes--static">
+        @if(!empty($product->sizes))
+            @foreach($product->sizes as $size)
+                <span>{{ $size }}</span>
+            @endforeach
+        @else
+            <span>One size</span>
+        @endif
+    </div>
+
+    <div class="product-card__body">
+        <div class="product-card__meta">
+            @if(!empty($product->brand))
+                <span class="product-card__brand">{{ $product->brand }}</span>
+            @endif
+
+            @if($product->rating > 0)
+                <span class="product-card__rating">
+                    <i class="fa-solid fa-star"></i>
+                    <span>{{ number_format($product->rating, 1) }}</span>
+                    <span class="product-card__reviews">({{ $product->count_reviews }})</span>
+                </span>
+            @endif
+        </div>
+
+        <h3 class="product-card__name">
+            <a href="{{ route('shop.product.view', $product->slug) }}">{{ $product->name }}</a>
+        </h3>
+
+        <div class="product-card__price">
+            @if($product->promotion->has)
+                <span class="product-card__price-current">{{ price($product->promotion->price) }}</span>
+                <span class="product-card__price-old">{{ price($product->price) }}</span>
+            @elseif($product->price_previous > 0 && $product->price_previous > $product->price)
+                <span class="product-card__price-current">{{ price($product->price) }}</span>
+                <span class="product-card__price-old">{{ price($product->price_previous) }}</span>
+            @else
+                <span class="product-card__price-current">{{ price($product->price) }}</span>
+            @endif
+        </div>
+    </div>
+</article>

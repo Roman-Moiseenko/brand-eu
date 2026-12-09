@@ -9,6 +9,11 @@
             'caption' => $img->alt ?? '',
         ];
     }
+
+    $discountPercent = null;
+    if ($product->promotion->has && $product->promotion->showDiscount && $product->price > 0) {
+        $discountPercent = (int) ceil(($product->price - $product->promotion->price) / $product->price * 100);
+    }
 @endphp
 
 @extends('layouts.main')
@@ -28,25 +33,20 @@
                              alt="{{ $product->images[0]->alt }}"
                              style="width: 100%; cursor: pointer" data-index="0">
 
-                        @if($product->onlyOnOrder)
-                            <div class="product-label on-order">
-                                <span>Только под заказ</span>
-                            </div>
-                        @endif
-
-                        @if($product->isNew)
-                            <div class="product-label new"><span>NEW</span></div>
-                        @elseif($product->promotion->has && $product->promotion->showTag)
-                            @if($product->promotion->showDiscount)
-                                <div class="promotion-label discount">
-                                    <span>- {{ price($product->price - $product->promotion->price) }}</span>
-                                </div>
+                        <div class="product-badges">
+                            @if($product->onlyOnOrder)
+                                <span class="product-badge product-badge--order">Только под заказ</span>
                             @endif
-                            <div
-                                class="product-label promotion {{ $product->promotion->color }} {{ $product->promotion->position }}">
-                                <span>{{ $product->promotion->text }}</span>
-                            </div>
-                        @endif
+
+                            @if($product->isNew)
+                                <span class="product-badge product-badge--new">NEW</span>
+                            @elseif($product->promotion->has && $product->promotion->showTag)
+                                @if($discountPercent !== null && $discountPercent > 0)
+                                    <span class="product-badge product-badge--discount">−{{ $discountPercent }}%</span>
+                                @endif
+                                <span class="product-badge product-badge--promotion">{{ $product->promotion->text }}</span>
+                            @endif
+                        </div>
                     @endif
                 </div>
 
