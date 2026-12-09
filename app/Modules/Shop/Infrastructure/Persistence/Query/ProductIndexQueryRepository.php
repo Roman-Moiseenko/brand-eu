@@ -345,12 +345,17 @@ class ProductIndexQueryRepository
                         WHERE pp2.product_id = products.id AND pp2.type = \'' . PriceType::RETAIL . '\'
                     )');
             })
+            ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
             ->select(
                 'products.id',
                 'products.name',
                 'products.slug',
                 'products.short',
+                'products.brand_id',
+                'products.published_at',
+                'brands.name as brand_name',
                 'product_prices.amount as price',
+                DB::raw("(SELECT pp.price FROM promotions_products pp JOIN promotions pr ON pr.id = pp.promotion_id AND pr.status = '" . PromotionStatus::STARTED . "' WHERE pp.product_id = products.id LIMIT 1) as promotion_price"),
                 DB::raw("(SELECT id FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' AND type = 'gallery' AND sort = 0 LIMIT 1) as photo1_id"),
                 DB::raw("(SELECT file FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' AND type = 'gallery' AND sort = 0 LIMIT 1) as photo1_file"),
                 DB::raw("(SELECT alt FROM photos WHERE imageable_id = products.id AND model_type = '" . self::PHOTO_MODEL_TYPE . "' AND type = 'gallery' AND sort = 0 LIMIT 1) as photo1_alt"),
@@ -371,6 +376,9 @@ class ProductIndexQueryRepository
                 'url' => route('shop.product.view', $row->slug),
                 'short' => $row->short,
                 'price' => $row->price !== null ? (float)$row->price : null,
+                'brand_name' => $row->brand_name ?? null,
+                'promotion_price' => $row->promotion_price !== null ? (float)$row->promotion_price : null,
+                'is_new' => $this->isNew($row->published_at ?? null),
                 'image_src' => $this->thumbUrl($row, 1),
                 'image_alt' => $row->photo1_alt ?? null,
                 'image_next_src' => !empty($row->photo2_file) ? $this->thumbUrl($row, 2) : $this->thumbUrl($row, 1),
@@ -384,6 +392,24 @@ class ProductIndexQueryRepository
         }
 
         return $result;
+    }
+
+    /**
+     * Товар считается новым, если дата публикации не старше 2 месяцев.
+     */
+    private function isNew(?string $publishedAt): bool
+    {
+        if ($publishedAt === null || $publishedAt === '') {
+            return false;
+        }
+
+        try {
+            $published = \Illuminate\Support\Carbon::parse($publishedAt);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return $published->greaterThanOrEqualTo(now()->subMonths(2));
     }
 
     private function thumbUrl(\stdClass $row, int $suffix): string
