@@ -50,7 +50,7 @@ readonly class ProductViewQuery
         foreach ($product->images as $image) {
             $meta->addImage(OgImage::fromData($image));
         }
-        $meta->productAvailability = $product->only_on_order ? 'preorder' : 'instock';
+        $meta->productAvailability = $product->onlyOnOrder ? 'preorder' : 'instock';
         $meta->productRetailerId = $product->code;
         $meta->productPrice = $product->price;
 

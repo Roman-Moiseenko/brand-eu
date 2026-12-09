@@ -28,13 +28,13 @@
                              alt="{{ $product->images[0]->alt }}"
                              style="width: 100%; cursor: pointer" data-index="0">
 
-                        @if($product->only_on_order)
+                        @if($product->onlyOnOrder)
                             <div class="product-label on-order">
                                 <span>Только под заказ</span>
                             </div>
                         @endif
 
-                        @if($product->is_new)
+                        @if($product->isNew)
                             <div class="product-label new"><span>NEW</span></div>
                         @elseif($product->promotion->has && $product->promotion->showTag)
                             @if($product->promotion->showDiscount)
@@ -92,7 +92,7 @@
                     </div>
                     <div class="price-brand-block">
                         <div class="view-price">
-                            @if($product->is_sale)
+                            @if($product->isSale)
                                 @if(!$product->promotion->has)
                                     @if($product->price_previous > $product->price)
                                         <div class="comment">* Цена на товар снижена</div>
@@ -111,7 +111,8 @@
                             @endif
                             @if(!empty($product->sizes))
                                 <div class="product-sizes" data-two-axes="{{ $product->twoAxes ? '1' : '0' }}">
-                                    <div class="product-sizes-error" style="display: none;">Пожалуйста выберите размер</div>
+                                    <div class="product-sizes-error" style="display: none;">Пожалуйста выберите размер
+                                    </div>
 
                                     @if(!$product->twoAxes)
                                         <div class="product-sizes-list">
@@ -143,7 +144,7 @@
 
 
                             <div class="count-product">
-                                @if($product->is_sale)
+                                @if($product->isSale)
                                     @if($product->quantity > 0)
                                         Товар в наличии
                                     @else
@@ -154,10 +155,10 @@
                         </div>
                     </div>
                     <div class="product-card-to-cart">
-                        @if($product->is_sale)
-                            <button class="to-cart btn btn-black e-add{{ $product->in_cart ? ' in-cart' : '' }}"
+                        @if($product->isSale)
+                            <button class="to-cart btn btn-black e-add{{ $product->inCart ? ' in-cart' : '' }}"
                                     data-product="{{ $product->id }}" data-options="{{ '' }}">
-                                {{ $product->in_cart ? 'В Корзине' : 'В Корзину' }}
+                                {{ $product->inCart ? 'В Корзине' : 'В Корзину' }}
                             </button>
                         @else
                             <button type="button" class="btn btn-secondary" disabled>Снят с продажи</button>
@@ -172,7 +173,6 @@
                         'current_id' => $product->id,
                     ])
                     @include('shop.product.__related', ['related' => $pageData->related])
-
 
 
                 </div>

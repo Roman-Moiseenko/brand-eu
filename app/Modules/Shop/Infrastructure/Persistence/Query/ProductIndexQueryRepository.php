@@ -370,6 +370,7 @@ class ProductIndexQueryRepository
 
         $result = [];
         foreach ($rows as $row) {
+            $discount = $row->promotion_price == null ? null : ceil((float)$row->price / (float)$row->promotion_price * 100);
             $result[] = [
                 'id' => (int)$row->id,
                 'name' => $row->name,
@@ -387,7 +388,9 @@ class ProductIndexQueryRepository
                 //Резерв на будущее
                 'is_hit' => null,
                 'rating' => null,
-                'reviews' => null,
+                'reviews' => null, //кол-во отзывов
+                'discount' => $discount,
+                'is_wish' => null,
             ];
         }
 

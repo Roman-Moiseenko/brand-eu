@@ -21,16 +21,16 @@ class ProductData
         /** @var ImageInfoData $images */
         public array                $images = [],
 
-        public bool                 $is_wish,
-        public bool                 $in_cart = false,
+        public bool                 $isWish,
+        public bool                 $inCart = false,
         public int                  $count_reviews,
         public float                $rating,
-        public bool                 $is_sale,
+        public bool                 $isSale,
         public PromotionProductData $promotion,
         public float                $price,
         public float                $price_previous,
         public float                $public,
-        public bool                 $is_new, // новый
+        public bool                 $isNew, // новый
         public string               $brandLogo,
         public string               $brandName,
 
@@ -41,7 +41,7 @@ class ProductData
         public bool                 $isDelivery,
         public string               $short,
         public string               $care, //Уход
-        public bool                 $only_on_order,
+        public bool                 $onlyOnOrder,
         public int                  $quantity = 1,
         /**
          * Доступные размеры товара (products_sizes с is_active = true).

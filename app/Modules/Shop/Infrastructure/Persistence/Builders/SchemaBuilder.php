@@ -56,7 +56,7 @@ class SchemaBuilder
             sku: $product->code,
             offer: new ProductOfferSchema(
                 price: $product->price,
-                availability: $product->only_on_order ? 'PreOrder' : 'InStock',
+                availability: $product->onlyOnOrder ? 'PreOrder' : 'InStock',
                 seller: $this->buildSeller(),
             ),
             url: route('shop.product.view', $product->slug),
