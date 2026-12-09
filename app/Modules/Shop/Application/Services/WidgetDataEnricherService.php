@@ -113,6 +113,15 @@ final readonly class WidgetDataEnricherService
                     ? array_map(fn (mixed $item): array => is_array($item) ? $this->loadCategoryCard($item) : [], $rawItems)
                     : [];
             }
+
+            // Массив брендов с товарами (format: 'brand_products'): обогащаем каждый элемент,
+            // чтобы в шаблоне был доступен массив 'categories' с товарами по категориям.
+            if (($prop['type'] ?? null) === 'array' && ($prop['items']['format'] ?? null) === 'brand_products') {
+                $rawItems = $params[$propName] ?? [];
+                $params[$propName] = is_array($rawItems)
+                    ? array_map(fn (mixed $item): array => is_array($item) ? $this->loadBrandProducts($item) : [], $rawItems)
+                    : [];
+            }
         }
 
 
@@ -243,8 +252,10 @@ final readonly class WidgetDataEnricherService
     }
 
     /**
-     * Категории верхнего уровня (parent_id = null), в которых есть товары бренда.
-     * Для каждой категории — последние 5 товаров бренда.
+     * Категории верхнего уровня (parent_id = null).
+     * Для каждой категории — последние 5 товаров бренда (включая товары дочерних категорий).
+     * Пустые категории возвращаются с products = [], чтобы на фронте можно было
+     * показать все категории и отключить те, где нет товаров.
      *
      * @return array<int, array{id: int, name: string, slug: string, url: string, products: array}>
      */
@@ -285,16 +296,14 @@ final readonly class WidgetDataEnricherService
                 ->map(fn ($id) => (int) $id)
                 ->all();
 
-            if (empty($productIds)) {
-                continue;
-            }
-
             $result[] = [
                 'id' => (int) $category->id,
                 'name' => $category->name,
                 'slug' => $category->slug,
                 'url' => route('shop.category.view', ['slug' => $category->slug, 'brands[]' => $brandId]),
-                'products' => $this->productIndexQueryRepository->loadSimpleProductCards($productIds),
+                'products' => empty($productIds)
+                    ? []
+                    : $this->productIndexQueryRepository->loadSimpleProductCards($productIds),
             ];
         }
 

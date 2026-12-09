@@ -1,0 +1,193 @@
+/* ============================================================
+   ВИДЖЕТ: бренд с товарами по категориям (commerce/brand_widget)
+   Табы брендов, hero-панель, фильтр категорий, сетка товаров.
+   ============================================================ */
+
+.brand-widget {
+    padding: 56px 0;
+
+    &__top {
+        margin-bottom: 8px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        color: $light-gray;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: clamp(1.75rem, 4vw, 3rem);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        color: $main-color;
+    }
+
+    &__tabs {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        margin-top: 28px;
+        padding-bottom: 4px;
+    }
+
+    &__tab {
+        flex-shrink: 0;
+        padding: 12px 24px;
+        border: 1px solid $gray;
+        border-radius: $radius-pill;
+        background: transparent;
+        color: $main-color;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+            border-color: $main-color;
+        }
+
+        &.is-active {
+            background: $main-color;
+            border-color: $main-color;
+            color: #fff;
+        }
+    }
+
+    &__panel {
+        display: none;
+        margin-top: 24px;
+
+        &.is-active {
+            display: block;
+        }
+    }
+
+    &__hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: $radius-tile;
+        padding: 24px;
+        color: #fff;
+        background-color: $main-color;
+        background-image: linear-gradient(120deg, var(--brand-color), $main-color 85%);
+
+        @media (min-width: 576px) {
+            padding: 32px;
+        }
+    }
+
+    &__hero-bg {
+        position: absolute;
+        right: -24px;
+        top: -40px;
+        font-size: clamp(120px, 18vw, 180px);
+        font-weight: 900;
+        line-height: 1;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.1);
+        pointer-events: none;
+        user-select: none;
+    }
+
+    &__hero-row {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px 24px;
+    }
+
+    &__hero-info {
+        position: relative;
+        min-width: 0;
+    }
+
+    &__country {
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    &__name {
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
+        font-weight: 900;
+        text-transform: uppercase;
+    }
+
+    &__tagline {
+        margin-top: 4px;
+        font-style: italic;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    &__cats {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    &__cat {
+        padding: 8px 16px;
+        border: none;
+        border-radius: $radius-pill;
+        background: rgba(255, 255, 255, 0.15);
+        color: #fff;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        &:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        &.is-active {
+            background: #fff;
+            color: $main-color;
+        }
+    }
+
+    &__products {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-top: 28px;
+
+        @media (min-width: 768px) {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        @media (min-width: 992px) {
+            grid-template-columns: repeat(5, 1fr);
+            gap: 24px;
+        }
+    }
+
+    &__product {
+        &.is-hidden {
+            display: none;
+        }
+
+        .product-card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+    }
+
+    &__empty {
+        padding: 48px 0;
+        text-align: center;
+        color: $light-gray;
+    }
+}
