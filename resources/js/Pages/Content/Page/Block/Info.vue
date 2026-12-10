@@ -23,9 +23,6 @@
                         <el-option v-for="item in templates" :key="item.value" :value="item.value" :label="item.label"/>
                     </el-select>
                 </el-form-item>
-                <el-form-item label="Старый рендер">
-                    <el-switch v-model="info.oldRender" />
-                </el-form-item>
             </el-col>
             <el-col :span="10">
                 <el-form-item label="svg иконка">
@@ -69,7 +66,7 @@ const initialInfo = {
     svg: props.page.svg ?? '',
     metaTitle: props.page.meta?.title ?? '',
     metaDescription: props.page.meta?.description ?? '',
-    oldRender: props.page.oldRender,
+    oldRender: false,
 }
 
 const info = reactive({...initialInfo})

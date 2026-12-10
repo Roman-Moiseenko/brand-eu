@@ -25,7 +25,6 @@
             </HelpBlock>
         </div>
         <el-tabs>
-            <PanelText :page="page" :tiny_api="tiny_api" />
             <PanelBlocks :blocks="blocks || []" :page-id="page.id"/>
         </el-tabs>
     </el-config-provider>
@@ -37,7 +36,6 @@ import {Head} from "@inertiajs/vue3";
 import PageInfo from "./Block/Info.vue";
 import HelpBlock from "@Comp/HelpBlock.vue";
 import ru from 'element-plus/dist/locale/ru.mjs'
-import PanelText from "./Panels/Text.vue";
 import PanelBlocks from "./Panels/Blocks.vue";
 
 const props = defineProps({
@@ -48,7 +46,7 @@ const props = defineProps({
         default: 'Карточка Страницы',
     },
     templates: Array,
-    tiny_api: String,
+   // tiny_api: String,
 })
 const showHelp = ref(false);
 </script>

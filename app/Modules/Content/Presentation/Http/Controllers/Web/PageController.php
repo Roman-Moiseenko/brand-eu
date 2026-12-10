@@ -74,7 +74,7 @@ class PageController extends Controller
         return Inertia::render('Content/Page/Show', [
             'page' => Inertia::always(PageViewData::fromEntity($page)),
             'templates' => $templates,
-            'tiny_api' => config('shop.tinymce'),
+            //'tiny_api' => config('shop.tinymce'),
             'blocks' => $blocks,
         ]);
     }
