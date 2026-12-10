@@ -18,8 +18,8 @@ $totalCount = $pageData->mainInfo->totalProducts;
         <div class="products-page-title">
                 <h1>{{ $pageData->mainInfo->name }}</h1>
         </div>
-        <div class="d-flex align-items-center justify-content-end gap-3">
-            <div class="t-color_dark-gray f-z_14"><span>Найдено: {{ count_product($totalCount) }}</span></div>
+        <div class="catalog-toolbar d-flex align-items-center justify-content-end gap-3">
+            <div class="t-color_dark-gray f-z_14"><span>{{ count_product($totalCount) }}</span></div>
             <label class="sort-label">Сортировка:</label>
             <select class="sort-select" data-sort-select>
                 <option value="price-down" {{ $pageData->filters->sortOrder == 'price-down' ? 'selected' : '' }}>По убыванию цены</option>
