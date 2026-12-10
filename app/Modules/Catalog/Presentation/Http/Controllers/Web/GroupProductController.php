@@ -89,4 +89,15 @@ readonly class GroupProductController
 
         return response()->json(['message' => 'Товары откреплены'], Response::HTTP_OK);
     }
+
+    /**
+     * Исключить один товар из группы.
+     * DELETE /admin/catalog/group/{id}/exclude/{productId}
+     */
+    public function exclude(int $id, int $productId, UserPermission $userPermission): JsonResponse
+    {
+        $this->detachProductsFromGroupUseCase->execute($id, [$productId], $userPermission);
+
+        return response()->json(['message' => 'Товар исключён'], Response::HTTP_OK);
+    }
 }

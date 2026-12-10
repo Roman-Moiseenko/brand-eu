@@ -8,6 +8,10 @@ import {route} from "ziggy-js";
 const props = defineProps({
     entity: String,
     id: Number,
+    remove: {
+        type: Boolean,
+        default: false,
+    },
 })
 
 interface Product {
@@ -27,6 +31,7 @@ interface Pagination {
     data: Product[]
 }
 const $delete_entity = inject("$delete_entity", "product")
+const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
 const tableData = ref<Product[]>([])
 const loading = ref(false)
 const pagination = ref<Pagination>({
@@ -108,6 +113,14 @@ function onPublishedToggle(row) {
         }
     })
 }
+
+function onExclude(row) {
+    axios.delete(route(`admin.catalog.${props.entity}.exclude`, {id: props.id, productId: row.id}), {
+        headers: { 'X-CSRF-TOKEN': csrf }
+    }).then(() => {
+        fetchProducts(pagination.value.current_page)
+    })
+}
 </script>
 
 <template>
@@ -178,6 +191,13 @@ function onPublishedToggle(row) {
         <el-table-column sortable prop="not_sale" label="В продаже" width="140" align="center">
             <template #default="scope">
                 <Active :active="!scope.row.not_sale"/>
+            </template>
+        </el-table-column>
+        <el-table-column v-if="remove" label="Действия" width="120" align="center">
+            <template #default="scope">
+                <el-button type="warning" size="small" @click="onExclude(scope.row)">
+                    Exclude
+                </el-button>
             </template>
         </el-table-column>
     </el-table>

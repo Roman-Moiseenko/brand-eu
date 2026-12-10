@@ -153,4 +153,15 @@ class EquivalentController extends Controller
 
         return response()->json(['message' => 'Товары откреплены'], SymfonyResponse::HTTP_OK);
     }
+
+    /**
+     * Исключить один товар из группы аналогов.
+     * DELETE /admin/catalog/equivalent/{id}/exclude/{productId}
+     */
+    public function exclude(int $id, int $productId, UserPermission $userPermission): JsonResponse
+    {
+        $this->detachProductsFromEquivalentUseCase->execute($id, [$productId], $userPermission);
+
+        return response()->json(['message' => 'Товар исключён'], SymfonyResponse::HTTP_OK);
+    }
 }

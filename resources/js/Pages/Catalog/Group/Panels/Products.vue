@@ -14,7 +14,7 @@
                 :route="route('admin.catalog.group.products.attach', {id: groupId})"
                 class="ml-3"/>
         </div>
-        <TableRelation entity="group" :id="groupId" />
+        <TableRelation entity="group" :id="groupId" remove />
 
     </el-tab-pane>
 </template>

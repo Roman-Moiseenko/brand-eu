@@ -61,6 +61,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
 
+        $middleware->preventRequestsDuringMaintenance(except: [
+            '/admin',      // Исключает саму страницу /admin
+            '/admin/*',    // Исключает все вложенные страницы (например, /admin/users)
+        ]);
 
 
         $middleware->append([
