@@ -1,0 +1,117 @@
+/* ============================================================
+   ВИДЖЕТ: подписка на рассылку (form/subscription_email)
+   ============================================================ */
+
+.subscription-widget {
+    padding: 56px 0;
+
+    &__box {
+        position: relative;
+        overflow: hidden;
+        border-radius: 32px;
+        padding: 32px;
+        background: $accent-color;
+
+        @media (min-width: 576px) {
+            padding: 48px;
+        }
+
+        @media (min-width: 992px) {
+            padding: 64px;
+        }
+    }
+
+    &__bg {
+        position: absolute;
+        right: -16px;
+        bottom: -40px;
+        font-size: clamp(160px, 22vw, 260px);
+        font-weight: 900;
+        line-height: 1;
+        color: rgba(0, 0, 0, 0.05);
+        pointer-events: none;
+        user-select: none;
+    }
+
+    &__grid {
+        position: relative;
+        display: grid;
+        align-items: center;
+        gap: 32px;
+
+        @media (min-width: 992px) {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    &__title {
+        margin: 0;
+        font-size: clamp(1.75rem, 4vw, 3rem);
+        font-weight: 900;
+        line-height: 1.1;
+        color: $main-color;
+    }
+
+    &__description {
+        margin: 12px 0 0;
+        max-width: 28rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: rgba($main-color, 0.7);
+    }
+
+    &__form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
+        @media (min-width: 576px) {
+            flex-direction: row;
+        }
+
+        input[type="email"] {
+            flex: 1;
+            height: 56px;
+            padding: 0 24px;
+            border: none;
+            border-radius: $radius-pill;
+            background: #fff;
+            color: $main-color;
+            font-size: 1rem;
+            outline: none;
+            box-shadow: none;
+
+            &:focus {
+                box-shadow: 0 0 0 2px $main-color;
+            }
+
+            &.field-error {
+                box-shadow: 0 0 0 2px $dark-red;
+            }
+        }
+    }
+
+    &__button {
+        height: 56px;
+        padding: 0 32px;
+        border: none;
+        border-radius: $radius-pill;
+        background: $main-color;
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease;
+
+        &:hover {
+            background: $dark-gray;
+        }
+    }
+
+    &__success {
+        margin-top: 12px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: $main-color;
+    }
+}

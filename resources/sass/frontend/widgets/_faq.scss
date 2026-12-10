@@ -1,0 +1,126 @@
+/* ============================================================
+   ВИДЖЕТ: частые вопросы (content/faq)
+   ============================================================ */
+
+.faq-widget {
+    padding: 56px 0;
+
+    &__grid {
+        display: grid;
+        gap: 40px;
+
+        @media (min-width: 992px) {
+            grid-template-columns: 1fr 1.6fr;
+        }
+    }
+
+    &__top {
+        margin-bottom: 8px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        color: $light-gray;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: clamp(1.75rem, 4vw, 3rem);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        color: $main-color;
+    }
+
+    &__description {
+        margin: 16px 0 0;
+        font-size: 1rem;
+        line-height: 1.6;
+        color: $light-gray;
+    }
+
+    &__contacts {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    &__contact {
+        display: inline-block;
+        padding: 12px 24px;
+        border-radius: $radius-pill;
+        background: $main-color;
+        color: #fff;
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s ease;
+
+        &:hover {
+            background: $dark-gray;
+        }
+    }
+
+    &__list {
+        border-top: 1px solid $gray;
+    }
+
+    &__item {
+        border-bottom: 1px solid $gray;
+    }
+
+    &__question {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 0;
+        cursor: pointer;
+        list-style: none;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: $main-color;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    &__plus {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid $gray;
+        border-radius: $radius-circle;
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+
+        &::before {
+            content: '+';
+            font-size: 1.2rem;
+            line-height: 1;
+            color: $main-color;
+        }
+    }
+
+    &__item[open] &__plus {
+        background: $main-color;
+        border-color: $main-color;
+        transform: rotate(45deg);
+
+        &::before {
+            color: #fff;
+        }
+    }
+
+    &__answer {
+        margin: 0;
+        padding: 0 0 20px;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: $light-gray;
+    }
+}

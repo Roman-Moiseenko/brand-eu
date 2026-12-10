@@ -1,0 +1,198 @@
+/* ============================================================
+   ВИДЖЕТ: отзывы (content/reviews)
+   Слайдер от края до края на фоне second-color, автопрокрутка
+   без зацикливания.
+   ============================================================ */
+
+.reviews-widget {
+    position: relative;
+    left: 50%;
+    width: 100vw;
+    max-width: none;
+    margin-left: -50vw;
+    overflow: hidden;
+    background: $second-color;
+    padding: 64px 0;
+
+    &__inner {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 0 12px;
+    }
+
+    &__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    &__top {
+        margin-bottom: 8px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        color: $light-gray;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: clamp(1.75rem, 4vw, 3rem);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        color: $main-color;
+    }
+
+    &__rating {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+        font-size: 0.9rem;
+        color: $dark-gray;
+
+        b {
+            color: $main-color;
+        }
+    }
+
+    &__rating-stars {
+        color: #f59e0b;
+        font-size: 0.9rem;
+
+        i {
+            margin-right: 2px;
+        }
+    }
+
+    &__arrows {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    &__arrow {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        border: 1px solid $gray;
+        border-radius: $radius-circle;
+        background: transparent;
+        color: $main-color;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+            background: $main-color;
+            border-color: $main-color;
+            color: #fff;
+        }
+    }
+
+    &__track {
+        display: flex;
+        max-width: 1320px;
+        margin: 0 auto;
+        transition: transform 0.7s ease-out;
+        will-change: transform;
+    }
+
+    &__item {
+        flex-shrink: 0;
+        padding: 0 12px;
+    }
+
+    &__card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        margin: 0;
+        padding: 28px;
+        border-radius: $radius-tile;
+        background: #fff;
+        box-shadow: $shadow-card;
+    }
+
+    &__card-stars {
+        color: #f59e0b;
+        font-size: 0.85rem;
+        letter-spacing: 2px;
+    }
+
+    &__text {
+        margin: 16px 0 0;
+        flex: 1 1 auto;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: $dark-gray;
+    }
+
+    &__client {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid $gray;
+    }
+
+    &__avatar {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: $radius-circle;
+        background: $accent-color;
+        color: $main-color;
+        font-size: 1.1rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    &__client-info {
+        min-width: 0;
+    }
+
+    &__name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: $main-color;
+    }
+
+    &__product {
+        margin-top: 2px;
+        font-size: 0.75rem;
+        color: $light-gray;
+    }
+
+    &__dots {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 32px;
+    }
+
+    &__dot {
+        width: 8px;
+        height: 8px;
+        padding: 0;
+        border: none;
+        border-radius: $radius-pill;
+        background: $gray;
+        cursor: pointer;
+        transition: all 0.3s ease;
+
+        &.is-active {
+            width: 32px;
+            background: $main-color;
+        }
+    }
+}

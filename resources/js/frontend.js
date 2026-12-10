@@ -19,6 +19,7 @@ import './frontend/maps';
 import './frontend/parser';
 import './frontend/sliders';
 import './frontend/brand_widget.js';
+import './frontend/reviews.js';
 import './functions.js';
 import './frontend/e-commerce.js';
 import  './frontend/wish.js'
