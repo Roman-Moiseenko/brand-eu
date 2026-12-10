@@ -61,7 +61,8 @@
                         </div>
                     </div>
                     <div class="modal-footer justify-content-center">
-                        <img src="/images/icons/logo.png" alt="Логотип Норди Хоум" class="img-fluid img-logo">
+                        <span style="font-size: 48px; font-weight: 900;color: #0a0a0a">KÖNIG <span style="color: #bbf451">SPORT</span></span>
+                        <!--img src="/images/icons/logo.png" alt="Логотип Норди Хоум" class="img-fluid img-logo"-->
                     </div>
                 </div>
 
