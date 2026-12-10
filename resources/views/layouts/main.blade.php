@@ -8,6 +8,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="yandex-verification" content="e550ec4423069264" />
+    <meta name="google-site-verification" content="-tJ8OPAdKEuWsKpk34mf-7Mce5U5XNc6wRSAkS0lm0U" />
     {{-- <meta name="google-site-verification" content="gXKAF21sBM_mk9C7cf-GkHU4_tqYc6r_wMHceq_0an4" /> --}}
     <meta name="msvalidate.01" content="3F000DE6D06F73B0BF82A4D426D22B03" />
     @if(isset($pageData) && !is_null($pageData->meta))
