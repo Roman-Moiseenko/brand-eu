@@ -3,26 +3,30 @@
 
 /* ХЛЕБНЫЕ КРОШКИ */
 .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
     margin: 15px 0;
     padding: 0;
-    font-size: 11px;
-    color: black;
-    >li {
-        display: inline-block;
-        list-style-type: none;
-        &:before {
-            margin: 0 4px;
-        }
-        >a {
-            text-decoration: underline;
-            color: black;
-            &:hover {
-                text-decoration: none;
-            }
-        }
-        &.active {
+    font-size: 0.85rem;
+    color: $light-gray;
 
+    &__link {
+        color: $light-gray;
+        text-decoration: none;
+
+        &:hover {
+            color: $main-color;
         }
+    }
+
+    &__sep {
+        color: $light-gray;
+    }
+
+    &__current {
+        color: $main-color;
     }
 }
 

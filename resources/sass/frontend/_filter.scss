@@ -1,51 +1,225 @@
-.base-filter {
-    color: black;
-    .children {
-        border: 1px solid black;
-        border-radius: $border-radius_8;
-        padding: 10px;
-        .heading {
-            font-weight: bold;
-            text-transform: uppercase;
-            font-size: 16px;
-            margin-bottom: 10px;
-            display: inline-block;
+/* ============================================================
+   ФИЛЬТРЫ КАТАЛОГА (новый стиль)
+   ============================================================ */
+
+.products-page-content .filters {
+    padding: 24px 20px;
+}
+
+.filters {
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    &__title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: $main-color;
+    }
+
+    &__reset {
+        border: none;
+        background: none;
+        padding: 0;
+        font-size: 0.85rem;
+        color: $light-gray;
+        cursor: pointer;
+
+        &:hover {
+            color: $main-color;
         }
     }
 }
-.attribute-filter {
-    label {margin-bottom: 0;}
-    .widget-variants {
-        .accordion-item {
-            border:1px solid $black;
-            border-radius: $border-radius_8;
-            .accordion-button {
-                font-size: 16px;
-                color:$black;
-                border-bottom:1px solid $black;
-                background: $white;
-                &.collapsed {
-                    border:none;
-                }
-                &:focus {
-                    box-shadow: none;
-                }
-            }
+
+.filter-block {
+    border-bottom: 1px solid $gray;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+
+    &:last-of-type {
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 0;
+    }
+
+    &__title {
+        margin-bottom: 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: $main-color;
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    &__link {
+        display: block;
+        text-decoration: none;
+        font-size: 0.9rem;
+        color: $dark-gray;
+        padding: 2px 0;
+
+        &:hover {
+            color: $accent-color;
+        }
+    }
+
+    &__more {
+        align-self: flex-start;
+        margin-top: 4px;
+        border: none;
+        background: none;
+        padding: 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: $main-color;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+
+        &:hover {
+            color: $accent-color;
         }
     }
 }
-.form-switch .form-check-input {width:auto;}
-#ikea-categories-accordion .accordion-item {
-    border: 1px solid $black;
-    border-radius: $border-radius_8;
+
+.filter-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: $dark-gray;
+
+    input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 1px solid $gray;
+        accent-color: $main-color;
+        flex-shrink: 0;
+    }
+
+    &:hover {
+        color: $main-color;
+    }
+
+    &.is-checked {
+        color: $main-color;
+    }
+
+    &--brand {
+        img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+    }
+
+    &--color {
+        img {
+            width: 20px;
+            height: 20px;
+            object-fit: cover;
+            border-radius: $radius-circle;
+            border: 1px solid $gray;
+            flex-shrink: 0;
+        }
+    }
 }
-#ikea-categories-accordion .accordion-collapse {padding:16px 20px;font-size: 16px;}
-#ikea-categories-accordion .accordion-button {
-    font-size: 16px;
-    color: $black;
-    border-bottom: 1px solid $black;
-    background: $white;
+
+.price-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    &__input {
+        width: 100%;
+        min-width: 0;
+        height: 42px;
+        padding: 0 14px;
+        border: 1px solid $gray;
+        border-radius: $radius-control;
+        font-size: 0.9rem;
+        color: $main-color;
+        outline: none;
+        background: #fff;
+
+        &:focus {
+            border-color: $main-color;
+        }
+    }
+
+    &__sep {
+        color: $light-gray;
+    }
 }
-#ikea-categories-accordion .accordion-button.collapsed {
-    border: none;
+
+.is-hidden-more {
+    display: none !important;
+}
+
+.products-page-content .filters .buttons-filter {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    margin-top: 24px;
+    padding: 0;
+
+    > button {
+        flex: 1 1 auto;
+        margin: 0;
+        height: 44px;
+        border: none;
+        border-radius: $radius-control;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.15s ease;
+
+        &:hover {
+            opacity: 0.85;
+        }
+    }
+
+    .filter-apply {
+        background: $accent-color;
+        color: $main-color;
+    }
+
+    .filter-reset {
+        background: $second-color;
+        color: $main-color;
+    }
+}
+
+/* Сортировка (select) */
+.sort-label {
+    font-size: 0.9rem;
+    color: $light-gray;
+}
+
+.sort-select {
+    height: 44px;
+    padding: 0 36px 0 14px;
+    border: 1px solid $gray;
+    border-radius: $radius-control;
+    background: #fff;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: $main-color;
+    outline: none;
+    cursor: pointer;
+
+    &:focus {
+        border-color: $main-color;
+    }
 }

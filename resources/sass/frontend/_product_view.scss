@@ -1,0 +1,145 @@
+/* ============================================================
+   СТРАНИЦА ТОВАРА (дополнения в новом стиле)
+   ============================================================ */
+
+// Заголовок блока выбора размера
+.product-sizes-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    margin-bottom: 12px;
+}
+
+.product-sizes-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: $main-color;
+}
+
+.product-size-guide {
+    font-size: 0.9rem;
+    color: $light-gray;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+
+    &:hover {
+        color: $main-color;
+    }
+}
+
+// «Все пошлины включены в цену»
+.product-duty {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: $light-gray;
+}
+
+// Блоки-преимущества (4 шт.)
+.product-perks {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.product-perk {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: $radius-control;
+    background: $second-color;
+
+    > i {
+        margin-top: 2px;
+        font-size: 1.25rem;
+        color: $main-color;
+    }
+
+    &__title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: $main-color;
+    }
+
+    &__text {
+        font-size: 0.8rem;
+        color: $light-gray;
+    }
+}
+
+// «Доставка и оплата»
+.product-delivery {
+    margin: 48px 0;
+
+    h2 {
+        margin-bottom: 24px;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: $main-color;
+    }
+
+    &__cols {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 32px;
+    }
+
+    &__col {
+        h3 {
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: $main-color;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 18px;
+            list-style: disc;
+
+            li {
+                margin-bottom: 6px;
+                font-size: 0.9rem;
+                line-height: 1.5;
+                color: $dark-gray;
+            }
+        }
+    }
+
+    &__note {
+        margin-top: 24px;
+        padding: 16px 20px;
+        border-radius: $radius-control;
+        background: rgba($accent-color, 0.35);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: $main-color;
+    }
+}
+
+// Слайдеры «Выгодная покупка» / «Все товары серии»
+.product-page .group-products-widget.view-bonus,
+.product-page .group-products-widget.view-series {
+    margin-top: 48px;
+    margin-bottom: 48px;
+}
+
+.view-bonus__note {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: $light-gray;
+}
+
+@media screen and (max-width: 991px) {
+    .product-perks {
+        grid-template-columns: 1fr;
+    }
+
+    .product-delivery__cols {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}

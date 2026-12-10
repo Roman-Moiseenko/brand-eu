@@ -13,11 +13,11 @@ window.$ = jQuery;
 
         // HTML уведомления
         var html = '' +
-            '<div>' +
-            '  <p>Продолжая использовать сайт  Вы соглашаетесь на использование файлов cookie. ' +
+            '<div class="cookie__body">' +
+            '  <p class="cookie__text">Продолжая использовать сайт Вы соглашаетесь на использование файлов cookie. ' +
             'Более подробную информацию можно прочитать в разделе ' +
-            '<a href="/page/politika-obrabotki-personalnyx-dannyx"><b>Политика конфиденциальности сайта</b></a></p>' +
-            '  <button class="button cookie_accept">Принять</button>' +
+            '<a class="cookie__link" href="/page/politika-obrabotki-personalnyx-dannyx">Политика конфиденциальности сайта</a></p>' +
+            '  <button class="cookie__accept cookie_accept">Принять</button>' +
             '</div>';
 
         // Через 2 секунды подставляем в контейнер

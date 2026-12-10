@@ -5,6 +5,17 @@
 $from = ($pageData->paginator->currentPage - 1) * $pageData->paginator->perPage + 1;
 $to = $from + $pageData->paginator->perPage - 1;
 $total = $pageData->paginator->total;
+
+$totalCount = $pageData->mainInfo->totalProducts;
+$pluralFn = function (int $n): string {
+    $n = abs($n) % 100;
+    $n1 = $n % 10;
+    if ($n > 10 && $n < 20) return 'товаров';
+    if ($n1 > 1 && $n1 < 5) return 'товара';
+    if ($n1 === 1) return 'товар';
+    return 'товаров';
+};
+$countCaption = count_product($totalCount) . ' ' . $pluralFn((int) $totalCount);
 @endphp
 @extends('layouts.main')
 @section('body', 'products')
@@ -15,29 +26,15 @@ $total = $pageData->paginator->total;
         <div class="products-page-title">
                 <h1>{{ $pageData->mainInfo->name }}</h1>
         </div>
-        <div class="d-flex align-items-center justify-content-end">
-            <div class="t-color_dark-gray m-r_5 f-z_14"><span>Найдено: {{ count_product($pageData->mainInfo->totalProducts) }} </span></div>
-            <div class="order btn-group">
-                <button type="button" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                    Сортировка
-                </button>
-                <div class="dropdown-menu">
-                    <ul>
-                        <li class="{{ $pageData->filters->sortOrder == 'price-down' ? 'active' : '' }}"
-                            data-order="price-down">По убыванию цены
-                        </li>
-                        <li class="{{ $pageData->filters->sortOrder == 'price-up' ? 'active' : '' }}"
-                            data-order="price-up">По возрастанию цены
-                        </li>
-                        <li class="{{ $pageData->filters->sortOrder == 'name' ? 'active' : '' }}" data-order="name">По
-                            названию
-                        </li>
-                        <li class="{{ $pageData->filters->sortOrder == 'rating' ? 'active' : '' }}" data-order="rating">
-                            По популярности
-                        </li>
-                    </ul>
-                </div>
-            </div>
+        <div class="d-flex align-items-center justify-content-end gap-3">
+            <div class="t-color_dark-gray f-z_14"><span>Найдено: {{ $countCaption }}</span></div>
+            <label class="sort-label">Сортировка:</label>
+            <select class="sort-select" data-sort-select>
+                <option value="price-down" {{ $pageData->filters->sortOrder == 'price-down' ? 'selected' : '' }}>По убыванию цены</option>
+                <option value="price-up" {{ $pageData->filters->sortOrder == 'price-up' ? 'selected' : '' }}>По возрастанию цены</option>
+                <option value="name" {{ $pageData->filters->sortOrder == 'name' ? 'selected' : '' }}>По названию</option>
+                <option value="rating" {{ $pageData->filters->sortOrder == 'rating' ? 'selected' : '' }}>По популярности</option>
+            </select>
         </div>
     </div>
     <!-- Показать на мобиле -->
@@ -48,27 +45,12 @@ $total = $pageData->paginator->total;
     </div>
     <form action="" method="GET">
         <div class="mobile-manager">
-            <div class="order btn-group">
-                <button type="button" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                    Сортировка
-                </button>
-                <div class="dropdown-menu">
-                    <ul>
-                        <li class="{{ $pageData->filters->sortOrder == 'price-down' ? 'active' : '' }}"
-                            data-order="price-down">По убыванию цены
-                        </li>
-                        <li class="{{ $pageData->filters->sortOrder == 'price-up' ? 'active' : '' }}"
-                            data-order="price-up">По возрастанию цены
-                        </li>
-                        <li class="{{ $pageData->filters->sortOrder == 'name' ? 'active' : '' }}" data-order="name">По
-                            названию
-                        </li>
-                        <li class="{{ $pageData->filters->sortOrder == 'rating' ? 'active' : '' }}" data-order="rating">
-                            По популярности
-                        </li>
-                    </ul>
-                </div>
-            </div>
+            <select class="sort-select" data-sort-select>
+                <option value="price-down" {{ $pageData->filters->sortOrder == 'price-down' ? 'selected' : '' }}>По убыванию цены</option>
+                <option value="price-up" {{ $pageData->filters->sortOrder == 'price-up' ? 'selected' : '' }}>По возрастанию цены</option>
+                <option value="name" {{ $pageData->filters->sortOrder == 'name' ? 'selected' : '' }}>По названию</option>
+                <option value="rating" {{ $pageData->filters->sortOrder == 'rating' ? 'selected' : '' }}>По популярности</option>
+            </select>
             <div class="filter-open"><i class="fa-sharp fa-light fa-filter-list"></i> Фильтры</div>
         </div>
         <div class="products-page-content d-flex position-relative">
@@ -130,8 +112,35 @@ $total = $pageData->paginator->total;
 
     <script>
         let clearFilter = document.getElementById('clear-filter');
-        clearFilter.addEventListener('click', function () {
-            window.location.href = window.location.href.split("?")[0];
+        if (clearFilter) {
+            clearFilter.addEventListener('click', function () {
+                window.location.href = window.location.href.split("?")[0];
+            });
+        }
+
+        // Сортировка (select)
+        document.querySelectorAll('[data-sort-select]').forEach(function (select) {
+            select.addEventListener('change', function () {
+                const url = new URL(window.location.href);
+                if (select.value) {
+                    url.searchParams.set('order', select.value);
+                } else {
+                    url.searchParams.delete('order');
+                }
+                window.location.href = url.toString();
+            });
+        });
+
+        // «Показать больше» в фильтрах
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-filter-more]');
+            if (!btn) return;
+            const block = btn.closest('[data-filter-more-block]');
+            if (!block) return;
+            block.querySelectorAll('.is-hidden-more').forEach(function (el) {
+                el.classList.remove('is-hidden-more');
+            });
+            btn.remove();
         });
     </script>
 

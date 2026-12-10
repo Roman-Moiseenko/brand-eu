@@ -110,6 +110,10 @@
                                 {{ price($product->price) }}
                             @endif
                             @if(!empty($product->sizes))
+                                <div class="product-sizes-head">
+                                    <span class="product-sizes-title">Размер</span>
+                                    <a class="product-size-guide" href="{{ url('/') }}">Как выбрать размер</a>
+                                </div>
                                 <div class="product-sizes" data-two-axes="{{ $product->twoAxes ? '1' : '0' }}">
                                     <div class="product-sizes-error" style="display: none;">Пожалуйста выберите размер
                                     </div>
@@ -163,6 +167,39 @@
                         @else
                             <button type="button" class="btn btn-secondary" disabled>Снят с продажи</button>
                         @endif
+                    </div>
+
+                    <div class="product-duty">Все пошлины включены в цену</div>
+
+                    <div class="product-perks">
+                        <div class="product-perk">
+                            <i class="fa-light fa-shield-check"></i>
+                            <div>
+                                <div class="product-perk__title">100% оригинал</div>
+                                <div class="product-perk__text">Проверка серийного номера</div>
+                            </div>
+                        </div>
+                        <div class="product-perk">
+                            <i class="fa-light fa-truck"></i>
+                            <div>
+                                <div class="product-perk__title">Доставка по РФ</div>
+                                <div class="product-perk__text">От 3 дней, от 10 000 ₽ — бесплатно</div>
+                            </div>
+                        </div>
+                        <div class="product-perk">
+                            <i class="fa-light fa-file-lines"></i>
+                            <div>
+                                <div class="product-perk__title">Документы</div>
+                                <div class="product-perk__text">ГТД и чек европейского магазина</div>
+                            </div>
+                        </div>
+                        <div class="product-perk">
+                            <i class="fa-light fa-rotate-left"></i>
+                            <div>
+                                <div class="product-perk__title">Возврат 14 дней</div>
+                                <div class="product-perk__text">Обмен размера без проблем</div>
+                            </div>
+                        </div>
                     </div>
                     <!--h2 class="f-z_23 m-b_30 m-t_30" id="характеристики">Характеристики</h2-->
                     <div class="short-description">
