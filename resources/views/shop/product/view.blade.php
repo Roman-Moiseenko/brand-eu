@@ -198,7 +198,7 @@
                 <div class="product-perk">
                     <i class="fa-light fa-rotate-left"></i>
                     <div>
-                        <div class="product-perk__title">Возврат 14 дней</div>
+                        <div class="product-perk__title">Возврат 7 дней</div>
                         <div class="product-perk__text">Обмен размера без проблем</div>
                     </div>
                 </div>
