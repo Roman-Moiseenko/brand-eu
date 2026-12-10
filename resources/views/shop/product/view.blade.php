@@ -115,7 +115,7 @@
                 <div class="product-view__sizes">
                     <div class="product-sizes-head">
                         <span class="product-sizes-title">Размер</span>
-                        <a class="product-size-guide" href="{{ url('/') }}">Как выбрать размер</a>
+                        <a class="product-size-guide" href="#">Как выбрать размер</a>
                     </div>
 
                     <div class="product-sizes" data-two-axes="{{ $product->twoAxes ? '1' : '0' }}">
