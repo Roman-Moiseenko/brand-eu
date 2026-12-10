@@ -201,14 +201,66 @@
     }
 }
 
-/* Сортировка (select) */
+/* Панель каталога: фильтры / кол-во / сортировка */
 .catalog-toolbar {
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid $gray;
+
+    &__left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    &__right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    &__filter {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 14px;
+        border: 1px solid $gray;
+        border-radius: $radius-pill;
+        background: #fff;
+        color: $main-color;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease;
+
+        i {
+            font-size: 0.85rem;
+        }
+
+        &:hover {
+            border-color: $main-color;
+        }
+    }
+
+    &__count {
+        font-size: 0.9rem;
+        color: $light-gray;
+    }
 }
 
 @media screen and (max-width: 991px) {
-    .catalog-toolbar .sort-label,
-    .catalog-toolbar .sort-select {
+    .catalog-toolbar {
+        &__filter {
+            display: inline-flex;
+        }
+    }
+
+    .catalog-toolbar .sort-label {
         display: none;
     }
 }
@@ -219,18 +271,25 @@
 }
 
 .sort-select {
-    height: 44px;
-    padding: 0 36px 0 14px;
+    height: 34px;
+    padding: 0 26px 0 10px;
     border: 1px solid $gray;
     border-radius: $radius-control;
     background: #fff;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     font-weight: 500;
     color: $main-color;
     outline: none;
     cursor: pointer;
+    max-width: 100%;
 
     &:focus {
         border-color: $main-color;
+    }
+}
+
+@media screen and (max-width: 991px) {
+    .catalog-toolbar .sort-select {
+        max-width: 160px;
     }
 }

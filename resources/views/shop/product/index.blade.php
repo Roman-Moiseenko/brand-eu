@@ -18,15 +18,23 @@ $totalCount = $pageData->mainInfo->totalProducts;
         <div class="products-page-title">
                 <h1>{{ $pageData->mainInfo->name }}</h1>
         </div>
-        <div class="catalog-toolbar d-flex align-items-center justify-content-end gap-3">
-            <div class="t-color_dark-gray f-z_14"><span>{{ count_product($totalCount) }}</span></div>
-            <label class="sort-label">Сортировка:</label>
-            <select class="sort-select" data-sort-select>
-                <option value="price-down" {{ $pageData->filters->sortOrder == 'price-down' ? 'selected' : '' }}>По убыванию цены</option>
-                <option value="price-up" {{ $pageData->filters->sortOrder == 'price-up' ? 'selected' : '' }}>По возрастанию цены</option>
-                <option value="name" {{ $pageData->filters->sortOrder == 'name' ? 'selected' : '' }}>По названию</option>
-                <option value="rating" {{ $pageData->filters->sortOrder == 'rating' ? 'selected' : '' }}>По популярности</option>
-            </select>
+        <div class="catalog-toolbar">
+            <div class="catalog-toolbar__left">
+                <button type="button" class="catalog-toolbar__filter filter-open">
+                    <i class="fa-sharp fa-light fa-filter-list"></i> Фильтры
+                </button>
+                <span class="catalog-toolbar__count">{{ count_product($totalCount) }}</span>
+            </div>
+
+            <div class="catalog-toolbar__right">
+                <label class="sort-label">Сортировка:</label>
+                <select class="sort-select" data-sort-select>
+                    <option value="price-down" {{ $pageData->filters->sortOrder == 'price-down' ? 'selected' : '' }}>По убыванию цены</option>
+                    <option value="price-up" {{ $pageData->filters->sortOrder == 'price-up' ? 'selected' : '' }}>По возрастанию цены</option>
+                    <option value="name" {{ $pageData->filters->sortOrder == 'name' ? 'selected' : '' }}>По названию</option>
+                    <option value="rating" {{ $pageData->filters->sortOrder == 'rating' ? 'selected' : '' }}>По популярности</option>
+                </select>
+            </div>
         </div>
     </div>
     <!-- Показать на мобиле -->
@@ -36,15 +44,6 @@ $totalCount = $pageData->mainInfo->totalProducts;
         @endforeach
     </div>
     <form action="" method="GET">
-        <div class="mobile-manager">
-            <select class="sort-select" data-sort-select>
-                <option value="price-down" {{ $pageData->filters->sortOrder == 'price-down' ? 'selected' : '' }}>По убыванию цены</option>
-                <option value="price-up" {{ $pageData->filters->sortOrder == 'price-up' ? 'selected' : '' }}>По возрастанию цены</option>
-                <option value="name" {{ $pageData->filters->sortOrder == 'name' ? 'selected' : '' }}>По названию</option>
-                <option value="rating" {{ $pageData->filters->sortOrder == 'rating' ? 'selected' : '' }}>По популярности</option>
-            </select>
-            <div class="filter-open"><i class="fa-sharp fa-light fa-filter-list"></i> Фильтры</div>
-        </div>
         <div class="products-page-content d-flex position-relative">
             @include('shop.product.filter',
                      [
