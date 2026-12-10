@@ -75,7 +75,11 @@
         <div class="product-view__info">
             <div class="product-view__brand-row">
                 @if(!empty($product->brandName))
-                    <a class="product-view__brand" href="{{ route('shop.brand.view', $product->brandSlug) }}">{{ $product->brandName }}</a> {{ $product->brandCountry }}
+                    <a class="product-view__brand" href="{{ route('shop.brand.view', $product->brandSlug) }}">{{ $product->brandName }}</a>
+                @endif
+
+                @if(!empty($product->brandCountry))
+                    <span class="product-view__country">{{ $product->brandCountry }}</span>
                 @endif
 
                 <span class="product-view__original">
@@ -270,22 +274,22 @@
                         <div>
                             <h4>Доставка</h4>
                             <ul>
-                                <li>Москва и Санкт-Петербург — 3–4 рабочих дня</li>
-                                <li>Другие регионы России — 5–10 рабочих дней</li>
-                                <li>СДЭК, Boxberry, Почта России, курьер до двери</li>
-                                <li>Бесплатно при заказе от 10 000 ₽</li>
+                                <li>Москва и Санкт-Петербург — 5–7 рабочих дня</li>
+                                <li>Другие регионы России — 6–18 рабочих дней</li>
+                                <li>СДЭК, Почта России, курьер до двери</li>
+                                <li>Бесплатно до г. Калининград</li>
                             </ul>
                         </div>
                         <div>
                             <h4>Оплата</h4>
                             <ul>
                                 <li>Банковская карта (Visa, Mastercard, МИР)</li>
-                                <li>СБП</li>
-                                <li>При получении — для заказов до 50 000 ₽</li>
+                                <li>СБП (* еще не подключено)</li>
+                                <li>Оплата по счету</li>
                             </ul>
                         </div>
                         <div class="product-delivery-tab__note">
-                            <b>Важно:</b> все таможенные пошлины и налоги уже включены в стоимость товара. Вы платите ровно ту цену, которая указана на сайте.
+                            <b>Важно:</b> все таможенные пошлины и налоги уже включены в стоимость товара. Вы платите ровно ту цену, которая указана на сайте. Доставка оплачивается отдельно.
                         </div>
                     </div>
                 </div>

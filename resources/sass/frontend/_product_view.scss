@@ -229,10 +229,20 @@
         }
     }
 
+    &__country {
+        padding: 3px 10px;
+        border-radius: $radius-pill;
+        background: $second-color;
+        color: $light-gray;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
     &__original {
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        margin-left: auto;
         padding: 4px 12px;
         border-radius: $radius-pill;
         background: rgba(4, 120, 87, 0.1);
