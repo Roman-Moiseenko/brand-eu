@@ -7,15 +7,7 @@ $to = $from + $pageData->paginator->perPage - 1;
 $total = $pageData->paginator->total;
 
 $totalCount = $pageData->mainInfo->totalProducts;
-$pluralFn = function (int $n): string {
-    $n = abs($n) % 100;
-    $n1 = $n % 10;
-    if ($n > 10 && $n < 20) return 'товаров';
-    if ($n1 > 1 && $n1 < 5) return 'товара';
-    if ($n1 === 1) return 'товар';
-    return 'товаров';
-};
-$countCaption = count_product($totalCount) . ' ' . $pluralFn((int) $totalCount);
+
 @endphp
 @extends('layouts.main')
 @section('body', 'products')
@@ -27,7 +19,7 @@ $countCaption = count_product($totalCount) . ' ' . $pluralFn((int) $totalCount);
                 <h1>{{ $pageData->mainInfo->name }}</h1>
         </div>
         <div class="d-flex align-items-center justify-content-end gap-3">
-            <div class="t-color_dark-gray f-z_14"><span>Найдено: {{ $countCaption }}</span></div>
+            <div class="t-color_dark-gray f-z_14"><span>Найдено: {{ count_product($totalCount) }}</span></div>
             <label class="sort-label">Сортировка:</label>
             <select class="sort-select" data-sort-select>
                 <option value="price-down" {{ $pageData->filters->sortOrder == 'price-down' ? 'selected' : '' }}>По убыванию цены</option>
