@@ -33,6 +33,8 @@ class ProductData
         public bool                 $isNew, // новый
         public string               $brandLogo,
         public string               $brandName,
+        public string               $brandSlug,
+        public string               $brandCountry,
 
         public string               $description,
 

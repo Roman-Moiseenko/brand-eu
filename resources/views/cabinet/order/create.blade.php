@@ -19,9 +19,9 @@
             <!-- @ include('shop.order.widget.payment') -->
             @include('cabinet.order.widget.client')
 
-            <div class="box-card">
-                <div>Список товаров в корзине</div>
-                <div class="row">
+            <div class="order-card">
+                <div class="order-card__title">Список товаров в корзине</div>
+                <div class="order-card__items">
                     @foreach($cartInfo->items as $item)
                         @if($item->check)
                             @include('cabinet.order.widget.item', ['item' => $item])
@@ -32,53 +32,52 @@
         </div>
         <div class="right-action-block">
             <div class="sticky-block">
-                <div>
-                    <button id="button-to-order" class="btn btn-dark w-100 py-3"
+                <div class="order-summary">
+                    <button id="button-to-order" class="cart-btn cart-btn--accent"
                             onclick="document.getElementById('form-order-create').submit();">Оформить
                     </button>
-                    <div class="d-flex justify-content-between mt-3">
-                        <div class="fs-5">Ваш заказ</div>
-                        <div id="order-count-products" class="fs-5">{{ $cartInfo->quantityCheck }} товар(а/ов)</div>
+
+                    <div class="cart-summary__rows">
+                        <div class="cart-summary__row">
+                            <span>Ваш заказ</span>
+                            <span id="order-count-products">{{ $cartInfo->quantityCheck }} товар(а/ов)</span>
+                        </div>
+                        <div class="cart-summary__row">
+                            <span>Полная стоимость</span>
+                            <span id="order-full-amount">{{ price($amountCommon) }}</span>
+                        </div>
+                        <div class="cart-summary__row">
+                            <span>Ваша скидка</span>
+                            <span id="order-full-discount">{{ price($cartInfo->discountCheck) }}</span>
+                        </div>
+                        <div class="cart-summary__row">
+                            <span>Стоимость доставки *</span>
+                            <span id="order-full-delivery">{{ price($cartInfo->delivery + $cartInfo->deliveryParser) }}</span>
+                        </div>
+                        <div class="cart-summary__note">* рассчитывается отдельно, после оформления заказа</div>
+                        <div class="cart-summary__row cart-summary__row--total">
+                            <span>Сумма по заказу</span>
+                            <span id="order-amount-pay"
+                                  data-base-cost="{{ $amountCommon }}">{{ price($amountCommon) }}</span>
+                        </div>
                     </div>
-                    <div class="d-flex justify-content-between mt-4">
-                        <div class="fs-6">Полная стоимость</div>
-                        <div id="order-full-amount" class="fs-6">{{ price($amountCommon) }}</div>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <div class="fs-7">Ваша скидка</div>
-                        <div id="order-full-discount" class="fs-7">{{ price($cartInfo->discountCheck) }}</div>
-                    </div>
-                    <div class="d-flex justify-content-between mt-1">
-                        <div class="fs-7">Стоимость доставки *</div>
-                        <div id="order-full-delivery"
-                             class="fs-7">{{ price($cartInfo->delivery + $cartInfo->deliveryParser) }}</div>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <div class="fs-8">* рассчитывается отдельно, после оформления заказа</div>
-                    </div>
-                    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
-                        <div class="fs-5">Сумма по заказу</div>
-                        <div id="order-amount-pay" class="fs-5"
-                             data-base-cost="{{ $amountCommon }}">{{ price($amountCommon) }}</div>
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <div class="fs-5"></div>
-                    <form id="form-order-create" method="POST" action="{{ route('cabinet.order.create') }}">
+
+                    <form id="form-order-create" method="POST" action="{{ route('cabinet.order.create') }}"
+                          class="order-summary__form">
                         @method('PUT')
                         @csrf
-                        <textarea class="form-control p-2" name="commentClient"
+                        <textarea class="cabinet-input order-summary__textarea" name="commentClient"
                                   placeholder="Комментарий к заказу"></textarea>
-                        <input type="text" class="form-control mt-2 p-2" name="coupon" autocomplete="off"
+                        <input type="text" class="cabinet-input" name="coupon" autocomplete="off"
                                placeholder="Купон на скидку"/>
                     </form>
+
                     <div class="coupon-info" style="display:none;">
                         <div>Скидка по купону:</div>
                         <div class="coupon-amount"></div>
                     </div>
-                </div>
-                <div class="mt-3">
-                    <a href="{{ route('shop.cart.view') }}" class="btn btn-outline-dark w-100 py-3">Вернуться в
+
+                    <a href="{{ route('shop.cart.view') }}" class="cart-btn cart-btn--ghost cart-btn--block">Вернуться в
                         корзину</a>
                 </div>
             </div>

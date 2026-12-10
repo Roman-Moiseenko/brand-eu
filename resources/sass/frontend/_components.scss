@@ -311,6 +311,343 @@
     }
 }
 
+/* ---------- Корзина (новая разметка) ---------- */
+.cart-page-widget {
+    &__layout {
+        display: flex;
+        align-items: flex-start;
+        gap: 24px;
+    }
+
+    &__list {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    &__aside {
+        flex: 0 0 360px;
+        width: 360px;
+    }
+}
+
+.cart-manage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    border-radius: $radius-control;
+    background: $second-color;
+}
+
+.cart-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: $main-color;
+
+    input {
+        width: 18px;
+        height: 18px;
+        accent-color: $main-color;
+    }
+}
+
+.cart-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 22px;
+    border: none;
+    border-radius: $radius-control;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+
+    &--accent {
+        width: 100%;
+        background: $accent-color;
+        color: $main-color;
+        font-weight: 700;
+
+        &:hover {
+            background: darken($accent-color, 8%);
+        }
+    }
+
+    &--ghost {
+        background: transparent;
+        color: $main-color;
+        padding: 0 10px;
+        height: auto;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+
+        &:hover {
+            color: $accent-color;
+        }
+    }
+
+    &--icon {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 1px solid $gray;
+        background: #fff;
+        color: $main-color;
+
+        &:hover {
+            border-color: $main-color;
+        }
+
+        &.is-active {
+            background: $accent-color;
+            border-color: $accent-color;
+            color: $main-color;
+        }
+    }
+}
+
+.cart-summary {
+    padding: 24px;
+    border-radius: $radius-tile;
+    background: $second-color;
+
+    &__rows {
+        margin-top: 20px;
+    }
+
+    &__row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        font-size: 0.9rem;
+        color: $light-gray;
+
+        span:last-child {
+            color: $main-color;
+            font-weight: 600;
+        }
+
+        &--total {
+            margin-top: 12px;
+            padding-top: 16px;
+            border-top: 1px solid $gray;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: $main-color;
+
+            span:last-child {
+                font-weight: 700;
+            }
+        }
+    }
+}
+
+.cart-preorder {
+    margin-top: 16px;
+    padding: 20px 24px;
+    border-radius: $radius-tile;
+    border: 1px solid $gray;
+    background: #fff;
+
+    &__title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: $main-color;
+    }
+
+    &__text {
+        margin: 8px 0 16px;
+        font-size: 0.85rem;
+        color: $light-gray;
+        line-height: 1.5;
+    }
+
+    .cart-check {
+        display: flex;
+        margin-bottom: 10px;
+    }
+}
+
+.cart-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border-radius: $radius-control;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
+
+    &__check {
+        padding-top: 4px;
+
+        input {
+            width: 18px;
+            height: 18px;
+            accent-color: $main-color;
+        }
+    }
+
+    &__image {
+        flex-shrink: 0;
+
+        img {
+            width: 96px;
+            height: 96px;
+            border-radius: $radius-control;
+            object-fit: cover;
+        }
+    }
+
+    &__info {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    &__name a {
+        color: $main-color;
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover {
+            color: $accent-color;
+        }
+    }
+
+    &__badge {
+        margin-top: 6px;
+    }
+
+    &__note {
+        margin-top: 6px;
+        font-size: 0.8rem;
+        color: $light-gray;
+    }
+
+    &__cost {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-top: 8px;
+
+        &-current {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: $main-color;
+        }
+
+        &-discount {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--bs-discount-color);
+        }
+
+        &-old {
+            font-size: 0.9rem;
+            color: $light-gray;
+            text-decoration: line-through;
+        }
+    }
+
+    &__size {
+        margin-top: 6px;
+        font-size: 0.85rem;
+        color: $light-gray;
+    }
+
+    &__control {
+        flex: 0 0 auto;
+        width: 180px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+    }
+
+    &__unit-price {
+        font-size: 0.8rem;
+        color: $light-gray;
+    }
+
+    &__actions {
+        display: flex;
+        gap: 8px;
+    }
+}
+
+.cart-qty {
+    display: flex;
+    align-items: center;
+    border: 1px solid $gray;
+    border-radius: $radius-control;
+    overflow: hidden;
+
+    &__btn {
+        width: 40px;
+        height: 40px;
+        border: none;
+        background: #fff;
+        color: $main-color;
+        cursor: pointer;
+        transition: background 0.15s ease;
+
+        &:hover {
+            background: $second-color;
+        }
+
+        &:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+    }
+
+    &__input {
+        width: 48px;
+        height: 40px;
+        border: none;
+        border-left: 1px solid $gray;
+        border-right: 1px solid $gray;
+        text-align: center;
+        font-size: 0.9rem;
+        color: $main-color;
+        outline: none;
+    }
+}
+
+@media screen and (max-width: 991px) {
+    .cart-page-widget__layout {
+        flex-direction: column;
+    }
+
+    .cart-page-widget__aside {
+        flex: 1 1 auto;
+        width: 100%;
+    }
+
+    .cart-item {
+        flex-wrap: wrap;
+    }
+
+    .cart-item__image img {
+        width: 72px;
+        height: 72px;
+    }
+
+    .cart-item__control {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
 @media (max-width: 990px) {
     #cookie_notification {
         bottom: 84px;
@@ -323,5 +660,405 @@
         .cookie__accept {
             width: 100%;
         }
+    }
+}
+
+/* ---------- Авторизация (сброс пароля) ---------- */
+.auth {
+    display: flex;
+    justify-content: center;
+    padding: 48px 16px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 40px;
+    border-radius: $radius-tile;
+    background: $second-color;
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.06);
+
+    &__title {
+        margin: 0 0 8px;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: $main-color;
+    }
+
+    &__subtitle {
+        margin: 0 0 24px;
+        font-size: 0.9rem;
+        color: $light-gray;
+        line-height: 1.5;
+    }
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+
+    &__label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: $main-color;
+    }
+
+    &__input {
+        height: 46px;
+        padding: 0 16px;
+        border: 1px solid $gray;
+        border-radius: $radius-control;
+        background: #fff;
+        font-size: 0.95rem;
+        color: $main-color;
+        outline: none;
+
+        &:focus {
+            border-color: $main-color;
+            box-shadow: 0 0 0 3px rgba($accent-color, 0.35);
+        }
+
+        &.is-invalid {
+            border-color: $red;
+        }
+    }
+
+    &__error {
+        font-size: 0.8rem;
+        color: $red;
+    }
+}
+
+.auth-btn {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: $radius-control;
+    background: $accent-color;
+    color: $main-color;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+
+    &:hover {
+        background: darken($accent-color, 8%);
+    }
+}
+
+/* ---------- Кабинет (новая разметка) ---------- */
+.cabinet-nav {
+    border-radius: $radius-control;
+    overflow: hidden;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
+
+    &__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        border-bottom: 1px solid $gray;
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    &__link {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 20px;
+        color: $main-color;
+        font-size: 0.95rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background 0.15s ease, color 0.15s ease;
+
+        i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.05rem;
+        }
+
+        &:hover {
+            background: $main-color;
+            color: #fff;
+        }
+    }
+
+    &__item.is-active &__link {
+        background: $main-color;
+        color: $accent-color;
+        font-weight: 600;
+    }
+}
+
+.cabinet-card {
+    padding: 24px 28px;
+    margin-bottom: 24px;
+
+    &__title {
+        margin: 8px 0 16px;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: $main-color;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+    }
+}
+
+.cabinet-field {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid $gray;
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    &__label {
+        flex: 0 0 auto;
+        min-width: 220px;
+        color: $light-gray;
+        font-size: 0.9rem;
+    }
+
+    &__value {
+        color: $main-color;
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+
+    &__edit {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+.cabinet-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid $gray;
+    border-radius: $radius-control;
+    background: #fff;
+    font-size: 0.9rem;
+    color: $main-color;
+    outline: none;
+
+    &:focus {
+        border-color: $main-color;
+        box-shadow: 0 0 0 3px rgba($accent-color, 0.35);
+    }
+}
+
+.cabinet-group {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+
+    .cabinet-input {
+        flex: 1 1 auto;
+    }
+}
+
+.cabinet-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 20px;
+    border: none;
+    border-radius: $radius-control;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+    &--outline {
+        border: 1px solid $gray;
+        background: #fff;
+        color: $main-color;
+
+        &:hover {
+            border-color: $main-color;
+        }
+    }
+
+    &--accent {
+        background: $accent-color;
+        color: $main-color;
+        font-weight: 700;
+
+        &:hover {
+            background: darken($accent-color, 8%);
+        }
+    }
+
+    &--ghost {
+        background: transparent;
+        color: $light-gray;
+        padding: 0 12px;
+
+        &:hover {
+            color: $main-color;
+        }
+    }
+}
+
+.cabinet-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: $main-color;
+    font-weight: 600;
+
+    input {
+        width: 18px;
+        height: 18px;
+        accent-color: $main-color;
+    }
+}
+
+.cabinet-note {
+    margin: 10px 0;
+    font-size: 0.82rem;
+    color: $red;
+
+    &--success {
+        color: $green;
+    }
+}
+
+@media screen and (max-width: 991px) {
+    .cabinet-field {
+        flex-direction: column;
+
+        &__label {
+            min-width: 0;
+        }
+    }
+}
+
+/* ---------- Оформление заказа (cabinet/order/create) ---------- */
+.order-card {
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    border-radius: $radius-control;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
+
+    &__title {
+        margin: 0 0 16px;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: $main-color;
+    }
+
+    &__items {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 16px;
+    }
+}
+
+.order-summary {
+    padding: 24px;
+    border-radius: $radius-tile;
+    background: $second-color;
+
+    &__note {
+        margin-top: 4px;
+        font-size: 0.78rem;
+        color: $light-gray;
+    }
+
+    &__form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    &__textarea {
+        height: auto;
+        min-height: 84px;
+        padding: 12px 14px;
+        resize: vertical;
+    }
+}
+
+.coupon-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: $green;
+}
+
+.cart-btn--block {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.order-list-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    &__thumb {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        overflow: hidden;
+        border-radius: $radius-control;
+        background: $second-color;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &__qty {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        padding: 3px 8px;
+        border-radius: $radius-pill;
+        background: $accent-color;
+        color: $main-color;
+        font-size: 0.72rem;
+        font-weight: 700;
+    }
+
+    &__price {
+        font-size: 0.8rem;
+        color: $light-gray;
+    }
+}
+
+@media screen and (max-width: 991px) {
+    .order-card__items {
+        grid-template-columns: repeat(3, 1fr);
     }
 }

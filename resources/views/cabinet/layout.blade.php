@@ -52,18 +52,18 @@
         </div>
         <div class="right-action-block">
             <div class="sticky-block">
-                <div class="cabinet-menu-block">
-                    <ul class="cabinet-menu">
+                <nav class="cabinet-nav">
+                    <ul class="cabinet-nav__list">
                         @foreach($cabinetMenus as $item)
-                            <li class="cabinet-menu-item {{ ($item['url'] == request()->url()) ? 'active' : '' }}">
-                                <a href="{{ $item['url'] }}">
+                            <li class="cabinet-nav__item {{ ($item['url'] == request()->url()) ? 'is-active' : '' }}">
+                                <a class="cabinet-nav__link" href="{{ $item['url'] }}">
                                     <i class="{{ $item['icon'] }}"></i>
                                     <span>{{ $item['name'] }}</span>
                                 </a>
                             </li>
                         @endforeach
                     </ul>
-                </div>
+                </nav>
             </div>
         </div>
     </div>

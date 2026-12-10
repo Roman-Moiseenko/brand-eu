@@ -1,62 +1,68 @@
 <div>
-    <div class="box-card full-cart-item" id="full-cart-item-{{ $item['id'] }}">
-        <div class="checked">
-            <input type="checkbox" wire:model="check" wire:change="check_item">
+    <div class="cart-item" id="full-cart-item-{{ $item['id'] }}">
+        <div class="cart-item__check">
+            <input type="checkbox" class="checked-item" wire:model="check" wire:change="check_item">
         </div>
-        <div class="image">
-            <a href="{{ $item['url'] }}"><img src="{{ $item['image'] }}"/></a>
+
+        <div class="cart-item__image">
+            <a href="{{ $item['url'] }}"><img src="{{ $item['image'] }}" alt="{{ $item['name'] }}"/></a>
         </div>
-        <div class="info">
-            <div>
-                <a href="{{ $item['url'] }}"><span>{{ $item['name'] }}</span></a>
+
+        <div class="cart-item__info">
+            <div class="cart-item__name">
+                <a href="{{ $item['url'] }}">{{ $item['name'] }}</a>
             </div>
-            <div class="discount"
+
+            <div class="cart-item__badge"
                  @if(is_null($item['discountPrice'])) style="display: none" @endif>
                 <span class="badge text-bg-danger">{{ $item['discountName'] }}</span>
             </div>
-            <div class="available fs-7 mt-1"
-                 @if(!$item['isParser']) style="display: none" @endif
-            > Товар на доставку из Икеа@if(!is_null($item['discountPrice'])) (акции не распространяются)@endif</div>
-            <div class="costblock">
-                <div class="cost"
+
+            <div class="cart-item__note"
+                 @if(!$item['isParser']) style="display: none" @endif>
+                Товар на доставку из Икеа@if(!is_null($item['discountPrice'])) (акции не распространяются)@endif
+            </div>
+
+            <div class="cart-item__cost">
+                <div class="cart-item__cost-current"
                      @if($item['discountPrice'] != 0) style="display: none" @endif>
-                    <span class="current-cost">{{ price($item['cost']) }}</span>
+                    {{ price($item['cost']) }}
                 </div>
-                <div class="combinate"
-                     {{ $item['discountPrice'] }}
+                <div class="cart-item__cost-combined"
                      @if($item['discountPrice'] == 0) style="display: none" @endif>
-                    <span class="discount-cost">{{ price($item['discountPrice']) }}</span> <span
-                        class="current-cost">{{ price($item['cost']) }}</span>
+                    <span class="cart-item__cost-discount">{{ price($item['discountPrice']) }}</span>
+                    <span class="cart-item__cost-old">{{ price($item['cost']) }}</span>
                 </div>
             </div>
+
             @if(!is_null($item['size']))
-                <div class="package">Размер: {{ $item['size'] }}@if(!is_null($item['width'])) ({{ $item['width'] }})@endif</div>
+                <div class="cart-item__size">Размер: {{ $item['size'] }}@if(!is_null($item['width'])) ({{ $item['width'] }})@endif</div>
             @endif
         </div>
-        <div class="control">
-            <div class="set-value">
-                <button class="btn cartitem-sub"
+
+        <div class="cart-item__control">
+            <div class="cart-qty">
+                <button class="cart-qty__btn cartitem-sub"
                         @if($item['quantity'] == 1) disabled @endif
-                        wire:click="sub_item" wire:loading.attr="disabled"
-                >
-                    <i class="fa-light fa-minus"></i></button>
-                <input type="text" class="form-control" autocomplete="off"
+                        wire:click="sub_item" wire:loading.attr="disabled">
+                    <i class="fa-light fa-minus"></i>
+                </button>
+                <input type="text" class="cart-qty__input" autocomplete="off"
                        data-item="{{ $item['id'] }}" value="{{ $item['quantity'] }}"
-                       wire:change="set_item" wire:model="quantity" wire:loading.attr="disabled"
-                />
-                <button class="btn"
+                       wire:change="set_item" wire:model="quantity" wire:loading.attr="disabled"/>
+                <button class="cart-qty__btn"
                         wire:click="plus_item" wire:loading.attr="disabled">
                     <i class="fa-light fa-plus"></i>
                 </button>
             </div>
-            <div class="text-center">
-                <span class="current-price">{{ price($item['price']) }}/шт.</span>
-            </div>
-            <div class="buttons">
-                <button class="btn {{ ($wish) ? 'btn-warning' : 'btn-black'  }}" wire:click="toggle_wish">
+
+            <div class="cart-item__unit-price">{{ price($item['price']) }}/шт.</div>
+
+            <div class="cart-item__actions">
+                <button class="cart-btn cart-btn--icon {{ ($wish) ? 'is-active' : '' }}" wire:click="toggle_wish">
                     <i class="fa-light fa-heart"></i>
                 </button>
-                <button class="btn btn-black" wire:click="del_item">
+                <button class="cart-btn cart-btn--icon" wire:click="del_item">
                     <i class="fa-light fa-trash-can"></i>
                 </button>
             </div>

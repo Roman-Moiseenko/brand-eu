@@ -1,36 +1,34 @@
-<div>
+<div class="cart-page-widget">
 
     <div class="title-page">
         <h1>@if(!empty($items))Моя корзина @else Ваша корзина пуста @endif</h1>
     </div>
 
-    <div class="screen-action">
-    <div class="left-list-block">
-    <div class="box-card d-flex panel-cart-manage align-items-center">
-        <div class="checkbox-group">
-            <input class="" type="checkbox" value="" id="checked-all"
-                   wire:change="check_items" wire:model="check_all" wire:loading.attr="disabled"
-            >
-            <label class="" for="checked-all">Выбрать все</label>
+    <div class="cart-page-widget__layout">
+        <div class="cart-page-widget__list">
+            <div class="cart-manage">
+                <label class="cart-check">
+                    <input type="checkbox" value="" id="checked-all"
+                           wire:change="check_items" wire:model="check_all" wire:loading.attr="disabled">
+                    <span>Выбрать все</span>
+                </label>
+                @if($button_trash)
+                    <button id="cart-trash" class="cart-btn cart-btn--ghost" wire:click="del_select">Удалить выбранные</button>
+                @endif
+            </div>
+
+            @foreach($items as $item)
+                <livewire:cabinet.cart.cart-item :item="$item" :key="$item['id'] . '-' . $renderKey" :client-id="$clientId"/>
+            @endforeach
         </div>
-        @if($button_trash)
-        <button id="cart-trash" class="btn btn-black ms-3" wire:click="del_select">Удалить выбранные</button>
-        @endif
-    </div>
 
-    @foreach($items as $item)
-        <livewire:cabinet.cart.cart-item :item="$item" :key="$item['id'] . '-' . $renderKey" :client-id="$clientId"/>
-    @endforeach
-    </div>
-
-    @if(!empty($items))
-        <div class="right-action-block">
-            <div class="sticky-block">
-                <div>
+        @if(!empty($items))
+            <div class="cart-page-widget__aside">
+                <div class="cart-summary">
                     <form id="to-order" method="POST" action="{{ route('cabinet.order.create') }}">
                         @csrf
                         <input type="hidden" name="preorder" value="false">
-                        <button id="button-to-order" class="btn-cart w-100 py-3"
+                        <button id="button-to-order" class="cart-btn cart-btn--accent"
                                 @client
                                 type="submit"
                                 @else
@@ -39,51 +37,50 @@
                         >Перейти к оформлению
                         </button>
                     </form>
-                    <div class="full-cart-order--info">
-                        <div class="d-flex justify-content-between">
-                            <div class="fs-5">Товаров в корзине</div>
-                            <div id="cart-count-products" class="fs-5">{{ $quantityCheck }}</div>
+
+                    <div class="cart-summary__rows">
+                        <div class="cart-summary__row">
+                            <span>Товаров в корзине</span>
+                            <span id="cart-count-products">{{ $quantityCheck }}</span>
                         </div>
-                        <div class="d-flex justify-content-between mt-4">
-                            <div class="fs-6">Полная стоимость корзины</div>
-                            <div id="cart-full-amount" class="fs-6">{{ price($amountCheck) }}</div>
+                        <div class="cart-summary__row">
+                            <span>Полная стоимость корзины</span>
+                            <span id="cart-full-amount">{{ price($amountCheck) }}</span>
                         </div>
-                        <div class="d-flex justify-content-between">
-                            <div class="fs-7">Ваша скидка</div>
-                            <div id="cart-full-discount" class="fs-7">{{ price($discountCheck) }}</div>
+                        <div class="cart-summary__row">
+                            <span>Ваша скидка</span>
+                            <span id="cart-full-discount">{{ price($discountCheck) }}</span>
                         </div>
                         @if($deliveryParser > 0)
-                        <div class="d-flex justify-content-between mt-4">
-                            <div class="fs-6">Доставка до г.Калининград</div>
-                            <div id="cart-full-amount" class="fs-6">{{ price($deliveryParser) }}</div>
-                        </div>
+                            <div class="cart-summary__row">
+                                <span>Доставка до г.Калининград</span>
+                                <span id="cart-full-amount">{{ price($deliveryParser) }}</span>
+                            </div>
                         @endif
-                        <div class="d-flex justify-content-between mt-4 pt-3 border-top">
-                            <div class="fs-5">Сумма к оплате</div>
-                            <div id="cart-amount-pay" class="fs-5">{{ price($amountCheck - $discountCheck + $delivery + $deliveryParser) }}</div>
+                        <div class="cart-summary__row cart-summary__row--total">
+                            <span>Сумма к оплате</span>
+                            <span id="cart-amount-pay">{{ price($amountCheck - $discountCheck + $delivery + $deliveryParser) }}</span>
                         </div>
                     </div>
                 </div>
 
-                <div id="cart-preorder" class="mt-3" @if(!$preorder) style="display: none" @endif>
-                    <div class="fs-6">В корзине имеется товар, которого нет в наличии.</div>
-                    <div class="fs-7 mt-1">Вы можете выбрать убрать товар которого нет на складе, и заказать только по наличию.<br>
+                <div id="cart-preorder" class="cart-preorder" @if(!$preorder) style="display: none" @endif>
+                    <div class="cart-preorder__title">В корзине имеется товар, которого нет в наличии.</div>
+                    <div class="cart-preorder__text">Вы можете выбрать убрать товар которого нет на складе, и заказать только по наличию.<br>
                         Либо, сделать предзаказ на товар которого нет в наличии.
                     </div>
-                    <div class="checkbox-group mt-2">
-                        <input id="preorder-false" type="radio" class="form-check-inline"
-                               data-state="change" autocomplete="off"
-                               name="pre-order"
-                        >
-                        <label for="preorder-false">Отгрузить по наличию на складе</label>
-                    </div>
-                    <div class="checkbox-group">
-                        <input id="preorder-true" type="radio" class="form-check-inline" data-state="change" autocomplete="off" name="pre-order" checked="checked">
-                        <label for="preorder-true">Оформить с предзаказом</label>
-                    </div>
+                    <label class="cart-check">
+                        <input id="preorder-false" type="radio" name="pre-order"
+                               data-state="change" autocomplete="off">
+                        <span>Отгрузить по наличию на складе</span>
+                    </label>
+                    <label class="cart-check">
+                        <input id="preorder-true" type="radio" name="pre-order"
+                               data-state="change" autocomplete="off" checked="checked">
+                        <span>Оформить с предзаказом</span>
+                    </label>
                 </div>
             </div>
-        </div>
-    @endif
+        @endif
     </div>
 </div>

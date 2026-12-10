@@ -105,6 +105,8 @@ class ProductViewQueryRepository
                 'categories.name as category_name',
                 // Brand
                 'brands.name as brand_name',
+                'brands.slug as brand_slug',
+                'brands.country as brand_country',
                 // Current retail price (latest)
                 DB::raw("(
                     SELECT pp.amount FROM product_prices pp
@@ -263,6 +265,8 @@ class ProductViewQueryRepository
             isNew: $row->published_at && \Carbon\Carbon::parse($row->published_at)->gte(now()->subMonths(2)),
             brandLogo: $brandLogo,
             brandName: $row->brand_name ?? '',
+            brandSlug: $row->brand_slug ?? '',
+            brandCountry: $row->brand_country ?? '',
             description: $row->description ?? '',
             dimensions: $dimensions,
             isRegion: (bool)$row->local,
