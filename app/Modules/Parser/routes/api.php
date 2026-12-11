@@ -21,6 +21,7 @@ Route::group([
 ], function () {
     Route::post('/next', [ScraperProductController::class, 'next'])->name('next');
     Route::post('/result', [ScraperProductController::class, 'result'])->name('result');
+    Route::delete('/remove', [ScraperProductController::class, 'remove'])->name('result');
 });
 
 Route::group([

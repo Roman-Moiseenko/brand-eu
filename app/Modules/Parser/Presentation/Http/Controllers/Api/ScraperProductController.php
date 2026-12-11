@@ -37,8 +37,6 @@ class ScraperProductController extends Controller
         if ($data === null) {
             return response()->json(['status' => 'done']);
         }
-
-    //    \Log::info('next', ['data' => $data]);
         return response()->json($data);
     }
 
@@ -58,7 +56,11 @@ class ScraperProductController extends Controller
         });
 
         return response()->json(['ok']);
+    }
 
-
+    public function remove(Request $request)
+    {
+        $this->removeScraperProductUseCase->execute($request->integer('productId'));
+        return response()->json(['ok']);
     }
 }
