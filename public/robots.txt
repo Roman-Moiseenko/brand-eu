@@ -13,4 +13,4 @@ Disallow: /*?from=
 
 Allow: /
 
-Sitemap: https://sport-shopper.ru/sitemap.xml
+Sitemap: https://konigsport.ru/sitemap.xml
