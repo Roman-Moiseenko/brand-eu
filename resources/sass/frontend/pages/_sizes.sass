@@ -1,0 +1,72 @@
+/* ============================================================
+   Таблицы размеров (страница «Как выбрать размер»)
+   ============================================================ */
+
+.size-guide
+  display: grid
+  gap: 32px
+
+  &__section
+    display: grid
+    gap: 16px
+
+  &__title
+    margin: 0
+    font-size: 1.15rem
+    font-weight: 700
+    color: $main-color
+
+  &__subtitle
+    margin: 0
+    font-size: 1rem
+    font-weight: 700
+    color: $main-color
+
+  &__note
+    margin: 0
+    font-size: 0.9rem
+    line-height: 1.6
+    color: $light-gray
+
+  &__list
+    margin: 0
+    padding-left: 20px
+    display: grid
+    gap: 8px
+
+  &__item
+    font-size: 0.9rem
+    line-height: 1.6
+    color: $main-color
+
+  &__scroll
+    overflow-x: auto
+    overflow-y: hidden
+    -webkit-overflow-scrolling: touch
+    border: 1px solid $gray
+    border-radius: $radius-control
+
+.size-table
+  width: 100%
+  border-collapse: collapse
+  font-size: 0.9rem
+
+  &__cell
+    padding: 10px 12px
+    border-bottom: 1px solid $gray
+    text-align: center
+    color: $main-color
+    white-space: nowrap
+
+    &--head
+      background: $second-color
+      font-weight: 700
+
+    &--label
+      background: $second-color
+      font-weight: 600
+      text-align: left
+
+  &__row:last-child
+    .size-table__cell
+      border-bottom: none
