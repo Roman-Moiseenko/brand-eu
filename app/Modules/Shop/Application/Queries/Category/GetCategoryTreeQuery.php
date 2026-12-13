@@ -16,9 +16,7 @@ class GetCategoryTreeQuery
         private CategoryTreeQueryRepository $repository
     ) {}
 
-    /** @return CategoryTreeClientData[]
-     * @throws LockTimeoutException
-     */
+    /** @return CategoryTreeClientData[] */
     public function execute(): array
     {
         // Попытка прочитать из кеша
@@ -38,6 +36,9 @@ class GetCategoryTreeQuery
                 Cache::put(self::CACHE_KEY, $tree, now()->addDay());
                 return $tree;
             }
+        } catch (LockTimeoutException) {
+            // Не удалось получить блокировку за отведённое время —
+            // продолжаем без кеша, чтобы не ронять рендер страницы.
         } finally {
             optional($lock)->release();
         }

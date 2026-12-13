@@ -18,9 +18,7 @@ class GetRoomTreeQuery
         private RoomTreeQueryRepository $repository
     ) {}
 
-    /** @return RoomTreeClientData[]
-     * @throws LockTimeoutException
-     */
+    /** @return RoomTreeClientData[] */
     public function execute(): array
     {
         // Попытка прочитать из кеша
@@ -40,6 +38,9 @@ class GetRoomTreeQuery
                 Cache::put(self::CACHE_KEY, $tree, now()->addDay());
                 return $tree;
             }
+        } catch (LockTimeoutException) {
+            // Не удалось получить блокировку за отведённое время —
+            // продолжаем без кеша, чтобы не ронять рендер страницы.
         } finally {
             optional($lock)->release();
         }
