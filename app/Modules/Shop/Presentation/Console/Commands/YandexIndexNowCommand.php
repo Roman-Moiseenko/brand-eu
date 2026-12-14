@@ -31,7 +31,7 @@ class YandexIndexNowCommand extends Command
 
 
         $response = Http::post('https://yandex.com/indexnow', [
-            'host' => 'sport-shopper.ru', // без https:// и без слэша на конце
+            'host' => 'konigsport.ru', // без https:// и без слэша на конце
             'key' => $key,
             'urlList' => $urls,
         ]);

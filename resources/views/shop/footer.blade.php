@@ -23,7 +23,7 @@
 
                 <div class="site-footer__contacts">
                     <a class="site-footer__phone" href="tel:89994248818">8 (999) 424-88-18</a>
-                    <a href="mailto:info@sport-shopper.ru">info@sport-shopper.ru</a>
+                    <a href="mailto:info@konigsport.ru">info@konigsport.ru</a>
                 </div>
 
                 <div class="site-footer__requisites">
@@ -68,7 +68,7 @@
             <p class="site-footer__disclaimer">
                 Предоставляемая информация носит информационный характер. Не является публичной офертой,
                 определяемой положениями статьи 437 ГК РФ. Все права на публикуемые здесь материалы принадлежат
-                ООО «Норди Хоум». При использовании материалов активная ссылка на сайт sport-shopper.ru обязательна.
+                ООО «Норди Хоум». При использовании материалов активная ссылка на сайт konigsport.ru обязательна.
             </p>
         </div>
     </div>
