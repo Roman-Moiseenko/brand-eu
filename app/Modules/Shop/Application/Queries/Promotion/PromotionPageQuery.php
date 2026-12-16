@@ -87,7 +87,7 @@ readonly class PromotionPageQuery
         ]);
         if (!is_null($mainInfo->image)) $meta->addImage(OgImage::fromData($mainInfo->image));
 
-        $schema = $this->schemaBuilder->buildForProductIndex($listing['products'], $mainInfo->slug, 'promotion', $faq, $meta);
+        $schema = $this->schemaBuilder->buildForProductIndex($listing['products'], $mainInfo->name, $mainInfo->slug, 'promotion', $faq, $meta);
 
         return new ProductIndexPageData(
             mainInfo: $mainInfo,

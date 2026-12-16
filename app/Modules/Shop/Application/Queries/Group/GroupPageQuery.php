@@ -38,7 +38,7 @@ readonly class GroupPageQuery
     )
     {
     }
-    public function execute(string $slug, array $params, ClientContext $clientContext)
+    public function execute(string $slug, array $params, ClientContext $clientContext): ?ProductIndexPageData
     {
 
         $web = $this->webSettingsUseCase->execute();
@@ -129,7 +129,7 @@ readonly class GroupPageQuery
         if (!is_null($mainInfo->image)) $meta->addImage(OgImage::fromData($mainInfo->image));
 
 
-        $schema = $this->schemaBuilder->buildForProductIndex($productCards, $mainInfo->slug, 'group', $faq, $meta);
+        $schema = $this->schemaBuilder->buildForProductIndex($productCards, $mainInfo->name, $mainInfo->slug, 'group', $faq, $meta);
         return new ProductIndexPageData(
             mainInfo: $mainInfo,
             secondInfo: null,

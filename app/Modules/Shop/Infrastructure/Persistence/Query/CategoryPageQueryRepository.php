@@ -17,7 +17,7 @@ class CategoryPageQueryRepository
     private const string CATEGORY_MODEL_TYPE = 'catalog.category';
 
     public function __construct(
-        private readonly PhotoService $photoService,
+        //private readonly PhotoService $photoService,
         private readonly AttributeQueryRepository $attributeQueryRepository,
         private readonly ImageInfoDataHelper $imageInfoHelper,
     )

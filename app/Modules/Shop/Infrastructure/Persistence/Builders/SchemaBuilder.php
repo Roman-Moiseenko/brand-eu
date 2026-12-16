@@ -18,6 +18,7 @@ use App\Modules\Shop\Application\DTOs\PageElements\SeoData;
 use App\Modules\Shop\Application\Interfaces\BreadcrumbProviderInterface;
 use App\Modules\Shop\Domain\Schema\ArticleSchema;
 use App\Modules\Shop\Domain\Schema\BreadcrumbSchema;
+use App\Modules\Shop\Domain\Schema\CollectionPageSchema;
 use App\Modules\Shop\Domain\Schema\FAQSchema;
 use App\Modules\Shop\Domain\Schema\ItemListSchema;
 use App\Modules\Shop\Domain\Schema\OfferSchema;
@@ -118,13 +119,14 @@ class SchemaBuilder
 
     /**
      * @param ProductCardData[] $products
+     * @param string $name
      * @param string $slug
      * @param string $entity
      * @param array $faq
      * @param SeoData $seo
      * @return SchemaData
      */
-    public function buildForProductIndex(array $products, string $slug, string $entity, array $faq, SeoData $seo): SchemaData
+    public function buildForProductIndex(array $products, string $name, string $slug, string $entity, array $faq, SeoData $seo): SchemaData
     {
         $graph = [];
         $graph[] = $this->webPage($seo);
@@ -132,28 +134,16 @@ class SchemaBuilder
         $breadcrumbs = $this->breadcrumbProvider->generate('shop.' . $entity . '.view', [$slug]);
         $graph[] = new BreadcrumbSchema($breadcrumbs);
 
-        // Категория с товарами – список товаров
-        $items = array_map(
-            fn($product) => [
-                'type' => 'Product',
-                'name' => $product->name,
-                'mainEntityOfPage' => route('shop.product.view', $product->slug),
-                'url' => route('shop.product.view', $product->slug),
-                'image' => $product->image->src,
-                "Offers" => [
-                    "@type" => "Offer",
-                    "price" => number_format($product->price, 2, '.', ''),
-                    "priceCurrency" => "RUB",
-                    "availability" => $product->only_on_order ? 'https://schema.org/PreOrder' : "https://schema.org/InStock"
-                ],
-                'brand' => [
-                    "@type" => "Brand",
-                    "name" => $product->brand,
-                ],
-            ],
+        // Категория с товарами – коллекция ссылок на товары
+        $urls = array_map(
+            fn($product) => route('shop.product.view', $product->slug),
             $products
         );
-        $graph[] = new ItemListSchema($items);
+        $graph[] = new CollectionPageSchema(
+            name: $name,
+            url: route('shop.' . $entity . '.view', $slug),
+            items: $urls,
+        );
         if (!empty($faq)) $graph[] = new FAQSchema($faq);
 
         return new SchemaData($graph);
