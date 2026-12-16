@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class FeedXMLController extends Controller
 {
+
     public function __construct(
         private readonly FeedFileBuilderService $feedBuilder,
     ) {}
@@ -57,5 +58,15 @@ class FeedXMLController extends Controller
         return response('Фид формируется. Повторите запрос через несколько секунд.', 202)
             ->header('Content-Type', 'text/plain; charset=utf-8')
             ->header('Retry-After', 30);
+    }
+
+    public function yandexZip(Feed $feed)
+    {
+
+    }
+
+    public function yandexMarketZip()
+    {
+
     }
 }
