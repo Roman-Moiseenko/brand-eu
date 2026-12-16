@@ -190,11 +190,12 @@ class FeedExportQueryRepository
             if ($priceMax !== null && $price > $priceMax) {
                 continue;
             }
+            $description = trim(strip_tags((string) $row->description));
 
             $result[] = new FeedProductData(
                 id: $id,
                 name: $row->name,
-                description: $row->description ?? '',
+                description: $description,
                 images: $this->galleryUrls($id, $row->gallery_files ?? []),
                 url: route('shop.product.view', $row->slug),
                 price: $price,

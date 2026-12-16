@@ -80,6 +80,7 @@ final class FeedZipFileBuilderService
                 if (!$zip->addFile($feedPath, basename($feedPath))) {
                     throw new RuntimeException('Не удалось добавить файл фида в архив: ' . $feedPath);
                 }
+                $zip->setCompressionName(basename($feedPath), ZipArchive::CM_DEFLATE);
             } finally {
                 $zip->close();
             }

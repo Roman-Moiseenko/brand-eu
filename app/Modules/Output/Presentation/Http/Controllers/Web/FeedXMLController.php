@@ -93,7 +93,6 @@ class FeedXMLController extends Controller
                 200,
                 [
                     'Content-Type' => 'application/zip',
-                    'Content-Disposition' => 'attachment; filename="' . basename($this->zipBuilder->path($format, $feedId)) . '"',
                 ],
             );
         }
