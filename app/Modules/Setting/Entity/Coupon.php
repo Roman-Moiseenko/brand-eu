@@ -12,8 +12,4 @@ class Coupon extends AbstractSetting
     public int $bonus_amount = 0;
     public int $bonus_discount_delay = 0;
 
-    public function view()
-    {
-        return view('admin.settings.coupon', ['coupon' => $this]);
-    }
 }
