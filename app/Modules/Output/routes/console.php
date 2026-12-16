@@ -8,3 +8,7 @@ use Illuminate\Support\Facades\Schedule;
 // Ночное пересоздание всех фидов и yandex-market через очередь.
 Schedule::command('output:feeds-rebuild')
     ->dailyAt('00:30');
+
+// Ночное пересоздание архивов фидов — через 30 минут после самих фидов.
+Schedule::command('output:feeds-zip-rebuild')
+    ->dailyAt('01:00');

@@ -12,6 +12,7 @@ use App\Modules\Output\Infrastructure\Persistence\FeedRepository;
 use App\Modules\Output\Presentation\Console\Commands\GoogleMerchantRegisterCommand;
 use App\Modules\Output\Presentation\Console\Commands\GoogleMerchantUploadCommand;
 use App\Modules\Output\Presentation\Console\Commands\RebuildFeedsCommand;
+use App\Modules\Output\Presentation\Console\Commands\RebuildFeedZipsCommand;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -122,6 +123,7 @@ class OutputServiceProvider extends ServiceProvider
             GoogleMerchantUploadCommand::class,
             GoogleMerchantRegisterCommand::class,
             RebuildFeedsCommand::class,
+            RebuildFeedZipsCommand::class,
         ]);
     }
 

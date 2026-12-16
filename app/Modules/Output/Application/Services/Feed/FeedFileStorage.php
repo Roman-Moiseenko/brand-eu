@@ -53,17 +53,49 @@ final class FeedFileStorage
      */
     public function stream(FeedFormat $format, ?int $feedId = null): void
     {
-        $handle = fopen($this->path($format, $feedId), 'rb');
+        $this->streamPath($this->path($format, $feedId));
+    }
 
-        if ($handle === false) {
-            return;
-        }
+    /**
+     * Абсолютный путь к целевому zip-архиву фида.
+     */
+    public function zipPath(FeedFormat $format, ?int $feedId = null): string
+    {
+        return $this->directory($format, $feedId) . DIRECTORY_SEPARATOR . $this->zipFilename($format);
+    }
 
-        try {
-            fpassthru($handle);
-        } finally {
-            fclose($handle);
-        }
+    public function zipExists(FeedFormat $format, ?int $feedId = null): bool
+    {
+        return is_file($this->zipPath($format, $feedId));
+    }
+
+    /**
+     * Отдаёт содержимое zip-архива в поток.
+     */
+    public function zipStream(FeedFormat $format, ?int $feedId = null): void
+    {
+        $this->streamPath($this->zipPath($format, $feedId));
+    }
+
+    /**
+     * Создаёт временный файл архива для записи и возвращает его путь.
+     */
+    public function createZipTemp(FeedFormat $format, ?int $feedId = null): string
+    {
+        $this->ensureDirectory($format, $feedId);
+
+        return $this->directory($format, $feedId) . DIRECTORY_SEPARATOR
+            . '.tmp-' . $this->zipFilename($format) . '-' . uniqid('', true);
+    }
+
+    /**
+     * Атомарно перемещает временный архив на место целевого.
+     */
+    public function commitZip(string $tempPath, FeedFormat $format, ?int $feedId = null): void
+    {
+        $this->ensureDirectory($format, $feedId);
+
+        rename($tempPath, $this->zipPath($format, $feedId));
     }
 
     /**
@@ -115,6 +147,21 @@ final class FeedFileStorage
         }
     }
 
+    private function streamPath(string $path): void
+    {
+        $handle = fopen($path, 'rb');
+
+        if ($handle === false) {
+            return;
+        }
+
+        try {
+            fpassthru($handle);
+        } finally {
+            fclose($handle);
+        }
+    }
+
     private function directory(FeedFormat $format, ?int $feedId = null): string
     {
         if ($format === FeedFormat::YANDEX_MARKET) {
@@ -134,6 +181,15 @@ final class FeedFileStorage
             FeedFormat::GOOGLE => 'feed-google.xml',
             FeedFormat::YANDEX => 'feed-yandex.yml',
             FeedFormat::YANDEX_MARKET => 'yandex-market.yml',
+        };
+    }
+
+    private function zipFilename(FeedFormat $format): string
+    {
+        return match ($format) {
+            FeedFormat::GOOGLE => 'feed-google.zip',
+            FeedFormat::YANDEX => 'feed-yandex.zip',
+            FeedFormat::YANDEX_MARKET => 'yandex-market.zip',
         };
     }
 }
