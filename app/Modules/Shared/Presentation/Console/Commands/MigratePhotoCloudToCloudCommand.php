@@ -140,7 +140,7 @@ class MigratePhotoCloudToCloudCommand extends Command
 
                     // Нарезки: /cache/{module}/{model}/{imageable_id}/{thumb}_{photoId}.{ext}
                     $ext = pathinfo($photo->file, PATHINFO_EXTENSION);
-                    foreach ($this->settings->getImage()->thumbs as $thumb) {
+                    foreach ($this->settings->image->thumbs as $thumb) {
                         $paths[] = '/cache' . $base . $thumb['name'] . '_' . $photo->id . '.' . $ext;
                     }
                 }

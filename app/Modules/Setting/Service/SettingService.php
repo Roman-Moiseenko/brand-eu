@@ -32,13 +32,13 @@ class SettingService
 
     private function saveTelegramToken(): void
     {
-        $notification = $this->repository->getNotification();
+        $notification = $this->repository->all()['notification'];
         $this->putPermanentEnv('TELEGRAM_BOT_TOKEN', $notification->telegram_api);
     }
 
     private function saveMailBoxes(): void
     {
-        $mail = $this->repository->getMail();
+        $mail = $this->repository->all()['mail'];
         $this->putPermanentEnv('MAIL_OUTBOX_USERNAME', $mail->outbox_name . '@' . $mail->mail_domain);
         $this->putPermanentEnv('MAIL_OUTBOX_PASSWORD', $mail->outbox_password);
         $this->putPermanentEnv('MAIL_SYSTEM_USERNAME', $mail->system_name . '@' . $mail->mail_domain);

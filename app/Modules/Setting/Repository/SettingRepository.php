@@ -10,14 +10,25 @@ use App\Modules\Setting\Entity\Mail;
 use App\Modules\Setting\Entity\Notification;
 use App\Modules\Setting\Entity\Parser;
 use App\Modules\Setting\Entity\Setting;
-
 use App\Modules\Setting\Entity\Web;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class SettingRepository
 {
-
+    /**
+     * Сопоставление slug -> класс сущности и метод создания записи, если её еще нет в БД.
+     */
+    private const array MAP = [
+        'common' => [Common::class, 'createCommon'],
+        'coupon' => [Coupon::class, 'createCoupon'],
+        'parser' => [Parser::class, 'createParser'],
+        'web' => [Web::class, 'createWeb'],
+        'mail' => [Mail::class, 'createMail'],
+        'notification' => [Notification::class, 'createNotification'],
+        'image' => [Image::class, 'createImage'],
+    ];
 
     public function getIndex(Request $request): Arrayable
     {
@@ -33,53 +44,28 @@ class SettingRepository
             ]);
     }
 
-    public function getCommon(): Common
+    /**
+     * Загружает все настройки одним запросом и кеширует их.
+     * Кеш инвалидируется моделью Setting при любом сохранении/удалении.
+     *
+     * @return array<string, Common|Coupon|Parser|Web|Mail|Notification|Image>
+     */
+    public function all(): array
     {
-        $setting = Setting::where('slug', 'common')->first();
-        if (is_null($setting)) $setting = $this->createCommon();
-        return Common::create($setting->getData());
-    }
+        return Cache::rememberForever(Setting::CACHE_KEY, function (): array {
+            $existing = Setting::query()->get()->keyBy('slug');
 
-    public function getCoupon(): Coupon
-    {
-        $setting = Setting::where('slug', 'coupon')->first();
-        if (is_null($setting)) $setting = $this->createCoupon();
-        return Coupon::create($setting->getData());
-    }
+            $result = [];
+            foreach (self::MAP as $slug => [$class, $createMethod]) {
+                $setting = $existing->get($slug);
+                if ($setting === null) {
+                    $setting = $this->{$createMethod}();
+                }
+                $result[$slug] = $class::create($setting->getData());
+            }
 
-    public function getParser(): Parser
-    {
-        $setting = Setting::where('slug', 'parser')->first();
-        if (is_null($setting)) $setting = $this->createParser();
-        return Parser::create($setting->getData());
-    }
-
-    public function getWeb(): Web
-    {
-        $setting = Setting::where('slug', 'web')->first();
-        if (is_null($setting)) $setting = $this->createWeb();
-        return Web::create($setting->getData());
-    }
-
-    public function getMail(): Mail
-    {
-        $setting = Setting::where('slug', 'mail')->first();
-        if (is_null($setting)) $setting = $this->createMail();
-        return Mail::create($setting->getData());
-    }
-
-    public function getNotification(): Notification
-    {
-        $setting = Setting::where('slug', 'notification')->first();
-        if (is_null($setting)) $setting = $this->createNotification();
-        return Notification::create($setting->getData());
-    }
-
-    public function getImage(): Image
-    {
-        $setting = Setting::where('slug', 'image')->first();
-        if (is_null($setting)) $setting = $this->createImage();
-        return Image::create($setting->getData());
+            return $result;
+        });
     }
 
     private function createCommon(): Setting
@@ -156,7 +142,7 @@ class SettingRepository
 
     private function createImage(): Setting
     {
-        $setting =  Setting::register(
+        $setting = Setting::register(
             'Изображения на сайте',
             'image',
             'Водяной знак, обрезка и масштабирование изображений товара'

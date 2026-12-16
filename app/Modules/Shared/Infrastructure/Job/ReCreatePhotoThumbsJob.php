@@ -43,7 +43,7 @@ class ReCreatePhotoThumbsJob implements ShouldQueue
                 fileName: $photo->file,
             );
 
-            foreach ($settings->getImage()->thumbs as $thumb) {
+            foreach ($settings->image->thumbs as $thumb) {
                 $photoService->createThumbs(
                     photoId: $photo->id,
                     modelType: $photo->model_type,

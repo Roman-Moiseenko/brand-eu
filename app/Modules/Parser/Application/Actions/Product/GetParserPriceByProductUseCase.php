@@ -39,7 +39,7 @@ readonly class GetParserPriceByProductUseCase
         if (is_null($parser)) throw new \InvalidArgumentException("Для товара $productId нет товара под заказ");
 
 
-        $parserSettings = $this->settings->getParser();
+        $parserSettings = $this->settings->parser;
 
         $ratio = $parserSettings->parser_coefficient;
         $sanctioned = $parserSettings->cost_sanctioned;

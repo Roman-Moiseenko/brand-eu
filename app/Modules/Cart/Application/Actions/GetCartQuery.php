@@ -175,7 +175,7 @@ readonly class GetCartQuery
     private function getCostDelivery(float $weight, float $fragile): float
     {
         if ($weight == 0) return 0;
-        $parser = $this->settings->getParser();
+        $parser = $this->settings->parser;
 
         $cost = 0;
         foreach (self::DELIVERY_PERIOD as $item) {

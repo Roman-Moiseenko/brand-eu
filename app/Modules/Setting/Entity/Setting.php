@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace App\Modules\Setting\Entity;
 
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * @property int $id
@@ -18,7 +18,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Setting extends Model
 {
-    use HasFactory;
+
+    public const string CACHE_KEY = 'settings.all';
 
     protected $table = 'settings';
 
@@ -35,6 +36,12 @@ class Setting extends Model
         'slug',
         'description',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(static fn () => Cache::forget(self::CACHE_KEY));
+        static::deleted(static fn () => Cache::forget(self::CACHE_KEY));
+    }
 
     public static function register(string $name, string $slug, string $description): self
     {

@@ -22,7 +22,7 @@ readonly class CalculateRetailPriceUseCase
 
     public function execute(ParserProductEntity $parserProduct): PricingCalcData
     {
-        $ratio = $this->settings->getParser()->parser_coefficient;
+        $ratio = $this->settings->parser->parser_coefficient;
         $product = $this->productRepository->getById($parserProduct->productId);
         $rule = $this->ruleByCategoryQuery->execute($product->mainCategoryId);
 
