@@ -14,7 +14,7 @@ class WebComposer
 
     public function compose(View $view): void
     {
-        $view->with('web', $this->service->getWeb());
+        $view->with('web', $this->service->web);
         $view->with('config', config('shop.frontend'));
     }
 }

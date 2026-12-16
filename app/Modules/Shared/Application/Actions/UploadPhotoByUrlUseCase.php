@@ -42,7 +42,7 @@ readonly class UploadPhotoByUrlUseCase
 
     private function downloadFile(string $url, bool $isProxy): ?UploadedFile
     {
-        $settings = app()->make(Settings::class);
+      //  $settings = app()->make(Settings::class);
 
 
         $storage = public_path() . '/temp/';
