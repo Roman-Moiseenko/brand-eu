@@ -58,7 +58,7 @@ class CartAnalyticsRepository implements CartAnalyticsRepositoryInterface
         return $result;
     }
 
-    public function getProductsInCart(int $perPage = 15, int $page = 1): LengthAwarePaginator
+    public function getProductsInCart(int $perPage = 20, int $page = 1): LengthAwarePaginator
     {
         $cookie = CartCookie::query()
             ->select('product_id')

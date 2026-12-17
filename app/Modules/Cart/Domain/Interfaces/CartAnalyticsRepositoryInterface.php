@@ -29,5 +29,5 @@ interface CartAnalyticsRepositoryInterface
      *
      * @return LengthAwarePaginator<int, array{product_id: int, name: string, cookie: int, storage: int, total: int}>
      */
-    public function getProductsInCart(int $perPage = 15, int $page = 1): LengthAwarePaginator;
+    public function getProductsInCart(int $perPage = 20, int $page = 1): LengthAwarePaginator;
 }

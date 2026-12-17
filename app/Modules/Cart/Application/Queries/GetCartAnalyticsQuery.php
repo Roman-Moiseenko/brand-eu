@@ -24,7 +24,7 @@ readonly class GetCartAnalyticsQuery
     /**
      * @return array{daily: array, products: LengthAwarePaginator}
      */
-    public function execute(DateTimeImmutable $from, DateTimeImmutable $to, int $perPage = 15, int $page = 1): array
+    public function execute(DateTimeImmutable $from, DateTimeImmutable $to, int $perPage = 20, int $page = 1): array
     {
         return [
             'daily' => $this->cartAnalyticsRepository->getDailyAdds($from, $to),
