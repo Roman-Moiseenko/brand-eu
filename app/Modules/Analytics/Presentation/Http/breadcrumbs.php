@@ -39,3 +39,8 @@ Breadcrumbs::for('admin.analytics.funnel', function (BreadcrumbTrail $trail) {
     $trail->parent('admin.analytics.dashboard');
     $trail->push('Воронка', route('admin.analytics.funnel'));
 });
+
+Breadcrumbs::for('admin.analytics.cart', function (BreadcrumbTrail $trail) {
+    $trail->parent('admin.analytics.dashboard');
+    $trail->push('Корзина', route('admin.analytics.cart'));
+});

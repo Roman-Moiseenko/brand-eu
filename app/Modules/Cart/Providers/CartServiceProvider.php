@@ -3,8 +3,10 @@
 namespace App\Modules\Cart\Providers;
 
 use App\Modules\Auth\Infrastructure\Events\UserIsLogin;
+use App\Modules\Cart\Domain\Interfaces\CartAnalyticsRepositoryInterface;
 use App\Modules\Cart\Domain\Interfaces\CartRepositoryInterface;
 use App\Modules\Cart\Infrastructure\Listeners\UnionCartAfterLoginListener;
+use App\Modules\Cart\Infrastructure\Persistence\CartAnalyticsRepository;
 use App\Modules\Cart\Infrastructure\Persistence\CartRepository;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
@@ -92,6 +94,10 @@ class CartServiceProvider extends ServiceProvider
         $this->app->bind(
             CartRepositoryInterface::class,
             CartRepository::class
+        );
+        $this->app->bind(
+            CartAnalyticsRepositoryInterface::class,
+            CartAnalyticsRepository::class
         );
     }
 

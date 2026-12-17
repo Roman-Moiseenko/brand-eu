@@ -76,6 +76,13 @@ return [
                 'vue' => true,
                 'font_awesome' => 'fa-light fa-filter',
             ],
+            'cart' => [
+                'icon' => 'shopping-cart',
+                'title' => 'Корзина',
+                'route_name' => 'admin.analytics.cart',
+                'vue' => true,
+                'font_awesome' => 'fa-light fa-cart-shopping',
+            ],
         ],
     ],
 ];

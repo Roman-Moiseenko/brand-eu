@@ -13,6 +13,8 @@ use App\Modules\Analytics\Application\Queries\Report\GetFunnelReportQuery;
 use App\Modules\Analytics\Application\Queries\Report\GetPagesReportQuery;
 use App\Modules\Analytics\Application\Queries\Report\GetSearchReportQuery;
 use App\Modules\Analytics\Application\Queries\Report\GetSourcesReportQuery;
+use App\Modules\Cart\Application\Queries\GetCartAnalyticsQuery;
+use DateTimeImmutable;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -34,6 +36,7 @@ class AnalyticsController extends Controller
         private readonly GetSourcesReportQuery  $sourcesReport,
         private readonly GetAudienceReportQuery $audienceReport,
         private readonly GetFunnelReportQuery   $funnelReport,
+        private readonly GetCartAnalyticsQuery  $cartAnalytics,
     ) {
     }
 
@@ -104,6 +107,19 @@ class AnalyticsController extends Controller
         return Inertia::render('Analytics/Funnel/Index', [
             'report' => $this->funnelReport->execute($filter),
             'filters' => $filter,
+        ]);
+    }
+
+    public function cart(Request $request): Response
+    {
+        $to = (new DateTimeImmutable('now'))->setTime(23, 59, 59);
+        $from = $to->modify('-29 days')->setTime(0, 0);
+
+        $perPage = max(1, (int) $request->query('size', 15));
+        $page = max(1, (int) $request->query('page', 1));
+
+        return Inertia::render('Analytics/Cart/Index', [
+            'report' => $this->cartAnalytics->execute($from, $to, $perPage, $page),
         ]);
     }
 }

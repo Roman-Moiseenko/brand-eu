@@ -26,4 +26,5 @@ Route::group([
     Route::get('/sources', [AnalyticsController::class, 'sources'])->name('sources');
     Route::get('/audience', [AnalyticsController::class, 'audience'])->name('audience');
     Route::get('/funnel', [AnalyticsController::class, 'funnel'])->name('funnel');
+    Route::get('/cart', [AnalyticsController::class, 'cart'])->name('cart');
 });
