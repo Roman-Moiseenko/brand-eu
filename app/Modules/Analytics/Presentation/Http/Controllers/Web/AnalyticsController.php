@@ -115,7 +115,7 @@ class AnalyticsController extends Controller
         $to = (new DateTimeImmutable('now'))->setTime(23, 59, 59);
         $from = $to->modify('-29 days')->setTime(0, 0);
 
-        $perPage = max(1, (int) $request->query('size', 15));
+        $perPage = max(1, (int) $request->query('size', 20));
         $page = max(1, (int) $request->query('page', 1));
 
         return Inertia::render('Analytics/Cart/Index', [
