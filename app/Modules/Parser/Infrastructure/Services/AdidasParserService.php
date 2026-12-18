@@ -22,9 +22,9 @@ class AdidasParserService implements ParserServiceInterface
     private int $brandId;
 
     public function __construct(
-        private readonly HttpPage $httpPage,
+     //   private readonly HttpPage $httpPage,
         private readonly BrandRepositoryInterface $brandRepository,
-        private readonly CreateParserCategoryUseCase $createParserCategoryUseCase,
+      //  private readonly CreateParserCategoryUseCase $createParserCategoryUseCase,
         private readonly ParserCategoryRepositoryInterface $parserCategoryRepository,
         private readonly ScraperCategoryRepositoryInterface $scraperCategoryRepository,
         private readonly ParserProductRepositoryInterface $parserProductRepository,
@@ -36,80 +36,24 @@ class AdidasParserService implements ParserServiceInterface
     public function getListCategories(): array
     {
         return [];
-        $page = $this->httpPage->getPage(self::URL_CATEGORIES,);
-
-        dd($page);
-        $pattern = '#<script data-mf-id="header-mf" data-mf-instance=":R4kkm:" data-mf-role="data" type="application\/json"[^>]*>(.*?)<\/script>#su';
-        if (! preg_match($pattern, $page, $matches)) {
-            throw new \Exception('Тег header-mf не найден на странице.');
-        }
-        $json = trim($matches[1]);
-
-        // 3. Декодируем в ассоциативный массив
-        $data = json_decode($json, true);
-        $queries = $data['desktopData']['header'];
-
-        return $queries;
     }
 
     public function addCategory($categoryData, ?int $parent_id = null): bool
     {
         return false;
-        if (!isset($categoryData['url'])) return false;
-
-        $brand = $this->brandRepository->getByName(self::BRAND_NAME);
-
-        $dto = new ParserCategoryCreateData(
-            name: $categoryData['title'],
-            code: $categoryData['id'],
-            brandId: $brand->id,
-            parentId: $parent_id,
-            url: $categoryData['url'],
-        );
-        $categoryEntity = $this->createParserCategoryUseCase->execute($dto);
-
-
-        foreach ($categoryData['columns'] as $column) {
-            $dto = new ParserCategoryCreateData(
-                name: $column['topLink']['title'],
-                code: $column['topLink']['id'],
-                brandId: $brand->id,
-                parentId: $categoryEntity->id,
-                url: $column['topLink']['url'],
-            );
-            $subCategoryEntity = $this->createParserCategoryUseCase->execute($dto);
-
-            foreach ($column['items'] as $item) {
-
-                $dto = new ParserCategoryCreateData(
-                    name: $item['title'],
-                    code: $item['id'],
-                    brandId: $brand->id,
-                    parentId: $subCategoryEntity->id,
-                    url: $item['url'],
-                );
-                $this->createParserCategoryUseCase->execute($dto);
-            }
-        }
-        return true;
     }
 
     public function GetListProductsByCategory(string $categoryUrl): array
     {
         return [];
-        // TODO: Implement GetListProductsByCategory() method.
     }
 
     public function GetParserProduct($productData, $categoryId)
     {
-        return;
-        // TODO: Implement GetParserProduct() method.
     }
 
     public function GetAvailability($url, $parserProductId): void
     {
-        return;
-        // TODO: Implement GetAvailability() method.
     }
 
     public function ScraperCategories(): void

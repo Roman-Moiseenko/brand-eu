@@ -104,6 +104,7 @@ class FeedExportQueryRepository
         }
 
         return DB::table('products')
+            ->where('products.published', true)
             ->select('products.id')
             ->whereNull('products.deleted_at')
             ->where(function ($query) use ($products, $tags, $categories, $rooms, $groups, $promotions) {
