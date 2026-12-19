@@ -55,7 +55,7 @@ final class GoogleMerchantGenerator implements FeedFormatGeneratorInterface
             $xml .= '            <g:image_link>' . $this->escape($product->images[0]) . '</g:image_link>' . "\n";
         }
 
-        $xml .= '            <g:availability>' . ($product->store ? 'in_store' : 'preorder') . '</g:availability>' . "\n";
+        $xml .= '            <g:availability>' . ($product->store ? 'in_stock' : 'preorder') . '</g:availability>' . "\n";
 
         if (!$product->store) {
             $xml .= '            <g:availability_date>' . $this->escape($date) . '</g:availability_date>' . "\n";

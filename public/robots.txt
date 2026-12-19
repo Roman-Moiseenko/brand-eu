@@ -8,9 +8,15 @@ Disallow: /login/
 Disallow: /search/
 # --- Закрываем технические файлы ---
 Disallow: /*.php$
-Disallow: /*?utm_
-Disallow: /*?from=
-
+Disallow: /*?*utm_
+Disallow: /*?*from=
+Disallow: /*?*brands
+Disallow: /*?*price
+Disallow: /*?*series
+Disallow: /*?*a_
 Allow: /
 
 Sitemap: https://konigsport.ru/sitemap.xml
+
+User-agent: Yandex
+Clean-param: utm_&from&brands&price&series&a_1&a_2&a_3&a_4&a_5&a_6&a_7&a_8&a_9&a_10&a_11&a_12&a_13&a_14&a_15

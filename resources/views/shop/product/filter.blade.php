@@ -156,4 +156,32 @@
         <button class="filter-apply" type="submit">Применить</button>
         <button id="clear-filter" class="filter-reset" type="button">Сбросить</button>
     </div>
+
+    <script>
+        (function () {
+            const filters = (document.currentScript && document.currentScript.closest('.filters'))
+                || document.querySelector('.filters');
+            const form = filters ? filters.closest('form') : null;
+            if (!form) return;
+
+            form.addEventListener('submit', function () {
+                form.querySelectorAll('.price-range').forEach(function (range) {
+                    const inputs = range.querySelectorAll('input[type="number"]');
+
+                    const allEmpty = Array.prototype.every.call(inputs, function (input) {
+                        return input.value.trim() === '';
+                    });
+
+                    // Пустой диапазон не должен попадать в GET-параметры.
+                    // Если заполнена хотя бы одна граница — оставляем оба поля,
+                    // чтобы сохранить позиции price[]/a_*[] на бэкенде.
+                    if (allEmpty) {
+                        inputs.forEach(function (input) {
+                            input.disabled = true;
+                        });
+                    }
+                });
+            });
+        })();
+    </script>
 </div>
