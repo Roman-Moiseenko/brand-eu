@@ -50,6 +50,12 @@ class CacheInvalidationRegistry
     public const string BRAND_FILTERS_ID = 'brand_filters_{id}';
     public const string BRAND_WIDGET_DATA = 'brand_widget_data_{id}';
     public const string BRAND_WIDGET_PRODUCTS_ID = 'brand_widget_products_{id}';
+    //Глобальные кеши брендов (меню, индекс, страница бренда).
+    //Сброс — через инкремент версии, поскольку забыть ключ страницы бренда по {slug} точечно нельзя.
+    public const string BRAND_VERSION = 'brand_version';
+    public const string BRANDS_INDEX = 'brands_index_v{version}';
+    public const string BRANDS_MENU = 'brands_menu_v{version}';
+    public const string BRAND_BY_SLUG = 'brand_{slug}_v{version}';
     private const array BRAND_KEYS = [
         self::BRAND_PRODUCTS_ID,
         self::BRAND_FILTERS_ID,
@@ -151,8 +157,20 @@ class CacheInvalidationRegistry
             Cache::forget($resolvedKey);
         }
         $this->forgetBrandWidgets($brandId);
+        $this->forgetBrandsCache();
         $this->forgetFeeds();
         $this->forgetSitemap();
+    }
+
+    /**
+     * Сброс глобальных кешей брендов (меню, индекс, страницы брендов).
+     * Инкрементируем версию — старые ключи перестают использоваться,
+     * а с истечением TTL удаляются автоматически.
+     */
+    public function forgetBrandsCache(): void
+    {
+        $version = (int) Cache::get(self::BRAND_VERSION, 0);
+        Cache::put(self::BRAND_VERSION, $version + 1, now()->addYear());
     }
 
     /**

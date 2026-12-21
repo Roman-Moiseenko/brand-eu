@@ -7,6 +7,8 @@ use App\Modules\Shop\Application\DTOs\Entities\BrandData;
 use App\Modules\Shop\Application\DTOs\Entities\CategoryRoomMainData;
 use App\Modules\Shop\Application\DTOs\Menu\BrandItemMenuData;
 use App\Modules\Shop\Application\Helpers\ImageInfoDataHelper;
+use App\Modules\Shop\Infrastructure\Persistence\CacheInvalidationRegistry;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class BrandPageQueryRepository
@@ -25,76 +27,84 @@ class BrandPageQueryRepository
      */
     public function getBrands(): array
     {
-        $rows = DB::table('brands')
-            ->leftJoin('photos', function ($join) {
-                $join->on('brands.id', '=', 'photos.imageable_id')
-                    ->where('photos.model_type', '=', self::BRAND_MODEL_TYPE)
-                    ->where('photos.type', '=', 'image');
-            })
-            ->select(
-                'brands.*',
-                'photos.id as photo_id',
-                'photos.file as photo_file',
-                'photos.alt as photo_alt',
-                'photos.title as photo_title',
-                'photos.description as photo_description',
-                'photos.format as photo_format',
-                'photos.width as photo_width',
-                'photos.height as photo_height',
-                'photos.model_type as model_type',
-            )
-            ->orderBy('brands.name')
-            ->get();
+        $key = $this->resolveBrandKey(CacheInvalidationRegistry::BRANDS_INDEX);
 
-        return $rows
-            ->map(fn (\stdClass $row) => new BrandData(
-                id: (int) $row->id,
-                name: $row->name,
-                slug: $row->slug,
-                image: !empty($row->photo_id) ? $this->imageInfoHelper->build($row)->src : '',
-                description: $row->description ?? '',
-            ))
-            ->all();
+        return Cache::remember($key, now()->addDay(), function () {
+            $rows = DB::table('brands')
+                ->leftJoin('photos', function ($join) {
+                    $join->on('brands.id', '=', 'photos.imageable_id')
+                        ->where('photos.model_type', '=', self::BRAND_MODEL_TYPE)
+                        ->where('photos.type', '=', 'image');
+                })
+                ->select(
+                    'brands.*',
+                    'photos.id as photo_id',
+                    'photos.file as photo_file',
+                    'photos.alt as photo_alt',
+                    'photos.title as photo_title',
+                    'photos.description as photo_description',
+                    'photos.format as photo_format',
+                    'photos.width as photo_width',
+                    'photos.height as photo_height',
+                    'photos.model_type as model_type',
+                )
+                ->orderBy('brands.name')
+                ->get();
+
+            return $rows
+                ->map(fn (\stdClass $row) => new BrandData(
+                    id: (int) $row->id,
+                    name: $row->name,
+                    slug: $row->slug,
+                    image: !empty($row->photo_id) ? $this->imageInfoHelper->build($row)->src : '',
+                    description: $row->description ?? '',
+                ))
+                ->all();
+        });
     }
 
     public function getBrand(string $slug): ?CategoryRoomMainData
     {
-        $row = DB::table('brands')
-            ->leftJoin('photos', function ($join) {
-                $join->on('brands.id', '=', 'photos.imageable_id')
-                    ->where('photos.model_type', '=', self::BRAND_MODEL_TYPE)
-                    ->where('photos.type', '=', 'image');
-            })
-            ->where('brands.slug', $slug)
-            ->select(
-                'brands.*',
-                'photos.id as photo_id',
-                'photos.file as photo_file',
-                'photos.alt as photo_alt',
-                'photos.title as photo_title',
-                'photos.description as photo_description',
-                'photos.format as photo_format',
-                'photos.width as photo_width',
-                'photos.height as photo_height',
-                'photos.model_type as model_type',
-            )
-            ->first();
-        if (!$row) return null;
+        $key = $this->resolveBrandKey(CacheInvalidationRegistry::BRAND_BY_SLUG, $slug);
 
-        $meta = json_decode($row->meta ?? '', true) ?? [];
+        return Cache::remember($key, now()->addDay(), function () use ($slug) {
+            $row = DB::table('brands')
+                ->leftJoin('photos', function ($join) {
+                    $join->on('brands.id', '=', 'photos.imageable_id')
+                        ->where('photos.model_type', '=', self::BRAND_MODEL_TYPE)
+                        ->where('photos.type', '=', 'image');
+                })
+                ->where('brands.slug', $slug)
+                ->select(
+                    'brands.*',
+                    'photos.id as photo_id',
+                    'photos.file as photo_file',
+                    'photos.alt as photo_alt',
+                    'photos.title as photo_title',
+                    'photos.description as photo_description',
+                    'photos.format as photo_format',
+                    'photos.width as photo_width',
+                    'photos.height as photo_height',
+                    'photos.model_type as model_type',
+                )
+                ->first();
+            if (!$row) return null;
 
-        return new CategoryRoomMainData(
-            id: $row->id,
-            name: $row->name,
-            slug: $row->slug,
-            children: [],
-            entity: 'category',
-            parent: null,
-            totalProducts: 0,
-            title: $meta['title'] ?? $row->name,
-            description: $meta['description'] ?? '',
-            image: !empty($row->photo_id) ? $this->imageInfoHelper->build($row) : null,
-        );
+            $meta = json_decode($row->meta ?? '', true) ?? [];
+
+            return new CategoryRoomMainData(
+                id: $row->id,
+                name: $row->name,
+                slug: $row->slug,
+                children: [],
+                entity: 'category',
+                parent: null,
+                totalProducts: 0,
+                title: $meta['title'] ?? $row->name,
+                description: $meta['description'] ?? '',
+                image: !empty($row->photo_id) ? $this->imageInfoHelper->build($row) : null,
+            );
+        });
     }
 
     public function getProductIdsInBrand(int $brandId): array
@@ -140,34 +150,56 @@ class BrandPageQueryRepository
      */
     public function getBrandsForMenu(): array
     {
-        $rows = DB::table('brands')
-            ->leftJoin('photos', function ($join) {
-                $join->on('brands.id', '=', 'photos.imageable_id')
-                    ->where('photos.model_type', '=', self::BRAND_MODEL_TYPE)
-                    ->where('photos.type', '=', 'image');
-            })
-            ->select(
-                'brands.*',
-                'photos.id as photo_id',
-                'photos.file as photo_file',
-                'photos.alt as photo_alt',
-                'photos.title as photo_title',
-                'photos.description as photo_description',
-                'photos.format as photo_format',
-                'photos.width as photo_width',
-                'photos.height as photo_height',
-                'photos.model_type as model_type',
-            )
-            ->orderBy('brands.name')
-            ->get();
+        $key = $this->resolveBrandKey(CacheInvalidationRegistry::BRANDS_MENU);
 
-        return $rows
-            ->map(fn (\stdClass $row) => new BrandItemMenuData(
-                id: $row->id,
-                name: $row->name,
-                slug: $row->slug,
-                image: !empty($row->photo_id) ? $this->imageInfoHelper->build($row) : null,
-            ))
-            ->all();
+        return Cache::remember($key, now()->addDay(), function () {
+            $rows = DB::table('brands')
+                ->leftJoin('photos', function ($join) {
+                    $join->on('brands.id', '=', 'photos.imageable_id')
+                        ->where('photos.model_type', '=', self::BRAND_MODEL_TYPE)
+                        ->where('photos.type', '=', 'image');
+                })
+                ->select(
+                    'brands.*',
+                    'photos.id as photo_id',
+                    'photos.file as photo_file',
+                    'photos.alt as photo_alt',
+                    'photos.title as photo_title',
+                    'photos.description as photo_description',
+                    'photos.format as photo_format',
+                    'photos.width as photo_width',
+                    'photos.height as photo_height',
+                    'photos.model_type as model_type',
+                )
+                ->orderBy('brands.name')
+                ->get();
+
+            return $rows
+                ->map(fn (\stdClass $row) => new BrandItemMenuData(
+                    id: $row->id,
+                    name: $row->name,
+                    slug: $row->slug,
+                    image: !empty($row->photo_id) ? $this->imageInfoHelper->build($row) : null,
+                ))
+                ->all();
+        });
+    }
+
+    private function brandCacheVersion(): int
+    {
+        return (int) Cache::get(CacheInvalidationRegistry::BRAND_VERSION, 0);
+    }
+
+    private function resolveBrandKey(string $template, ?string $slug = null): string
+    {
+        $search = ['{version}'];
+        $replace = [(string) $this->brandCacheVersion()];
+
+        if ($slug !== null) {
+            $search[] = '{slug}';
+            $replace[] = $slug;
+        }
+
+        return str_replace($search, $replace, $template);
     }
 }
