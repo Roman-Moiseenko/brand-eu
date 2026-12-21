@@ -1,11 +1,10 @@
 <?php
 
-namespace App\Modules\Parser\Presentation\Console\Commands;
+namespace App\Modules\Parser\Presentation\Console\Commands\test;
 
 use App\Console\CreatesApplication;
 use App\Modules\Catalog\Domain\Interfaces\BrandRepositoryInterface;
 use App\Modules\Parser\Domain\Interfaces\ParserCategoryRepositoryInterface;
-use App\Modules\Parser\Infrastructure\Jobs\LoadParserProductsJob;
 use Illuminate\Console\Command;
 
 class ParserTestBrandCommand extends Command

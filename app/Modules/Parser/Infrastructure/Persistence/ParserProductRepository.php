@@ -118,6 +118,21 @@ class ParserProductRepository implements ParserProductRepositoryInterface
             ->toArray();
     }
 
+    public function chunkAvailableIds(int $count, callable $callback): void
+    {
+        ParserProduct::query()
+            ->where('availability', true)
+            ->select('id')
+            ->chunkById($count, function ($models) use ($callback) {
+                $callback($models->pluck('id')->all());
+            });
+    }
+
+    public function countAvailable(): int
+    {
+        return ParserProduct::where('availability', true)->count();
+    }
+
     public function getByProductId(int $productId): ?ParserProductEntity
     {
         $model = ParserProduct::with('sizes.productSize')->where('product_id', $productId)->first();

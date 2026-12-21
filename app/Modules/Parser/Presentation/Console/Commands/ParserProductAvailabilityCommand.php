@@ -12,7 +12,7 @@ class ParserProductAvailabilityCommand extends Command
 {
     use CreatesApplication;
 
-    protected $signature = 'parser:availability';
+    protected $signature = 'parser:availability {--chunk=500 : Размер чанка при обходе товаров}';
     protected $description = 'Парсим товары на доступность и цену';
     public function handle(
         ParserProductRepositoryInterface $repository
@@ -20,21 +20,27 @@ class ParserProductAvailabilityCommand extends Command
     {
         $this->info('Запуск');
 
-        $products = $repository->getAll();
-        $progress = $this->output->createProgressBar(count($products));
+        $chunkSize = max(1, (int) $this->option('chunk'));
+        $total = $repository->countAvailable();
+
+        $progress = $this->output->createProgressBar($total);
         $progress->start();
-        foreach ($products as $product) {
-            if ($product->availability)
-                AvailabilityParserProductJob::dispatch($product->id);
-            $progress->advance();
-        }
+
+        $dispatched = 0;
+        $repository->chunkAvailableIds($chunkSize, function (array $ids) use (&$dispatched, $progress) {
+            foreach ($ids as $id) {
+                AvailabilityParserProductJob::dispatch($id);
+                $dispatched++;
+            }
+            $progress->advance(count($ids));
+        });
+
         $progress->finish();
         $this->newLine();
         $this->info(sprintf(
             'В очередь "%s" поставлено задач: %d.',
             QueueName::DEFAULT,
-            count($products),
-
+            $dispatched,
         ));
     }
 }

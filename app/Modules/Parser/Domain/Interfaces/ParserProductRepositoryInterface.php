@@ -44,4 +44,13 @@ interface ParserProductRepositoryInterface
     public function getAll(): array;
 
     public function getAllId();
+
+    /**
+     * Обходит id доступных товаров чанками, не загружая все товары в память.
+     *
+     * @param callable(array<int> $ids): void $callback
+     */
+    public function chunkAvailableIds(int $count, callable $callback): void;
+
+    public function countAvailable(): int;
 }
