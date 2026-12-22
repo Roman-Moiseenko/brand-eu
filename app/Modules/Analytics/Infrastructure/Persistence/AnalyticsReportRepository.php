@@ -121,6 +121,50 @@ class AnalyticsReportRepository implements AnalyticsReportRepositoryInterface
         ];
     }
 
+    public function cartAdditions(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        $actions = Action::query()
+            ->where('action_type', 'cart_add')
+            ->where('entity_type', 'product')
+            ->where('is_bot', false)
+            ->whereBetween('occurred_at', [$from, $to])
+            ->whereNotNull('entity_id')
+            ->get(['entity_id', 'payload']);
+
+        $quantities = [];
+        foreach ($actions as $action) {
+            $entityId = (int) $action->entity_id;
+            $quantities[$entityId] = ($quantities[$entityId] ?? 0.0) + $this->resolveActionQuantity($action->payload);
+        }
+
+        if ($quantities === []) {
+            return [];
+        }
+
+        $names = Product::withTrashed()->whereIn('id', array_keys($quantities))->pluck('name', 'id')->all();
+
+        $rows = [];
+        foreach ($quantities as $entityId => $quantity) {
+            $rows[] = [
+                'name' => $names[$entityId] ?? ('#' . $entityId),
+                'quantity' => $quantity,
+            ];
+        }
+
+        usort($rows, fn(array $a, array $b) => $b['quantity'] <=> $a['quantity']);
+
+        return $rows;
+    }
+
+    private function resolveActionQuantity(?array $payload): float|int
+    {
+        if (is_array($payload) && isset($payload['quantity']) && is_numeric($payload['quantity'])) {
+            return (float) $payload['quantity'];
+        }
+
+        return 1;
+    }
+
     public function sources(DateTimeImmutable $from, DateTimeImmutable $to): array
     {
         $rows = Session::query()

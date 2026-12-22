@@ -30,4 +30,13 @@ interface CartAnalyticsRepositoryInterface
      * @return LengthAwarePaginator<int, array{product_id: int, name: string, cookie: int, storage: int, total: int}>
      */
     public function getProductsInCart(int $perPage = 20, int $page = 1): LengthAwarePaginator;
+
+    /**
+     * Действующие корзины для отчёта: незарегистрированные (guest) и
+     * зарегистрированные (client), по каждому товару — название и суммарное
+     * количество, отсортированные по убыванию количества.
+     *
+     * @return array{guest: array<int, array{name: string, quantity: float|int}>, client: array<int, array{name: string, quantity: float|int}>}
+     */
+    public function getCartTables(): array;
 }

@@ -12,6 +12,7 @@ use DateInterval;
 use DatePeriod;
 use DateTimeImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 /**
  * CartAnalyticsRepository — read-only агрегаты по корзинам.
@@ -90,5 +91,35 @@ class CartAnalyticsRepository implements CartAnalyticsRepositoryInterface
                 'storage' => (int) $row->storage,
                 'total' => (int) $row->total,
             ]);
+    }
+
+    public function getCartTables(): array
+    {
+        return [
+            'guest' => $this->cartTable('cart_cookie'),
+            'client' => $this->cartTable('cart_storage'),
+        ];
+    }
+
+    /**
+     * Товары действующей корзины (гостевая или зарегистрированная) с суммарным
+     * количеством, отсортированные по убыванию количества.
+     *
+     * @return array<int, array{name: string, quantity: float|int}>
+     */
+    private function cartTable(string $table): array
+    {
+        return DB::table($table)
+            ->join('products', 'products.id', '=', $table . '.product_id')
+            ->select('products.name')
+            ->selectRaw('SUM(' . $table . '.quantity) as quantity')
+            ->groupBy('products.id', 'products.name')
+            ->orderByDesc('quantity')
+            ->get()
+            ->map(fn($row) => [
+                'name' => $row->name,
+                'quantity' => (float) $row->quantity,
+            ])
+            ->all();
     }
 }

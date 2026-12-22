@@ -31,4 +31,15 @@ readonly class GetCartAnalyticsQuery
             'products' => $this->cartAnalyticsRepository->getProductsInCart($perPage, $page),
         ];
     }
+
+    /**
+     * Действующие корзины для отчёта: guest (незарегистрированные) и client
+     * (зарегистрированные), с названием товара и суммарным количеством.
+     *
+     * @return array{guest: array, client: array}
+     */
+    public function tables(): array
+    {
+        return $this->cartAnalyticsRepository->getCartTables();
+    }
 }

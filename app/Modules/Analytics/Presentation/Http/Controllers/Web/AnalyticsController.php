@@ -8,13 +8,14 @@ use App\Http\Controllers\Controller;
 use App\Modules\Analytics\Application\DTOs\Analytics\AnalyticsFilterData;
 use App\Modules\Analytics\Application\Queries\Report\GetActionsReportQuery;
 use App\Modules\Analytics\Application\Queries\Report\GetAudienceReportQuery;
+use App\Modules\Analytics\Application\Queries\Report\GetCartAdditionsQuery;
 use App\Modules\Analytics\Application\Queries\Report\GetDashboardReportQuery;
 use App\Modules\Analytics\Application\Queries\Report\GetFunnelReportQuery;
 use App\Modules\Analytics\Application\Queries\Report\GetPagesReportQuery;
 use App\Modules\Analytics\Application\Queries\Report\GetSearchReportQuery;
 use App\Modules\Analytics\Application\Queries\Report\GetSourcesReportQuery;
 use App\Modules\Cart\Application\Queries\GetCartAnalyticsQuery;
-use DateTimeImmutable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -29,14 +30,15 @@ use Inertia\Response;
 class AnalyticsController extends Controller
 {
     public function __construct(
-        private readonly GetDashboardReportQuery $dashboardReport,
-        private readonly GetSearchReportQuery   $searchReport,
-        private readonly GetPagesReportQuery    $pagesReport,
-        private readonly GetActionsReportQuery  $actionsReport,
-        private readonly GetSourcesReportQuery  $sourcesReport,
-        private readonly GetAudienceReportQuery $audienceReport,
-        private readonly GetFunnelReportQuery   $funnelReport,
-        private readonly GetCartAnalyticsQuery  $cartAnalytics,
+        private readonly GetDashboardReportQuery  $dashboardReport,
+        private readonly GetSearchReportQuery    $searchReport,
+        private readonly GetPagesReportQuery     $pagesReport,
+        private readonly GetActionsReportQuery   $actionsReport,
+        private readonly GetSourcesReportQuery   $sourcesReport,
+        private readonly GetAudienceReportQuery  $audienceReport,
+        private readonly GetFunnelReportQuery    $funnelReport,
+        private readonly GetCartAdditionsQuery   $cartAdditionsReport,
+        private readonly GetCartAnalyticsQuery   $cartAnalytics,
     ) {
     }
 
@@ -112,14 +114,19 @@ class AnalyticsController extends Controller
 
     public function cart(Request $request): Response
     {
-        $to = (new DateTimeImmutable('now'))->setTime(23, 59, 59);
-        $from = $to->modify('-29 days')->setTime(0, 0);
-
-        $perPage = max(1, (int) $request->query('size', 20));
-        $page = max(1, (int) $request->query('page', 1));
+        $filter = AnalyticsFilterData::validateAndCreate($request->all());
 
         return Inertia::render('Analytics/Cart/Index', [
-            'report' => $this->cartAnalytics->execute($from, $to, $perPage, $page),
+            'cartAdds' => $this->cartAdditionsReport->execute($filter),
         ]);
+    }
+
+    /**
+     * Действующие корзины (guest/client) для вкладок отчёта — загружаются
+     * через ajax при открытии соответствующей вкладки.
+     */
+    public function cartTables(): JsonResponse
+    {
+        return response()->json($this->cartAnalytics->tables());
     }
 }

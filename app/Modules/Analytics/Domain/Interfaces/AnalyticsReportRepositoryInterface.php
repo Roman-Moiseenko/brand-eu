@@ -28,6 +28,13 @@ interface AnalyticsReportRepositoryInterface
     /** Отчёт по действиям клиентов: totals по типам, корзина, избранное. */
     public function actions(DateTimeImmutable $from, DateTimeImmutable $to): array;
 
+    /**
+     * Товары, добавленные в корзину (action `cart_add`), с суммарным количеством.
+     *
+     * @return array<int, array{name: string, quantity: float|int}>
+     */
+    public function cartAdditions(DateTimeImmutable $from, DateTimeImmutable $to): array;
+
     /** Отчёт по источникам: sources, utm, конверсия. */
     public function sources(DateTimeImmutable $from, DateTimeImmutable $to): array;
 

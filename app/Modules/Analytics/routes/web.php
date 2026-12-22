@@ -27,4 +27,5 @@ Route::group([
     Route::get('/audience', [AnalyticsController::class, 'audience'])->name('audience');
     Route::get('/funnel', [AnalyticsController::class, 'funnel'])->name('funnel');
     Route::get('/cart', [AnalyticsController::class, 'cart'])->name('cart');
+    Route::get('/cart/tables', [AnalyticsController::class, 'cartTables'])->name('cart-tables');
 });
