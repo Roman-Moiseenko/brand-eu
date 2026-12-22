@@ -7,4 +7,14 @@
 })->purpose('Display an inspiring quote');*/
 
 
+// Очередь Redis (аналитика)
+use App\Modules\Shared\Domain\ValueObjects\QueueName;
 
+Schedule::command('queue:work redis --queue=' . QueueName::ANALYTICS . ' --max-time=50 --sleep=3')
+    ->everyMinute()
+    ->withoutOverlapping();
+
+// Очередь базы данных (по умолчанию + фото)
+Schedule::command('queue:work database --queue=' . QueueName::DEFAULT . ',' . QueueName::PHOTO .  'default,photo --max-time=50 --sleep=3')
+    ->everyMinute()
+    ->withoutOverlapping();

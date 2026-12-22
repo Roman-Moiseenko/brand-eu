@@ -35,7 +35,9 @@ final class TrackPageViewJob implements ShouldQueue
         public readonly int $visitorId,
         public readonly int $sessionId,
         public readonly bool $needGeo,
-    ) {}
+    ) {
+        $this->onConnection('redis');
+    }
 
     public function handle(
         ResolveGeoIpUseCase $resolveGeoIp,

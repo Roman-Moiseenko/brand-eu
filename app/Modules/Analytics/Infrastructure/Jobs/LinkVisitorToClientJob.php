@@ -14,6 +14,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 
+
 /**
  * LinkVisitorToClientJob — привязка посетителя к client_id после логина.
  *
@@ -30,7 +31,10 @@ final class LinkVisitorToClientJob implements ShouldQueue
     public function __construct(
         public readonly string $uuid,
         public readonly int $clientId,
-    ) {}
+    ) {
+
+        $this->onConnection('redis');
+    }
 
     public function handle(
         VisitorRepositoryInterface $visitors,
