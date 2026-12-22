@@ -6,6 +6,11 @@
         </div>
 
         <div class="mt-4 p-5 bg-white rounded-md shadow-sm">
+            <div class="text-sm text-slate-500 mb-3">Добавления в корзину за последние 30 дней</div>
+            <Chart type="line" :labels="dailyLabels" :datasets="dailyDatasets" :height="300" />
+        </div>
+
+        <div class="mt-4 p-5 bg-white rounded-md shadow-sm">
             <el-tabs v-model="activeTab" @tab-change="onTabChange">
                 <el-tab-pane label="Добавили в корзину" name="added">
                     <el-table :data="sortedCartAdds" header-cell-class-name="nordihome-header" style="width: 100%">
@@ -46,10 +51,11 @@
 import {computed, ref} from 'vue'
 import {Head} from '@inertiajs/vue3'
 import ru from 'element-plus/dist/locale/ru.mjs'
+import Chart from '@Comp/Analytics/Chart.vue'
 import {useCartCarts} from '@Res/composables/useCartCarts'
 
 const props = defineProps({
-    cartAdds: {type: Array, default: () => []},
+    report: {type: Object, required: true},
     title: {type: String, default: 'Корзина'},
 })
 
@@ -57,11 +63,22 @@ const activeTab = ref('added')
 
 const {guest, client, loading, load} = useCartCarts()
 
+const cartAdds = computed(() => props.report.items ?? [])
+
+const dailyLabels = computed(() => (props.report.daily ?? []).map(i => i.date))
+const dailyDatasets = computed(() => [{
+    label: 'Добавлено в корзину',
+    data: (props.report.daily ?? []).map(i => i.total),
+    borderColor: '#134e4a',
+    backgroundColor: '#134e4a',
+    tension: 0.3,
+}])
+
 function sortByQuantity(rows: {name: string, quantity: number}[]) {
     return [...rows].sort((a, b) => b.quantity - a.quantity)
 }
 
-const sortedCartAdds = computed(() => sortByQuantity(props.cartAdds as any[]))
+const sortedCartAdds = computed(() => sortByQuantity(cartAdds.value))
 const sortedGuest = computed(() => sortByQuantity(guest.value))
 const sortedClient = computed(() => sortByQuantity(client.value))
 

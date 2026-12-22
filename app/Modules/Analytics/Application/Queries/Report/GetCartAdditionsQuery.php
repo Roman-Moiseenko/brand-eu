@@ -21,10 +21,16 @@ readonly class GetCartAdditionsQuery
     }
 
     /**
-     * @return array<int, array{name: string, quantity: float|int}>
+     * @return array{daily: array<int, array{date: string, total: float|int}>, items: array<int, array{name: string, quantity: float|int}>}
      */
     public function execute(AnalyticsFilterData $filter): array
     {
-        return $this->reports->cartAdditions($filter->getFrom(), $filter->getTo());
+        $from = $filter->getFrom();
+        $to = $filter->getTo();
+
+        return [
+            'daily' => $this->reports->cartAdditionsDaily($from, $to),
+            'items' => $this->reports->cartAdditions($from, $to),
+        ];
     }
 }

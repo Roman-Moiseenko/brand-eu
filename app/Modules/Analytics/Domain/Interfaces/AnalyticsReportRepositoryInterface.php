@@ -35,6 +35,13 @@ interface AnalyticsReportRepositoryInterface
      */
     public function cartAdditions(DateTimeImmutable $from, DateTimeImmutable $to): array;
 
+    /**
+     * Добавления в корзину (action `cart_add`) по дням для графика.
+     *
+     * @return array<int, array{date: string, total: float|int}>
+     */
+    public function cartAdditionsDaily(DateTimeImmutable $from, DateTimeImmutable $to): array;
+
     /** Отчёт по источникам: sources, utm, конверсия. */
     public function sources(DateTimeImmutable $from, DateTimeImmutable $to): array;
 

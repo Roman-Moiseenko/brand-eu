@@ -117,7 +117,7 @@ class AnalyticsController extends Controller
         $filter = AnalyticsFilterData::validateAndCreate($request->all());
 
         return Inertia::render('Analytics/Cart/Index', [
-            'cartAdds' => $this->cartAdditionsReport->execute($filter),
+            'report' => $this->cartAdditionsReport->execute($filter),
         ]);
     }
 

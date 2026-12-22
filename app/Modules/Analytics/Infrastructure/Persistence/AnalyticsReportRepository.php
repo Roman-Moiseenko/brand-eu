@@ -14,6 +14,8 @@ use App\Modules\Analytics\Infrastructure\Models\Visitor;
 use App\Modules\Catalog\Infrastructure\Models\Category;
 use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Modules\Content\Infrastructure\Models\Post;
+use DateInterval;
+use DatePeriod;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -154,6 +156,39 @@ class AnalyticsReportRepository implements AnalyticsReportRepositoryInterface
         usort($rows, fn(array $a, array $b) => $b['quantity'] <=> $a['quantity']);
 
         return $rows;
+    }
+
+    public function cartAdditionsDaily(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        $actions = Action::query()
+            ->where('action_type', 'cart_add')
+            ->where('entity_type', 'product')
+            ->where('is_bot', false)
+            ->whereBetween('occurred_at', [$from, $to])
+            ->get(['occurred_at', 'payload']);
+
+        $totals = [];
+        foreach ($actions as $action) {
+            $date = $action->occurred_at->format('Y-m-d');
+            $totals[$date] = ($totals[$date] ?? 0.0) + $this->resolveActionQuantity($action->payload);
+        }
+
+        $period = new DatePeriod(
+            $from->setTime(0, 0),
+            new DateInterval('P1D'),
+            $to->modify('+1 day')->setTime(0, 0),
+        );
+
+        $result = [];
+        foreach ($period as $date) {
+            $key = $date->format('Y-m-d');
+            $result[] = [
+                'date' => $key,
+                'total' => $totals[$key] ?? 0.0,
+            ];
+        }
+
+        return $result;
     }
 
     private function resolveActionQuantity(?array $payload): float|int
