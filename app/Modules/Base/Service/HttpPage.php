@@ -175,10 +175,6 @@ class HttpPage
                 $this->parsdomains[] = $_url;
             }
             try {
-
-
-
-
                 curl_setopt($curl, CURLOPT_URL, $_url . $url);
                 curl_setopt($curl, CURLOPT_FOLLOWLOCATION, 1);
                 curl_setopt($curl, CURLOPT_TIMEOUT, 60);
@@ -194,10 +190,8 @@ class HttpPage
                 curl_setopt($curl, CURLOPT_COOKIEJAR, $cookieFile);
                 curl_setopt($curl, CURLOPT_COOKIEFILE, $cookieFile);
 
-
-                if ($withProxy && !empty($this->parser->proxy_ip) && $this->parser->with_proxy) {
+                if ($withProxy && !empty($this->parser->proxy_ip)) {
                     //dd($this->parser->proxy_user);
-
                     curl_setopt($curl, CURLOPT_PROXY, $this->parser->proxy_ip);
                     curl_setopt($curl, CURLOPT_PROXYUSERPWD, $this->parser->proxy_user);
                 }

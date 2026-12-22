@@ -32,7 +32,7 @@ class NBParserService implements ParserServiceInterface
     }
     public function getListCategories(): array
     {
-        $page = $this->httpPage->getPage(self::URL_CATEGORIES, '', true, false);
+        $page = $this->httpPage->getPage(self::URL_CATEGORIES, '', false, false);
         $pattern = '/<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/s';
         if (! preg_match($pattern, $page, $matches)) {
             throw new \Exception('Тег __NEXT_DATA__ не найден на странице.');
