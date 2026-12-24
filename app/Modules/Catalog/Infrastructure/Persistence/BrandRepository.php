@@ -130,17 +130,6 @@ class BrandRepository implements BrandRepositoryInterface
         return $model->id;
     }
 
-    public function getNbId(): int
-    {
-        $model = Brand::where('name', BrandEntity::NB)->first();
-
-        if (!$model) {
-            throw new ModelNotFoundException("Brand '" . BrandEntity::NB . "' not found");
-        }
-
-        return $model->id;
-    }
-
     public function existsSlug(string $slug, ?int $excludeId = null): bool
     {
         $query = Brand::where('slug', $slug);

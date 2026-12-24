@@ -18,7 +18,7 @@ class SalomonParserService implements ParserServiceInterface
         // TODO: Implement addCategory() method.
     }
 
-    public function GetListProductsByCategory(string $categoryUrl): array
+    public function getListProductsByCategory(string $categoryUrl): array
     {
         // TODO: Implement GetListProductsByCategory() method.
     }

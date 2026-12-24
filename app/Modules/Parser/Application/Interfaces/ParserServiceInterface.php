@@ -28,7 +28,7 @@ interface ParserServiceInterface
      * @param string $categoryUrl
      * @return array
      */
-    public function GetListProductsByCategory(string $categoryUrl): array;
+    public function getListProductsByCategory(string $categoryUrl): array;
 
     /**
      * На основе спарсенных данных создает Product и ParserProduct

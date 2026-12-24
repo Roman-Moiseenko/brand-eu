@@ -1,6 +1,9 @@
 <?php
 
 namespace App\Modules\Parser\Infrastructure\Services;
+use App\Modules\Base\Service\HttpPage;
+use App\Modules\Catalog\Application\Actions\Modification\FindModificationByProduct;
+use App\Modules\Catalog\Application\Services\CreateModificationByProductService;
 use App\Modules\Catalog\Application\Services\ModificationValuesResolver;
 use App\Modules\Catalog\Domain\Entities\ModificationEntity;
 use App\Modules\Catalog\Domain\Entities\ProductEntity;
@@ -16,22 +19,27 @@ use Symfony\Component\DomCrawler\Crawler;
 
 class BabolatParserService implements ParserServiceInterface
 {
-    private const string URL_CATEGORIES = 'https://babolat-tenis.pl';
+    public const string URL_CATEGORIES = 'https://babolat-tenis.pl';
 
     public function __construct(
+        private readonly HttpPage $httpPage,
         private readonly CategoryParserService           $categoryParser,
         private readonly ProductListParserService        $productListParser,
         private readonly ProductParserService            $productParser,
         private readonly ModificationRepositoryInterface $modificationRepository,
-        private readonly AttributeRepositoryInterface    $attributeRepository,
+    //    private readonly AttributeRepositoryInterface    $attributeRepository,
         private readonly ModificationValuesResolver      $modificationValuesResolver,
+        private readonly CreateModificationByProductService $createModificationService,
+        private readonly FindModificationByProduct $findModificationByProduct,
     )
     {
     }
 
     public function getListCategories(): array
     {
-        $crawler = new Crawler($this->html(self::URL_CATEGORIES));
+        $page = $this->httpPage->getPage(self::URL_CATEGORIES, '', false, false);
+
+        $crawler = new Crawler($this->html(self::URL_CATEGORIES)); //MAINDO заменить на $page
         $menu = [];
 
         // 1-й уровень
@@ -90,10 +98,12 @@ class BabolatParserService implements ParserServiceInterface
         return $this->categoryParser->add($categoryData, $parent_id);
     }
 
-    public function GetListProductsByCategory(string $categoryUrl): array
+    public function getListProductsByCategory(string $categoryUrl): array
     {
         $categoryUrl = $this->toAbsoluteUrl($categoryUrl);
 
+        return $this->productListParser->execute($categoryUrl);
+        /*
         return $this->productListParser->list(
             $categoryUrl,
             function(string $url) {
@@ -104,21 +114,20 @@ class BabolatParserService implements ParserServiceInterface
                 ];
             }
         );
+        */
     }
 
     public function GetParserProduct($productData, $categoryId):? ProductEntity
     {
-       // \Log::info(json_encode($productData));
-
         $url = is_array($productData) ? $productData[0] : $productData;
         $productEntity =  $this->parserProduct($url, $categoryId);
         if (is_null($productEntity)) return null; //FixMe Данные не считываются - сделать лог
         if (is_array($productData)) { //Товаров несколько, они по цветам
 
             //Ищем модификацию по базовому товару. Если её ещё нет — создаём по атрибуту "Цвет"
-            $modification = $this->modificationByProduct($productEntity->id);
+            $modification = $this->findModificationByProduct->execute($productEntity->id);
             if ($modification === null) {
-                $modification = $this->createModificationByColor($productEntity);
+                $modification = $this->createModificationService->byColor($productEntity);
             }
 
             for ($index = 1; $index < count($productData); $index++) {
@@ -174,51 +183,7 @@ class BabolatParserService implements ParserServiceInterface
 
         $this->productParser->availability($decoded, $sizes, $parserProductId);
     }
-    /**
-     * Найти модификацию, в которую уже входит товар. Если товар не в модификации — null.
-     */
-    private function modificationByProduct(int $productId): ?ModificationEntity
-    {
-        $viewData = $this->modificationRepository->findViewDataByProductId($productId);
 
-        return $viewData === null
-            ? null
-            : $this->modificationRepository->getById($viewData->id);
-    }
-
-    /**
-     * Создать модификацию по атрибуту "Цвет" и добавить в неё базовый товар.
-     */
-    private function createModificationByColor(ProductEntity $product): ?ModificationEntity
-    {
-        // Повторный прогон парсера: модификация с именем товара уже могла быть
-        // создана ранее, но не нашлась по product_id (товар пересоздан/связь потеряна).
-        $existing = $this->modificationRepository->findByName($product->name);
-        if ($existing !== null) {
-            return $existing;
-        }
-
-        $color = $this->attributeRepository->findByName(AttributeName::COLOR);
-        if ($color === null || $color->id === null) {
-            return null;
-        }
-
-        $attributes = [$color->id];
-
-        $entity = ModificationEntity::create(
-            name: $product->name,
-            attributes: $attributes,
-        );
-
-        $values = $this->modificationValuesResolver->forProduct(
-            productId: $product->id,
-            attributes: $attributes,
-        );
-
-        $entity->addProduct($product->id, $values->toArray(), primary: true);
-
-        return $this->modificationRepository->save($entity);
-    }
 
     public function GetSizeLinks(string $productUrl): array
     {

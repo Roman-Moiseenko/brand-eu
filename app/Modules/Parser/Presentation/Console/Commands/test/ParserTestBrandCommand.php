@@ -44,7 +44,7 @@ class ParserTestBrandCommand extends Command
         $categories = $categoryRepository->getActiveLeaves($brand->id);  //быстрая операция, запрос в БД
         foreach ($categories as $category) {
             $this->info('Категория ' . $category->nameRu);
-            $products = $parser->GetListProductsByCategory($category->url);
+            $products = $parser->getListProductsByCategory($category->url);
             foreach ($products as $product) {
                 $productEntity = $parser->GetParserProduct($product, $category->id);
                 dd($productEntity);

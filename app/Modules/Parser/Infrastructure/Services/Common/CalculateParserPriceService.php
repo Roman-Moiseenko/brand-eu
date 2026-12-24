@@ -5,12 +5,14 @@ namespace App\Modules\Parser\Infrastructure\Services\Common;
 use App\Modules\Accounting\Application\Actions\ProductPrice\SetPriceUseCase;
 use App\Modules\Accounting\Application\DTOs\ProductPrice\SetProductPriceData;
 use App\Modules\Accounting\Domain\ValueObjects\PriceType;
+use App\Modules\Setting\Entity\Settings;
 
 readonly class CalculateParserPriceService
 {
 
     public function __construct(
         private SetPriceUseCase $setPriceUseCase,
+        private Settings $settings,
     )
     {
 
@@ -24,9 +26,14 @@ readonly class CalculateParserPriceService
      */
     public function execute(float $priceSell, int $productId, ?int $currency = null): void
     {
-        $retail = (int)ceil($priceSell * 30);
-        $minimal = (int)ceil($priceSell * 23);
-        $cost = (int)ceil($priceSell * 23);
+        //TODO получаем бренд по $productId
+        // $ratioRetail умножаем на коэфициент из бренда
+
+        $ratioRetail = $this->settings->parser->parser_coefficient;
+        $ratioCost = $this->settings->parser->parser_cost;
+        $retail = (int)ceil($priceSell * $ratioRetail);
+        $minimal = (int)ceil($priceSell * $ratioCost);
+        $cost = (int)ceil($priceSell * $ratioCost);
 
 
         $dto = new SetProductPriceData($productId, $retail, PriceType::RETAIL);

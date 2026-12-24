@@ -79,7 +79,7 @@ class NBParserService implements ParserServiceInterface
         return true;
     }
 
-    public function GetListProductsByCategory(string $categoryUrl): array
+    public function getListProductsByCategory(string $categoryUrl): array
     {
         $url = self::URL_CATEGORIES . '/' . $categoryUrl;
 

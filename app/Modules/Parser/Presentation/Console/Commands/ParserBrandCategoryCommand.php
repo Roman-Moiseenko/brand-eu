@@ -16,9 +16,9 @@ class ParserBrandCategoryCommand extends Command
     public function handle(BrandRepositoryInterface $brandRepository): void
     {
         $this->info('Парсим категории');
-        $brands = $brandRepository->getAll();
-        $this->info('Найдено брендов ' . count($brands));
-        // $brands[] = $brandRepository->getByName('Babolat');
+       // $brands = $brandRepository->getAll();
+       // $this->info('Найдено брендов ' . count($brands));
+        $brands[] = $brandRepository->getByName('Yonex');
         foreach ($brands as $brand) {
             if (is_null($brand->parserClass)) continue;
 
@@ -26,6 +26,7 @@ class ParserBrandCategoryCommand extends Command
             $categories = $parser->getListCategories(); //Долгая операция
             $this->info('brand ' . $brand->name);
 
+            //dd($categories);
             foreach ($categories as $category) {
                 $parser->addCategory($category);
                 $this->info('category Добавлена');

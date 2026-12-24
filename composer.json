@@ -39,7 +39,8 @@
         "symfony/css-selector": "^8.1",
         "symfony/dom-crawler": "^8.1",
         "tightenco/ziggy": "^v2.4.1",
-        "webklex/laravel-imap": "^6.1"
+        "webklex/laravel-imap": "^6.1",
+        "ext-libxml": "*"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^v3.14.7",

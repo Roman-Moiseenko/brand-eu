@@ -8,6 +8,9 @@
                     <el-form-item label="Внутренний курс злота - коэффициент наценки на стоимость" label-position="top">
                         <el-input v-model="form.parser_coefficient" :formatter="val => func.MaskFloat(val)"  style="width: 150px;"/>
                     </el-form-item>
+                    <el-form-item label="Закупочный курс злота - для оценки себестоимости" label-position="top">
+                        <el-input v-model="form.parser_cost" :formatter="val => func.MaskFloat(val)"  style="width: 150px;"/>
+                    </el-form-item>
                     <el-form-item label="Минимальная стоимость доставки" label-position="top">
                         <el-input v-model="form.parser_delivery" :formatter="val => func.MaskInteger(val)" style="width: 300px;"/>
                     </el-form-item>
@@ -98,6 +101,7 @@ const props = defineProps({
 const form = reactive({
     slug: 'parser',
     parser_coefficient: props.parser.parser_coefficient,
+    parser_cost: props.parser.parser_cost,
     parser_delivery: props.parser.parser_delivery,
     cost_weight: props.parser.cost_weight,
     cost_weight_fragile: props.parser.cost_weight_fragile,

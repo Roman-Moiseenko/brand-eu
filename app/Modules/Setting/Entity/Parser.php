@@ -6,6 +6,7 @@ namespace App\Modules\Setting\Entity;
 class Parser extends AbstractSetting
 {
     public float $parser_coefficient = 0; //Фиксированный курс
+    public float $parser_cost = 23; //Курс для закупа
     public int $parser_delivery = 0;
     public int $cost_weight = 0;
     public int $cost_weight_fragile = 0;

@@ -30,7 +30,7 @@ class LoadParserProductsJob implements ShouldQueue
         $brand = $brandRepository->getById($this->brandId);
         $parser = $brand->parser();
 
-        $products = $parser->GetListProductsByCategory($this->urlCategory);
+        $products = $parser->getListProductsByCategory($this->urlCategory);
         foreach ($products as $product) {
             if ($product === null || $product === '' || $product === []) {
                 logger()->warning('Parser returned empty product', [

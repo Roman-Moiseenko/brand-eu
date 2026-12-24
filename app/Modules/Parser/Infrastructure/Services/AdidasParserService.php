@@ -3,6 +3,7 @@
 namespace App\Modules\Parser\Infrastructure\Services;
 
 use App\Modules\Base\Service\HttpPage;
+use App\Modules\Catalog\Domain\Entities\ProductEntity;
 use App\Modules\Catalog\Domain\Interfaces\BrandRepositoryInterface;
 use App\Modules\Parser\Application\Actions\Category\CreateParserCategoryUseCase;
 use App\Modules\Parser\Application\DTOs\Category\ParserCategoryCreateData;
@@ -43,13 +44,14 @@ class AdidasParserService implements ParserServiceInterface
         return false;
     }
 
-    public function GetListProductsByCategory(string $categoryUrl): array
+    public function getListProductsByCategory(string $categoryUrl): array
     {
         return [];
     }
 
-    public function GetParserProduct($productData, $categoryId)
+    public function GetParserProduct($productData, $categoryId):? ProductEntity
     {
+        return null;
     }
 
     public function GetAvailability($url, $parserProductId): void

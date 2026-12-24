@@ -33,8 +33,6 @@ interface BrandRepositoryInterface
 
     public function getIkeaId(): int;
 
-    public function getNbId(): int;
-
     public function moveUp(int $id): void;
 
     public function moveDown(int $id): void;
