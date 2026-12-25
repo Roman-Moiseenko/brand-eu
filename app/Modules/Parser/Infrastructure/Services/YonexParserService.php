@@ -91,7 +91,7 @@ class YonexParserService implements ParserServiceInterface
         if (is_array($productData)) { //Товаров несколько, они по цветам
 
             //Ищем модификацию по базовому товару. Если её ещё нет — создаём по атрибуту "Цвет"
-            $modification = $this->findModificationByProduct->create($productEntity->id);
+            $modification = $this->findModificationByProduct->execute($productEntity->id);
             if ($modification === null) {
                 $modification = $this->createModificationService->byColor($productEntity);
             }

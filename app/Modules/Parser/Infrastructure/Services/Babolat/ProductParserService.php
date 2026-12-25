@@ -3,30 +3,24 @@
 namespace App\Modules\Parser\Infrastructure\Services\Babolat;
 
 use App\Modules\Base\Service\TranslateService;
-use App\Modules\Catalog\Application\Actions\Product\EditPage\SetProductSizesUseCase;
-use App\Modules\Catalog\Application\DTOs\Product\EditPage\UpdateProductSizesData;
 use App\Modules\Catalog\Application\Services\AttachVariantAttributeService;
 use App\Modules\Catalog\Domain\Entities\AttributeVariantEntity;
 use App\Modules\Catalog\Domain\Entities\ProductEntity;
-use App\Modules\Catalog\Domain\Entities\ProductSizeEntity;
 use App\Modules\Catalog\Domain\Interfaces\AttributeRepositoryInterface;
 use App\Modules\Catalog\Domain\Interfaces\ProductRepositoryInterface;
-use App\Modules\Catalog\Domain\Interfaces\ProductSizeRepositoryInterface;
-use App\Modules\Catalog\Domain\Interfaces\SizeGridRepositoryInterface;
 use App\Modules\Catalog\Domain\ValueObjects\AttributeName;
 use App\Modules\Catalog\Domain\ValueObjects\Code;
 use App\Modules\Parser\Application\Actions\ParserLog\CreateParserLogUseCase;
 use App\Modules\Parser\Application\DTOs\ParserLog\ParserLogCreateData;
 use App\Modules\Parser\Domain\Entities\ParserProductEntity;
-use App\Modules\Parser\Domain\Entities\ParserProductSizeEntity;
 use App\Modules\Parser\Domain\Interfaces\ParserCategoryRepositoryInterface;
 use App\Modules\Parser\Domain\Interfaces\ParserProductRepositoryInterface;
 use App\Modules\Parser\Domain\ValueObjects\ParserStatus;
 use App\Modules\Parser\Domain\ValueObjects\PriceChangePayload;
 use App\Modules\Parser\Infrastructure\Jobs\LoadPublishedProductJob;
-use App\Modules\Parser\Infrastructure\Mappers\SizeMapper;
 use App\Modules\Parser\Infrastructure\Services\Common\CalculateParserPriceService;
 use App\Modules\Parser\Infrastructure\Services\Common\PhotosProductService;
+use App\Modules\Parser\Infrastructure\Services\Common\ProductSizesService;
 use App\Modules\Shared\Domain\ValueObjects\QueueName;
 use App\Modules\Shared\Domain\ValueObjects\Slug;
 
@@ -36,15 +30,12 @@ readonly class ProductParserService
         private ParserProductRepositoryInterface  $parserProductRepository,
         private ParserCategoryRepositoryInterface $parserCategoryRepository,
         private ProductRepositoryInterface        $productRepository,
-        private ProductSizeRepositoryInterface    $productSizeRepository,
-        private SizeGridRepositoryInterface       $sizeGridRepository,
         private TranslateService                  $translateService,
-        private SetProductSizesUseCase            $setProductSizesUseCase,
-        private SizeMapper                        $sizeMapper,
         private CalculateParserPriceService       $calculate,
         private AttachVariantAttributeService     $attachVariantAttributeService,
         private AttributeRepositoryInterface      $attributeRepository,
         private PhotosProductService              $photosProductService,
+        private ProductSizesService               $productSizesService,
         private CreateParserLogUseCase            $createParserLogUseCase,
     )
     {
@@ -111,43 +102,12 @@ readonly class ProductParserService
         //Устанавливаем цвет, как атрибут, если есть
         if (!empty($color)) $this->attachVariantAttributeService->execute($product->id, [$color], AttributeName::color());
 
-        $sizesForParser = [];
-
-        if (!is_null($category->sizeGridId)) {
-            $dto = new UpdateProductSizesData($product->id, $category->sizeGridId);
-            $this->setProductSizesUseCase->execute($dto);
-
-            //Отключаем все размеры товара — по умолчанию все варианты сетки неактивны
-            $grid = $this->sizeGridRepository->getById($category->sizeGridId);
-            $desiredActive = [];
-            foreach ($grid->getCombinations() as $values) {
-                $desiredActive[ProductSizeEntity::keyFromValues($values)] = false;
-            }
-
-            $dimensionCode = $grid->dimensions[0]->code ?? 'size';
-            $productSizes = $this->productSizeRepository->getByProductId($product->id);
-
-            foreach ($sizes as $size) {
-                $sizeProduct = $this->sizeMapper->map($size); //через Mapping получаем размер по нашей сетке
-                //Находим размер товара и включаем его
-                $sizeEntity = null;
-                foreach ($productSizes as $productSize) {
-                    if (($productSize->values[$dimensionCode] ?? null) === $sizeProduct) {
-                        $sizeEntity = $productSize;
-                        break;
-                    }
-                }
-                if ($sizeEntity === null) continue;
-                $desiredActive[$sizeEntity->key()] = true;
-                $sizesForParser[] = ParserProductSizeEntity::create(
-                   productSizeId: $sizeEntity->id,
-                    sizeOriginal: $size,
-                    size: $sizeProduct,
-                );
-            }
-            //Применяем размерный ряд: включены только спарсенные размеры
-            $this->productSizeRepository->rebuildForProduct($product->id, $grid, $desiredActive);
-        }
+        //Размерная сетка (общий сервис)
+        $sizesForParser = $this->productSizesService->build(
+            $product->id,
+            $category->sizeGridId,
+            array_map(fn (string $size) => ['size' => $size], $sizes),
+        );
 
         //Устанавливаем цену розницы и закупку
         $this->calculate->execute($decoded['price_without_reduction'], $product->id);
@@ -213,93 +173,15 @@ readonly class ProductParserService
             : null;
 
         if ($category !== null && !is_null($category->sizeGridId)) {
-            $grid = $this->sizeGridRepository->getById($category->sizeGridId);
+            $reconciled = $this->productSizesService->reconcile(
+                productId: $product->id,
+                sizeGridId: $category->sizeGridId,
+                parserSizes: $parserProduct->sizes,
+                sizes: array_map(fn (string $size) => ['size' => $size], $sizes),
+            );
 
-            //Гарантируем наличие вариантов размеров товара (если они были удалены)
-            $this->setProductSizesUseCase->execute(new UpdateProductSizesData($product->id, $category->sizeGridId));
-
-            //Все варианты сетки по умолчанию неактивны
-            $desiredActive = [];
-            foreach ($grid->getCombinations() as $values) {
-                $desiredActive[ProductSizeEntity::keyFromValues($values)] = false;
-            }
-
-            $dimensionCode = $grid->dimensions[0]->code ?? 'size';
-            $productSizes = $this->productSizeRepository->getByProductId($product->id);
-
-            //Индекс существующих размеров парсера по каноническому ключу
-            $existingByKey = [];
-            foreach ($parserProduct->sizes as $existingSize) {
-                if ($existingSize->values !== []) {
-                    $existingByKey[ProductSizeEntity::keyFromValues($existingSize->values)] = $existingSize;
-                }
-            }
-
-            $sizesForParser = [];
-            $processedKeys = [];
-
-            foreach ($sizes as $size) {
-                $sizeProduct = $this->sizeMapper->map($size);
-
-                $sizeEntity = null;
-                foreach ($productSizes as $productSize) {
-                    if (($productSize->values[$dimensionCode] ?? null) === $sizeProduct) {
-                        $sizeEntity = $productSize;
-                        break;
-                    }
-                }
-                if ($sizeEntity === null) {
-                    continue;
-                }
-
-                $key = $sizeEntity->key();
-                $processedKeys[$key] = true;
-                $desiredActive[$key] = true;
-
-                if (isset($existingByKey[$key])) {
-                    /** @var ParserProductSizeEntity $parserSize */
-                    $parserSize = $existingByKey[$key];
-                    if ($parserSize->available !== true) {
-                        $availabilityChanged = true;
-                    }
-                    $parserSize->available = true;
-                    $parserSize->sizeOriginal = $size;
-                    $parserSize->size = $sizeProduct;
-                    $sizesForParser[] = $parserSize;
-                } else {
-                    //Появился новый размер — добавляем в парсер-товар
-                    $availabilityChanged = true;
-                    $sizesForParser[] = ParserProductSizeEntity::create(
-                        productSizeId: $sizeEntity->id,
-                        sizeOriginal: $size,
-                        size: $sizeProduct,
-                    );
-                }
-            }
-
-            //Отключаем размеры, которых больше нет в $sizes
-            foreach ($parserProduct->sizes as $existingSize) {
-                if ($existingSize->values === []) {
-                    $sizesForParser[] = $existingSize;
-                    continue;
-                }
-
-                $key = ProductSizeEntity::keyFromValues($existingSize->values);
-                if (isset($processedKeys[$key])) {
-                    continue; //уже обработан выше
-                }
-
-                if ($existingSize->available !== false) {
-                    $availabilityChanged = true;
-                }
-                $existingSize->available = false;
-                $sizesForParser[] = $existingSize;
-            }
-
-            $parserProduct->sizes = $sizesForParser;
-
-            //Применяем размерный ряд товара
-            $this->productSizeRepository->rebuildForProduct($product->id, $grid, $desiredActive);
+            $parserProduct->sizes = $reconciled['sizes'];
+            $availabilityChanged = $reconciled['changed'];
         }
 
         //Проверить цену Base и Sell и если изменилась, то изменить в $parserProduct и пересчитать в $product

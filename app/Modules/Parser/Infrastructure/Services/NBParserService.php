@@ -112,12 +112,15 @@ class NBParserService implements ParserServiceInterface
     }
     private function getQueries(string $data)
     {
+        //\Log::warning($data);
+
         $begin = strpos($data, '<script id="__NEXT_DATA__" type="application/json">');
         $text = substr($data, $begin + strlen('<script id="__NEXT_DATA__" type="application/json">'));
         $end = strpos($text, '</script>');
         $newData = substr($text, 0, $end);
         $array = json_decode($newData, true);
 
+     //   \Log::warning('getQueries', [$array]);
         try {
             return $array['props']['pageProps']['dehydratedState']['queries'];
         } catch (\Throwable $e) {
@@ -130,9 +133,12 @@ class NBParserService implements ParserServiceInterface
 
     public function GetParserProduct($productData, $categoryId):? ProductEntity
     {
+        $url = str_starts_with($productData, 'http')
+            ? $productData
+            : self::URL_CATEGORIES . '/' . ltrim($productData, '/');
 
-        $url = self::URL_CATEGORIES . '/' . $productData;
         $data = $this->httpPage->getPage($url, '', false);
+
         $queries = $this->getQueries($data);
         $decoded = [];
         foreach ($queries as $query) {
