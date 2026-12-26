@@ -77,15 +77,24 @@ readonly class ProductParserService
         }
         //Проверяем цвет в названии товара, и по возможности добавляем
         $attributeColor = $this->attributeRepository->findByName(AttributeName::COLOR);
-        $variants = array_map(function (AttributeVariantEntity $entity) {
+        $variants = array_values(array_unique(array_map(function (AttributeVariantEntity $entity) {
             return $entity->name;
-        }, $attributeColor->variants);
+        }, $attributeColor->variants)));
         if ($variants !== []) {
-            $pattern = '/' . implode('|', array_map(
-                fn (string $variant) => preg_quote($variant, '/'),
-                $variants
-            )) . '/iu';
-            if (!preg_match($pattern, $name, $m)) {
+            $nameHasColor = false;
+            // Паттерн собирается чанками: один большой регэксп может превысить лимит PCRE
+            // (~64 КБ) и вызвать "regular expression is too large".
+            foreach (array_chunk($variants, 200) as $chunk) {
+                $pattern = '/' . implode('|', array_map(
+                    fn (string $variant) => preg_quote($variant, '/'),
+                    $chunk
+                )) . '/iu';
+                if (preg_match($pattern, $name, $m)) {
+                    $nameHasColor = true;
+                    break;
+                }
+            }
+            if (!$nameHasColor) {
                 $name = $name . ', ' . $color;
             }
         }

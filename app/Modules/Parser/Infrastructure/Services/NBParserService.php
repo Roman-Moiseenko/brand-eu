@@ -89,18 +89,23 @@ class NBParserService implements ParserServiceInterface
         }, $dataProducts);
     }
 
-    private function parserProductsByUrl(string $url, bool $is_first_page = true)
+    private function parserProductsByUrl(string $url, bool $is_first_page = true): array
     {
         $data = $this->httpPage->getPage($url, '', false);
         $queries = $this->getQueries($data);
-        $data = [];
+        $decoded = [];
         foreach ($queries as $query) {
             if (isset($query['state']['data']['products']))
-                $data = $query['state']['data']['products'];
+                $decoded = $query['state']['data']['products'];
         }
-        $products = $data['items'];
+
+        if (empty($decoded['items']) || !is_array($decoded['items'])) {
+            return [];
+        }
+
+        $products = $decoded['items'];
         if (!$is_first_page) return $products; //Уже обрабатывается пагинация
-        $pagination = $data['pagination']['lastPage'];
+        $pagination = (int) ($decoded['pagination']['lastPage'] ?? 1);
         for ($i = 2; $i <= $pagination; $i++) {
             $products = array_merge(
                 $products,
@@ -110,24 +115,34 @@ class NBParserService implements ParserServiceInterface
 
         return $products;
     }
-    private function getQueries(string $data)
+    private function getQueries(string $data): array
     {
-        //\Log::warning($data);
+        $marker = '<script id="__NEXT_DATA__" type="application/json">';
+        $begin = strpos($data, $marker);
 
-        $begin = strpos($data, '<script id="__NEXT_DATA__" type="application/json">');
-        $text = substr($data, $begin + strlen('<script id="__NEXT_DATA__" type="application/json">'));
-        $end = strpos($text, '</script>');
-        $newData = substr($text, 0, $end);
-        $array = json_decode($newData, true);
-
-     //   \Log::warning('getQueries', [$array]);
-        try {
-            return $array['props']['pageProps']['dehydratedState']['queries'];
-        } catch (\Throwable $e) {
-            Log::info(json_encode($array['props']['pageProps']));
+        if ($begin === false) {
+            Log::warning('NBParser: __NEXT_DATA__ not found', ['preview' => mb_substr($data, 0, 300)]);
             return [];
         }
 
+        $text = substr($data, $begin + strlen($marker));
+        $end = strpos($text, '</script>');
+
+        if ($end === false) {
+            Log::warning('NBParser: closing </script> tag not found');
+            return [];
+        }
+
+        $array = json_decode(substr($text, 0, $end), true);
+
+        if (!is_array($array)) {
+            Log::warning('NBParser: invalid JSON in __NEXT_DATA__', [
+                'json_error' => json_last_error_msg(),
+            ]);
+            return [];
+        }
+
+        return $array['props']['pageProps']['dehydratedState']['queries'] ?? [];
     }
 
 
