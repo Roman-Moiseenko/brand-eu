@@ -36,22 +36,23 @@ class TestParserCommand extends Command
               $product = $babolatParserService->GetParserProduct($url, $categoryId);
               $this->info($product->name ?? 'Ошибка загрузки');
 
+*/
 
         $this->info('Yonex Babolat');
         $url = 'https://www.yonex.pl/badminton/obuwie-do-badmintona/65-z4-men-va-silver-navy';
         $categoryId = 800;
         $product = $yonexParserService->GetParserProduct($url, $categoryId);
         $this->info($product->name ?? 'Ошибка загрузки');
-        $categories = $categoryRepository->getActiveLeaves($brand->id);  //быстрая операция, запрос в БД
+        /*      $categories = $categoryRepository->getActiveLeaves($brand->id);  //быстрая операция, запрос в БД
 
 
-        foreach ($categories as $category) {
-            $urls = $yonexParserService->getListProductsByCategory($category->url);
+              foreach ($categories as $category) {
+                  $urls = $yonexParserService->getListProductsByCategory($category->url);
 
-            dd($urls);
-        }
+                  dd($urls);
+              }
 
-*/
+      */
         //dd($cats);
 
     }
