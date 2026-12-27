@@ -4,6 +4,8 @@ namespace App\Modules\Parser\Infrastructure\Services;
 
 use App\Modules\Base\Service\HttpPage;
 use App\Modules\Catalog\Application\Actions\Modification\FindModificationByProduct;
+use App\Modules\Catalog\Application\Actions\Product\NotSaleProductByParserUseCase;
+use App\Modules\Catalog\Application\Actions\Product\ToggleSaleProductUseCase;
 use App\Modules\Catalog\Application\Services\CreateModificationByProductService;
 use App\Modules\Catalog\Application\Services\ModificationValuesResolver;
 use App\Modules\Catalog\Domain\Entities\ProductEntity;
@@ -13,6 +15,7 @@ use App\Modules\Catalog\Domain\Interfaces\ModificationRepositoryInterface;
 use App\Modules\Parser\Application\Actions\Category\CreateParserCategoryUseCase;
 use App\Modules\Parser\Application\DTOs\Category\ParserCategoryCreateData;
 use App\Modules\Parser\Application\Interfaces\ParserServiceInterface;
+use App\Modules\Parser\Infrastructure\Persistence\ParserProductRepository;
 use App\Modules\Parser\Infrastructure\Services\Yonex\CategoryParserService;
 use App\Modules\Parser\Infrastructure\Services\Yonex\ProductListParserService;
 use App\Modules\Parser\Infrastructure\Services\Yonex\ProductParserService;
@@ -33,6 +36,7 @@ class YonexParserService implements ParserServiceInterface
         private readonly ModificationValuesResolver      $modificationValuesResolver,
         private readonly CreateModificationByProductService $createModificationService,
         private readonly FindModificationByProduct $findModificationByProduct,
+        private readonly NotSaleProductByParserUseCase $notSaleProductByParserUseCase,
     )
     {
 
@@ -119,7 +123,11 @@ class YonexParserService implements ParserServiceInterface
     {
         $page = $this->httpPage->getPage($url, '', true, false);
 
-        $this->productParserService->availability($page, $parserProductId);
+        if (is_null($page)) {
+            $this->notSaleProductByParserUseCase->execute($parserProductId);
+        } else {
+            $this->productParserService->availability($page, $parserProductId);
+        }
     }
 
     public function ScraperCategories(): void
