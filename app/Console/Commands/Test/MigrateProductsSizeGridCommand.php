@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Test;
 
-use App\Modules\Accounting\Infrastructure\Models\Stock;
 use App\Modules\Catalog\Domain\Entities\ProductSizeEntity;
-use App\Modules\Catalog\Infrastructure\Models\Product;
-use App\Modules\Catalog\Infrastructure\Models\ProductSize;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -22,9 +19,12 @@ class MigrateProductsSizeGridCommand extends Command
     private const EXCLUDED_BRAND_ID = 2;
     private const KEEP_WIDTH = 'D';
 
+    private const CHUNK_SIZE = 200;
+
     public function handle(): int
     {
-        $productIds = Product::where('size_grid_id', self::SOURCE_GRID_ID)
+        $productIds = DB::table('products')
+            ->where('size_grid_id', self::SOURCE_GRID_ID)
             ->where(function ($query) {
                 $query->whereNull('brand_id')
                     ->orWhere('brand_id', '!=', self::EXCLUDED_BRAND_ID);
@@ -46,36 +46,84 @@ class MigrateProductsSizeGridCommand extends Command
         $bar = $this->output->createProgressBar(count($productIds));
         $bar->start();
 
-        DB::transaction(function () use ($productIds, $bar, &$deleted, &$updated): void {
-            // 1. Переключаем размерную сетку товаров
-            Product::whereIn('id', $productIds)
-                ->update(['size_grid_id' => self::TARGET_GRID_ID]);
-
-            foreach (array_chunk($productIds, 500) as $chunk) {
-                $groups = ProductSize::whereIn('product_id', $chunk)
+        foreach (array_chunk($productIds, self::CHUNK_SIZE) as $chunk) {
+            DB::transaction(function () use ($chunk, &$deleted, &$updated): void {
+                // 1. Читаем варианты размеров через query builder (без гидрации Eloquent-моделей)
+                $rows = DB::table('products_sizes')
+                    ->whereIn('product_id', $chunk)
                     ->orderBy('id')
-                    ->get()
-                    ->groupBy('product_id');
+                    ->get(['id', 'product_id', 'values']);
 
-                foreach ($groups as $sizes) {
-                    [$deleteIds, $updateRows] = $this->processSizes($sizes);
+                $byProduct = [];
+                foreach ($rows as $row) {
+                    $byProduct[(int) $row->product_id][] = $row;
+                }
 
-                    if ($deleteIds !== []) {
-                        Stock::whereIn('products_sizes_id', $deleteIds)
-                            ->update(['products_sizes_id' => null]);
-                        ProductSize::whereIn('id', $deleteIds)->delete();
-                        $deleted += count($deleteIds);
-                    }
+                $deleteIds = [];
+                $updateRows = [];
 
-                    foreach ($updateRows as $id => $values) {
-                        ProductSize::where('id', $id)->update(['values' => $values]);
-                        $updated++;
+                foreach ($byProduct as $sizes) {
+                    $seen = [];
+
+                    foreach ($sizes as $size) {
+                        $values = json_decode($size->values, true);
+                        $values = is_array($values) ? $values : [];
+
+                        $width = $values['width'] ?? null;
+                        unset($values['width']);
+
+                        // Полноты B, 2E и любые другие кроме D — удаляем
+                        if ($width !== null && $width !== self::KEEP_WIDTH) {
+                            $deleteIds[] = (int) $size->id;
+                            continue;
+                        }
+
+                        // D (и записи без width) — оставляем, но уже без width;
+                        // если получается дубль — оставляем первую, остальные удаляем
+                        $key = ProductSizeEntity::keyFromValues($values);
+
+                        if (isset($seen[$key])) {
+                            $deleteIds[] = (int) $size->id;
+                            continue;
+                        }
+
+                        $seen[$key] = true;
+                        $updateRows[] = ['id' => (int) $size->id, 'values' => $values];
                     }
                 }
 
-                $bar->advance(count($chunk));
-            }
-        });
+                // 2. Удаляем позиции B/2E и дубли, обнуляя их stock
+                if ($deleteIds !== []) {
+                    DB::table('stock')
+                        ->whereIn('products_sizes_id', $deleteIds)
+                        ->update(['products_sizes_id' => null]);
+
+                    DB::table('products_sizes')
+                        ->whereIn('id', $deleteIds)
+                        ->delete();
+
+                    $deleted += count($deleteIds);
+                }
+
+                // 3. Перезаписываем values оставшихся позиций без width
+                foreach ($updateRows as $upd) {
+                    DB::table('products_sizes')
+                        ->where('id', $upd['id'])
+                        ->update(['values' => json_encode($upd['values'], JSON_UNESCAPED_UNICODE)]);
+
+                    $updated++;
+                }
+
+                // 4. Переключаем размерную сетку у товаров этой порции
+                DB::table('products')
+                    ->whereIn('id', $chunk)
+                    ->update(['size_grid_id' => self::TARGET_GRID_ID]);
+
+                unset($rows, $byProduct, $deleteIds, $updateRows);
+            });
+
+            $bar->advance(count($chunk));
+        }
 
         $bar->finish();
 
@@ -89,45 +137,5 @@ class MigrateProductsSizeGridCommand extends Command
         ));
 
         return self::SUCCESS;
-    }
-
-    /**
-     * Для одного товара определяем, какие позиции удалить (width B/2E или дубли),
-     * а какие оставить с удалённым ключом width.
-     *
-     * @param \Illuminate\Support\Collection<int, ProductSize> $sizes
-     * @return array{0: int[], 1: array<int, array<string, string>>}
-     */
-    private function processSizes($sizes): array
-    {
-        $deleteIds = [];
-        $updateRows = [];
-        $seenKeys = [];
-
-        foreach ($sizes as $size) {
-            $values = is_array($size->values) ? $size->values : [];
-            $width = $values['width'] ?? null;
-            unset($values['width']);
-
-            // B, 2E и любые другие полноты, кроме D — удаляем
-            if ($width !== null && $width !== self::KEEP_WIDTH) {
-                $deleteIds[] = $size->id;
-                continue;
-            }
-
-            // D (и записи без width) — оставляем, но уже без width;
-            // если после удаления width получается дубль — оставляем первую, остальные удаляем
-            $key = ProductSizeEntity::keyFromValues($values);
-
-            if (isset($seenKeys[$key])) {
-                $deleteIds[] = $size->id;
-                continue;
-            }
-
-            $seenKeys[$key] = true;
-            $updateRows[$size->id] = $values;
-        }
-
-        return [$deleteIds, $updateRows];
     }
 }
