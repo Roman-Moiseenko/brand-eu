@@ -35,6 +35,7 @@ readonly class UpdateBrandUseCase
         $brand->color = $dto->color;
         $brand->country = $dto->country;
         $brand->tagLine = $dto->tagLine;
+        $brand->discount = $dto->discount ?? 0;
 
         // Обновляем Meta
         if ($dto->metaTitle !== null || $dto->metaDescription !== null) {

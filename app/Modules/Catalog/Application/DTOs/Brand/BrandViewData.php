@@ -21,6 +21,7 @@ class BrandViewData extends Data
         public readonly ?string $color,
         public readonly ?string $country,
         public readonly ?string $tagLine,
+        public readonly int $discount,
         public readonly ?array $meta = null,
 
     )
@@ -40,6 +41,7 @@ class BrandViewData extends Data
             color: $brand->color ?: null,
             country: $brand->country ?: null,
             tagLine: $brand->tagLine ?: null,
+            discount: $brand->discount,
             meta: $brand->meta ? [
                 'title' => $brand->meta->getTitle(),
                 'description' => $brand->meta->getDescription(),

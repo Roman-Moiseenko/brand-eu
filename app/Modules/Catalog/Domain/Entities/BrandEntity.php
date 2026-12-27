@@ -67,6 +67,11 @@ final class BrandEntity
         set => $this->sort = $value;
     }
 
+    public int $discount = 0 {
+        get => $this->discount;
+        set => $this->discount = $value;
+    }
+
     public ?string $country = null {
         get => $this->country;
         set => $this->country = $value;

@@ -21,6 +21,9 @@
                         <el-option v-for="item in currencies" :key="item.id" :value="item.id" :label="item.name"/>
                     </el-select>
                 </el-form-item>
+                <el-form-item label="Скидка к закупу, %">
+                    <el-input-number v-model="info.discount" :min="0" :max="100" :step="1"/>
+                </el-form-item>
             </el-col>
             <el-col :span="7">
                 <el-form-item label="Страна">
@@ -72,6 +75,7 @@ const initialInfo = {
     slug: props.brand.slug ?? '',
     url: props.brand.url ?? '',
     currencyId: props.brand.currencyId ?? null,
+    discount: props.brand.discount ?? 0,
     description: props.brand.description ?? '',
     color: props.brand.color ?? null,
     country: props.brand.country ?? null,

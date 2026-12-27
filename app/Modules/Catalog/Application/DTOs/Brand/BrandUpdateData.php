@@ -30,6 +30,8 @@ class BrandUpdateData extends Data
         public readonly ?string $color,
         #[Nullable, StringType]
         public readonly ?string $tagLine,
+        #[Nullable, Numeric]
+        public readonly ?int $discount,
         #[Nullable, StringType, Max(255)]
         public readonly ?string $metaTitle,
         #[Nullable, StringType, Max(500)]

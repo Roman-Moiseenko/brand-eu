@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $color
  * @property string $tag_line
  * @property int $sort
+ * @property int $discount
  * @property Product[] $products
  * @property string $parser_class ... класс Парсер товаров
  * @property Currency $currency
@@ -40,11 +41,13 @@ class Brand extends Model
         'tag_line',
         'sort',
         'color',
+        'discount',
     ];
 
 
     protected $casts = [
         'meta' => 'array',
+        'discount' => 'integer',
     ];
 
     public $timestamps = false;

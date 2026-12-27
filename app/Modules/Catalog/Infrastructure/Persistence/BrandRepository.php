@@ -49,6 +49,7 @@ class BrandRepository implements BrandRepositoryInterface
         $model->tag_line = $brand->tagLine;
         $model->sort = $brand->sort;
         $model->color = $brand->color;
+        $model->discount = $brand->discount;
 
         $model->url = $brand->url;
         $model->currency_id = $brand->currencyId;
@@ -156,6 +157,7 @@ class BrandRepository implements BrandRepositoryInterface
         $entity->tagLine = $model->tag_line ?? '';
         $entity->country = $model->country ?? '';
         $entity->sort = $model->sort ?? 0;
+        $entity->discount = (int) ($model->discount ?? 0);
         $entity->color = $model->color ?? '';
 
         $metaData = is_array($model->meta) ? $model->meta : [];
