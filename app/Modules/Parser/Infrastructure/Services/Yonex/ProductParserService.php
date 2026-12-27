@@ -189,9 +189,34 @@ readonly class ProductParserService
         return $product;
     }
 
-    public function availability(string $page, int $parserProductId)
+    /**
+     * Актуализация доступности товара: вытаскиваем размеры со страницы
+     * и обновляем их через общий сервис (reconcile).
+     */
+    public function availability(string $page, int $parserProductId): void
     {
+        $parserProduct = $this->parserProductRepository->getById($parserProductId);
+        $product = $this->productRepository->getById($parserProduct->productId);
 
+        $sizes = $this->parseSizes(new Crawler($page));
+
+        $category = $parserProduct->categoryId !== null
+            ? $this->parserCategoryRepository->getById($parserProduct->categoryId)
+            : null;
+
+        if ($category !== null && !is_null($category->sizeGridId)) {
+            $reconciled = $this->productSizesService->reconcile(
+                productId: $product->id,
+                sizeGridId: $category->sizeGridId,
+                parserSizes: $parserProduct->sizes,
+                sizes: $sizes,
+            );
+
+            $parserProduct->sizes = $reconciled['sizes'];
+        }
+
+        $this->parserProductRepository->save($parserProduct);
+        $this->productRepository->save($product);
     }
 
     /**
