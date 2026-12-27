@@ -333,7 +333,6 @@ class ProductParserService
             $result[$label] = $this->cleanText($item->filter('strong')->first()->text(''));
         });
 
-        \Log::info('parseSpecification', [$result]);
         return $result;
     }
 
