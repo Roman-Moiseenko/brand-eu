@@ -29,7 +29,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * извлекается из HTML. Из спецификации часть параметров уходит в атрибуты
  * (Цвет, Материал, Для кого), остальные — в описание, вместе с блоком Technologie.
  */
-class ProductParserService
+readonly class ProductParserService
 {
     public function __construct(
         private ParserProductRepositoryInterface $parserProductRepository,
@@ -43,18 +43,11 @@ class ProductParserService
     ) {
     }
 
-    /**
-     * Точка входа: получает HTML страницы товара и создаёт сущности.
-     */
-    public function execute(?string $page, int $categoryId): ?ProductEntity
-    {
-        return $this->create($page, $categoryId);
-    }
 
     /**
      * Распарсить страницу товара и создать ProductEntity + ParserProductEntity.
      */
-    public function create(?string $page, int $categoryId): ?ProductEntity
+    public function create(string $page, int $categoryId): ?ProductEntity
     {
         $parsed = $this->parsePage($page);
 
@@ -194,6 +187,11 @@ class ProductParserService
         $this->parserProductRepository->save($parserProduct);
 
         return $product;
+    }
+
+    public function availability(string $page, int $parserProductId)
+    {
+
     }
 
     /**

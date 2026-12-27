@@ -86,7 +86,7 @@ class YonexParserService implements ParserServiceInterface
     {
         $url = is_array($productData) ? $productData[0] : $productData;
         $page = $this->httpPage->getPage($url, '', true, false);
-        $productEntity =  $this->productParserService->execute($page, $categoryId);
+        $productEntity =  $this->productParserService->create($page, $categoryId);
         if (is_null($productEntity)) return null; //FixMe Данные не считываются - сделать лог
         if (is_array($productData)) { //Товаров несколько, они по цветам
 
@@ -117,7 +117,9 @@ class YonexParserService implements ParserServiceInterface
 
     public function GetAvailability($url, $parserProductId): void
     {
-        // TODO: Implement GetAvailability() method.
+        $page = $this->httpPage->getPage($url, '', true, false);
+
+        $this->productParserService->availability($page, $parserProductId);
     }
 
     public function ScraperCategories(): void

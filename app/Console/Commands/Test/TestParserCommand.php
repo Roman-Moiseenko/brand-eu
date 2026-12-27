@@ -23,28 +23,28 @@ class TestParserCommand extends Command
     ): void
     {
 
+        /*
+                     $this->info('Парсим NB');
+                      $url = 'https://newbalance.pl/buty_unisex_new_balance_u5302nu_niebieskie';
+                      $categoryId = 130;
+                      $product = $nbParserService->GetParserProduct($url, $categoryId);
+                      $this->inf$product->name ?? 'Ошибка загрузки');
 
-             $this->info('Парсим NB');
-              $url = 'https://newbalance.pl/buty_unisex_new_balance_u5302nu_niebieskie';
-              $categoryId = 130;
-              $product = $nbParserService->GetParserProduct($url, $categoryId);
-              $this->info($product->name ?? 'Ошибка загрузки');
-/*
-              $this->info('Парсим Babolat');
-              $url = 'https://babolat-tenis.pl/3336-13138-babolat-basic-logo-cap-junior-red-rose.html#/77-kolor-rozowy';
-              $categoryId = 59;
-              $product = $babolatParserService->GetParserProduct($url, $categoryId);
-              $this->info($product->name ?? 'Ошибка загрузки');
+                      $this->info('Парсим Babolat');
+                      $url = 'https://babolat-tenis.pl/3336-13138-babolat-basic-logo-cap-junior-red-rose.html#/77-kolor-rozowy';
+                      $categoryId = 59;
+                      $product = $babolatParserService->GetParserProduct($url, $categoryId);
+                      $this->info($product->name ?? 'Ошибка загрузки');
+
+      */
+
+                $this->info('Yonex Babolat');
+                $url = 'https://www.yonex.pl/tenis/rakiety-do-tenisa/ezone/ezone-ace-260g-espresso-brown';
+                $categoryId = 776;
+                $product = $yonexParserService->GetParserProduct($url, $categoryId);
+                $this->info($product->name ?? 'Ошибка загрузки');
 
 
-
-        $this->info('Yonex Babolat');
-        $url = 'https://www.yonex.pl/badminton/obuwie-do-badmintona/65-z4-men-va-silver-navy';
-        $categoryId = 800;
-        $product = $yonexParserService->GetParserProduct($url, $categoryId);
-        $this->info($product->name ?? 'Ошибка загрузки');
-
-        */
         /*      $categories = $categoryRepository->getActiveLeaves($brand->id);  //быстрая операция, запрос в БД
 
 
