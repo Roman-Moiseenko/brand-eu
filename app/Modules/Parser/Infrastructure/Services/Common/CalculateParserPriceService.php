@@ -5,6 +5,7 @@ namespace App\Modules\Parser\Infrastructure\Services\Common;
 use App\Modules\Accounting\Application\Actions\ProductPrice\SetPriceUseCase;
 use App\Modules\Accounting\Application\DTOs\ProductPrice\SetProductPriceData;
 use App\Modules\Accounting\Domain\ValueObjects\PriceType;
+use App\Modules\Catalog\Application\Actions\Brand\GetBrandByProductUseCase;
 use App\Modules\Setting\Entity\Settings;
 
 readonly class CalculateParserPriceService
@@ -13,6 +14,7 @@ readonly class CalculateParserPriceService
     public function __construct(
         private SetPriceUseCase $setPriceUseCase,
         private Settings $settings,
+        private GetBrandByProductUseCase $getBrandByProductUseCase,
     )
     {
 
@@ -28,6 +30,8 @@ readonly class CalculateParserPriceService
     {
         //TODO получаем бренд по $productId
         // $ratioRetail умножаем на коэфициент из бренда
+
+        $brand = $this->getBrandByProductUseCase->execute($productId);
 
         $ratioRetail = $this->settings->parser->parser_coefficient;
         $ratioCost = $this->settings->parser->parser_cost;

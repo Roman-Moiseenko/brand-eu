@@ -32,8 +32,10 @@ final class LinkVisitorToClientJob implements ShouldQueue
         public readonly string $uuid,
         public readonly int $clientId,
     ) {
-
-        $this->onConnection('redis');
+        // На проде джобы аналитики уходят в Redis. Локально, без расширения
+        // phpredis, откатываемся на соединение очереди по умолчанию (database),
+        // чтобы не падать с ошибкой "Class \"Redis\" not found".
+        $this->onConnection(extension_loaded('redis') ? 'redis' : config('queue.default'));
     }
 
     public function handle(

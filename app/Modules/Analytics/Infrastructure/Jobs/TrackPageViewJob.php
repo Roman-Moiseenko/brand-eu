@@ -36,7 +36,10 @@ final class TrackPageViewJob implements ShouldQueue
         public readonly int $sessionId,
         public readonly bool $needGeo,
     ) {
-        $this->onConnection('redis');
+        // На проде джобы аналитики уходят в Redis. Локально, без расширения
+        // phpredis, выполняем синхронно (sync), чтобы не падать с ошибкой
+        // "Class \"Redis\" not found" и не требовать таблицы jobs.
+        $this->onConnection(extension_loaded('redis') ? 'redis' : 'sync');
     }
 
     public function handle(
